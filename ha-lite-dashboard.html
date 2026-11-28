@@ -200,7 +200,41 @@ html.light .gbox{background:rgba(0,0,0,.03)}
 .segs .bar i{display:block;height:5px;background:var(--on)}
 .tile.on .segs span{background:rgba(36,26,5,.25)}
 .tile.on .segs span.a,.tile.on .segs .bar i{background:var(--ink)}
-#mb{z-index:10}
+#mb,#sl{z-index:10}
+#sl_v{font-size:54px;font-weight:200;text-align:center;margin:14px 0 4px}
+#sl_r{display:block;width:100%;height:48px;margin:6px 0 4px;padding:0;border:0;background:transparent;-webkit-appearance:none}
+#sl_r::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:var(--panel2)}
+#sl_r::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:42px;border-radius:21px;background:var(--on);margin-top:-13px}
+#sl_p,#sl_b{text-align:center}
+#sl_p .btn,#sl_b .btn{margin:8px 4px 0;min-width:64px}
+#grp_c{margin:2px 0 10px}
+.gct .btn{margin:0 8px 8px 0}
+.gsl{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-bottom:6px}
+.gsl .gl2{width:74px;font-size:14px;color:var(--muted);-webkit-flex-shrink:0;flex-shrink:0}
+.gsl input{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;height:36px;padding:0;border:0;background:transparent;-webkit-appearance:none}
+.gsl input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--panel2)}
+.gsl input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:17px;background:var(--on);margin-top:-11px}
+.gsl .gv2{width:52px;text-align:right;font-size:14px;-webkit-flex-shrink:0;flex-shrink:0}
+header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
+#hcal{display:none;-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;min-width:0;margin:0 14px;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+#hcal.on{display:-webkit-box;display:-webkit-flex;display:flex}
+#hc_ev{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;min-width:0;max-height:72px;overflow:hidden;font-size:13px;line-height:17px}
+.hcc{color:var(--muted);white-space:nowrap}
+.hcc b{color:var(--text);font-weight:600;margin-right:6px}
+.hcc .wx{margin-left:2px}
+.hcc .btn{padding:2px 8px;font-size:12px;margin-left:8px}
+.hcr{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;white-space:nowrap}
+.hcr .tm{width:60px;color:var(--muted);-webkit-flex-shrink:0;flex-shrink:0}
+.hcr .dot{width:7px;height:7px;border-radius:4px;margin-right:7px;-webkit-flex-shrink:0;flex-shrink:0}
+.hcr .tt{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#hc_wk{display:none;-webkit-flex-shrink:0;flex-shrink:0;margin-left:10px}
+.hwd{width:50px;margin-left:4px;background:var(--panel2);border-radius:8px;padding:4px 0 3px;text-align:center;line-height:1.2}
+.hwd .a{font-size:11px;color:var(--muted)}
+.hwd .b{font-size:17px;font-weight:300}
+.hwd .c{font-size:11px;height:13px;white-space:nowrap}
+.hwd .dots{height:6px;line-height:6px}
+@media (min-width:960px){#hcal.on #hc_wk{display:-webkit-box;display:-webkit-flex;display:flex}}
+@media (max-width:699px){#hcal.on{display:none}}
 #c_src{font-size:12px;color:var(--muted);margin:-8px 0 12px;word-break:break-all}
 #mb_f{width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none;margin:2px 0 6px}
 .mbr{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:7px 0;border-top:1px solid var(--panel2)}
@@ -244,6 +278,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
 <div id="upd"><span>A newer copy of this page is ready on your server.</span><button class="btn" id="updgo">Reload</button></div>
 <header>
   <div class="clock"><span id="time">--:--</span><small id="date"></small></div>
+  <div id="hcal"><div id="hc_ev"></div><div id="hc_wk"></div></div>
   <a id="gh" target="_blank" rel="noopener" style="display:none">Update available<b id="ghx">&times;</b></a>
   <span id="status">connecting…</span>
   <button class="btn" id="edit">Edit</button><button class="btn" id="gear">Settings</button>
@@ -278,7 +313,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
     <summary>Calendar</summary>
     <div class="lay">
       <label>Calendar<select id="l_cal"><option value="1">Show</option><option value="0">Hide</option></select></label>
-      <label>Layout<select id="l_calmode"><option value="full">Full</option><option value="side">Compact: today beside the week</option><option value="today">Today only</option></select></label>
+      <label>Layout<select id="l_calmode"><option value="full">Full</option><option value="side">Compact: today beside the week</option><option value="today">Today only</option><option value="head">Beside the clock (wide screens)</option></select></label>
       <label>Week starts<select id="l_wk"><option value="1">Monday</option><option value="0">Sunday</option></select></label>
       <label>Weather<select id="l_wx"><option value="auto">Automatic</option><option value="off">Off</option></select></label>
     </div>
@@ -355,6 +390,8 @@ html.light .gbox{background:rgba(0,0,0,.03)}
   <button class="btn" id="c_acts" style="margin:0 0 4px">Add or change actions…</button></div>
   <label for="c_modes" id="c_modes_l">Mode controls</label>
   <select id="c_modes"><option value="drop">Dropdown</option><option value="btns">Buttons</option><option value="off">Hidden</option></select>
+  <label for="c_sl" id="c_sl_l">Tap opens a slider pop-up</label>
+  <select id="c_sl"><option value="0">No (tap switches it)</option><option value="1">Yes</option></select>
   <label for="c_vis">Visibility</label>
   <select id="c_vis"><option value="0">Shown</option><option value="1">Hidden</option></select>
   <div class="row"><button class="btn" id="c_reset">Reset card</button><button class="btn" id="c_cancel">Cancel</button><button class="btn go" id="c_save">Save</button></div>
@@ -424,13 +461,26 @@ html.light .gbox{background:rgba(0,0,0,.03)}
     <input id="g_icon" type="text" maxlength="60" autocapitalize="off" autocorrect="off">
     <div id="ic_res3"></div>
   </div>
+  <div id="g_twrap">
+    <label for="g_tap">Tap the tile</label>
+    <select id="g_tap"><option value="open">Opens the group</option><option value="toggle">Switches everything on or off (hold to open)</option></select>
+  </div>
   <label class="cs"><input type="checkbox" id="g_hide"> Also hide its cards when deleting</label>
   <p id="g_err"></p>
   <div class="row"><button class="btn" id="g_del">Delete group</button><button class="btn" id="g_cancel">Cancel</button><button class="btn go" id="g_save">Save</button></div>
 </div></div>
 <div id="grp" class="modal"><div class="box wide">
   <div class="ch"><b id="grp_t"></b><button class="btn go" id="grp_close">Close</button></div>
+  <div id="grp_c"></div>
   <div id="grp_b"></div>
+</div></div>
+<div id="sl" class="modal"><div class="box">
+  <div class="ch"><b id="sl_t"></b><button class="btn go" id="sl_close">Close</button></div>
+  <div id="sl_v"></div>
+  <input type="range" id="sl_r" min="0" max="100" step="1" value="0">
+  <div id="sl_p"></div>
+  <div id="sl_b"></div>
+  <p class="evl" id="sl_m"></p>
 </div></div>
 <div id="mb" class="modal"><div class="box wide">
   <div class="ch"><button class="btn" id="mb_back" style="display:none;margin:0 8px 0 0">&lsaquo; Back</button><b id="mb_t"></b><button class="btn go" id="mb_close">Close</button></div>
@@ -454,7 +504,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-11-04h';
+  var BUILD = '2026-11-04i';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -567,6 +617,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
       setStatus('live');
       if (!S.dimOn && !S.edit && shownChanged(prevSt, m)) { render(); }
       if (S.live) { renderLiveActs(); }
+      if (S.sl) { slSync(); }
       dimCheck();
       if (!S.calInit) { S.calInit = true; loadCals(); loadForecast(); }
     }).catch(function (e) {
@@ -647,6 +698,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
     var sz = cd.size || (cd.wide ? 'wide' : (d === 'camera' ? 'wide' : ''));
     if (sz && sz !== 'normal' && S.curCols > 1) { t.className += sz === 'big' ? ' big' : ' wide'; }
     var toggleable = !!cfg.a;
+    var slOn = !!cd.slider && SL_DOM.indexOf(d) > -1 && s.state !== 'unavailable';
     var on = isOn(s);
     if (d !== 'scene' && d !== 'script' && d !== 'button' && d !== 'sensor' && d !== 'input_select' && d !== 'select' && d !== 'camera') { t.className += on ? ' on' : ' off'; }
     if (s.state === 'unavailable') { t.className += ' off'; }
@@ -677,6 +729,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
 
     if (gl) {                                   // no controls on the card: tap acts, anything else opens the details pop-up
       if (d === 'camera') { if (s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openLive(s.entity_id, false); } }); } }
+      else if (slOn) { t.addEventListener('click', function () { if (!S.noClick) { openSl(s.entity_id); } }); }
       else if (toggleable && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { tap(s); } }); }
       else { t.addEventListener('click', function () { if (!S.noClick) { openDet(s.entity_id); } }); }
       return t;
@@ -718,7 +771,8 @@ html.light .gbox{background:rgba(0,0,0,.03)}
       sels.forEach(function (x) { t.appendChild(modeControl(s, x, mode, sels.length > 1)); });
     }
     if (d === 'camera' && s.state !== 'unavailable') { t.addEventListener('click', function () { openLive(s.entity_id, false); }); }
-    if (toggleable && s.state !== 'unavailable') {
+    if (slOn) { t.addEventListener('click', function () { openSl(s.entity_id); }); }
+    else if (toggleable && s.state !== 'unavailable') {
       t.addEventListener('click', function () { tap(s); });
     }
     return t;
@@ -1028,6 +1082,8 @@ html.light .gbox{background:rgba(0,0,0,.03)}
     $('c_acts').textContent = S.actsTmp.length ? S.actsTmp.length + ' action' + (S.actsTmp.length > 1 ? 's' : '') + ' \u00B7 change\u2026' : 'Add or change actions\u2026';
     var m = ['input_select', 'select', 'climate', 'fan', 'light', 'media_player'].indexOf(d) > -1;
     $('c_modes').style.display = m ? 'block' : 'none'; $('c_modes_l').style.display = m ? 'block' : 'none';
+    var slOk = SL_DOM.indexOf(d) > -1;
+    $('c_sl').value = c.slider ? '1' : '0'; $('c_sl').style.display = slOk ? 'block' : 'none'; $('c_sl_l').style.display = slOk ? 'block' : 'none';
     var sf = STATEFUL.indexOf(d) > -1;
     $('c_icon2').value = c.iconOff || ''; $('ic_res2').innerHTML = '';
     $('ic2wrap').style.display = sf ? 'block' : 'none';
@@ -1043,6 +1099,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
     if (ic2 && STATEFUL.indexOf(dom(id)) > -1) { c.iconOff = ic2; }
     if ($('c_wide').value === '1') { c.size = 'wide'; } else if ($('c_wide').value === '2') { c.size = 'big'; } else if ($('c_wide').value === '0' && dom(id) === 'camera') { c.size = 'normal'; }
     if ($('c_modes').value !== 'drop') { c.modes = $('c_modes').value; }
+    if ($('c_sl').value === '1' && SL_DOM.indexOf(dom(id)) > -1) { c.slider = 1; }
     var g = $('c_group').value;
     if (g === '__new') {
       var gn = $('c_gnew').value.replace(/^\s+|\s+$/g, '');
@@ -1731,6 +1788,143 @@ html.light .gbox{background:rgba(0,0,0,.03)}
     } else { M.moreEl = null; }
   }
 
+  /* ---------- slider pop-up (card option "Tap opens a slider pop-up"): lights, covers, fans, climate ----------
+     The value is sent when you let go, not while dragging. */
+  var SL_DOM = ['light', 'cover', 'fan', 'climate'];
+  function slSpec(s) {
+    var d = dom(s.entity_id), a = s.attributes || {}, f = a.supported_features, m,
+        sp = { d: d, can: false, min: 0, max: 100, step: 1, val: 0, unit: '%', pre: [0, 25, 50, 75, 100] };
+    if (d === 'light') {
+      m = a.supported_color_modes; sp.can = !!m && !(m.length === 1 && m[0] === 'onoff');
+      sp.val = s.state === 'on' ? (a.brightness !== undefined && a.brightness !== null ? Math.round(a.brightness / 2.55) : 100) : 0;
+    } else if (d === 'cover') {
+      sp.can = f !== undefined && f !== null && (f & 4) !== 0;
+      sp.val = a.current_position !== undefined && a.current_position !== null ? a.current_position : (s.state === 'open' ? 100 : 0);
+    } else if (d === 'fan') {
+      sp.can = f !== undefined && f !== null && (f & 1) !== 0; sp.val = s.state === 'on' ? Math.round(a.percentage || 0) : 0;
+    } else if (d === 'climate') {
+      sp.can = a.temperature !== undefined && a.temperature !== null; sp.unit = '\u00B0'; sp.pre = [];
+      sp.min = a.min_temp !== undefined ? a.min_temp : 7; sp.max = a.max_temp !== undefined ? a.max_temp : 35; sp.step = a.target_temp_step || 0.5;
+      sp.val = sp.can ? a.temperature : sp.min;
+    }
+    if (sp.val < sp.min) { sp.val = sp.min; } if (sp.val > sp.max) { sp.val = sp.max; }
+    return sp;
+  }
+  function slFmt(sp, v) {
+    if (sp.unit === '%') { return (sp.d === 'light' && v <= 0) ? 'Off' : Math.round(v) + '%'; }
+    return (Math.round(v * 10) / 10) + sp.unit;
+  }
+  function openSl(id) {
+    var s = S.states[id]; if (!s) { return; }
+    var sp = slSpec(s), d = sp.d, f = (s.attributes || {}).supported_features, r = $('sl_r'), pr = $('sl_p'), bt = $('sl_b');
+    S.sl = id; S.slDrag = false; S.slHold = 0; S.slTg = null;
+    $('sl_t').textContent = nameOf(s); $('sl_m').textContent = '';
+    r.min = sp.min; r.max = sp.max; r.step = sp.step; r.style.display = sp.can ? 'block' : 'none';
+    pr.innerHTML = ''; bt.innerHTML = '';
+    if (sp.can) {
+      sp.pre.forEach(function (p) {
+        var b = el('button', 'btn', p === 0 && d === 'light' ? 'Off' : p + sp.unit);
+        b.addEventListener('click', function () { r.value = p; $('sl_v').textContent = slFmt(sp, p); slSend(p); });
+        pr.appendChild(b);
+      });
+    } else if (d === 'climate') { $('sl_m').textContent = 'This thermostat uses a temperature range, so set it from the card.'; }
+    function svc(label, name, cls) { var b = el('button', 'btn' + (cls || ''), label); b.addEventListener('click', function () { S.slHold = new Date().getTime() + 1500; call(name, { entity_id: id }); }); bt.appendChild(b); return b; }
+    if (d === 'cover') {
+      if (f === undefined || f === null || (f & 1)) { svc('Open', 'cover/open_cover'); }
+      if (f === undefined || f === null || (f & 2)) { svc('Close', 'cover/close_cover'); }
+      if (f !== undefined && f !== null && (f & 8)) { svc('Stop', 'cover/stop_cover'); }
+    } else {
+      S.slTg = el('button', 'btn go', ''); bt.appendChild(S.slTg);
+      S.slTg.addEventListener('click', function () { var on = isOn(S.states[id] || s); S.slHold = new Date().getTime() + 1500; call(d + (on ? '/turn_off' : '/turn_on'), { entity_id: id }); });
+    }
+    $('sl').style.display = 'block'; slSync(true);
+  }
+  function closeSl() { S.sl = null; S.slDrag = false; S.drag = false; $('sl').style.display = 'none'; }
+  function slSync(force) {
+    var s = S.states[S.sl]; if (!s || s.state === 'unavailable') { closeSl(); return; }
+    var sp = slSpec(s);
+    if (S.slTg) { S.slTg.textContent = isOn(s) ? 'Turn off' : 'Turn on'; }
+    if (!force && (S.slDrag || new Date().getTime() < (S.slHold || 0))) { return; }
+    $('sl_r').value = sp.val;
+    $('sl_v').textContent = sp.can ? slFmt(sp, sp.val) : (isOn(s) ? 'On' : 'Off');
+  }
+  function slSend(v) {
+    var id = S.sl, s = S.states[id]; if (!s) { return; }
+    var d = dom(id);
+    v = parseFloat(v); S.slHold = new Date().getTime() + 1500;
+    if (d === 'light') { if (v <= 0) { call('light/turn_off', { entity_id: id }); } else { call('light/turn_on', { entity_id: id, brightness_pct: Math.round(v) }); } }
+    else if (d === 'cover') { call('cover/set_cover_position', { entity_id: id, position: Math.round(v) }); }
+    else if (d === 'fan') { if (v <= 0) { call('fan/turn_off', { entity_id: id }); } else { call('fan/set_percentage', { entity_id: id, percentage: Math.round(v) }); } }
+    else if (d === 'climate') { call('climate/set_temperature', { entity_id: id, temperature: v }); }
+  }
+  function wireSl() {
+    var r = $('sl_r');
+    r.addEventListener('input', function () { var s = S.states[S.sl]; if (s) { $('sl_v').textContent = slFmt(slSpec(s), parseFloat(r.value)); } });
+    r.addEventListener('touchstart', function () { S.slDrag = true; S.drag = true; });
+    r.addEventListener('touchend', function () { S.drag = false; });
+    r.addEventListener('mousedown', function () { S.slDrag = true; });
+    r.addEventListener('change', function () { S.slDrag = false; S.drag = false; slSend(r.value); });
+    $('sl_close').addEventListener('click', closeSl);
+  }
+
+  /* ---------- whole-group controls: All on, All off and one slider per type, plus the optional tap-to-switch tile ---------- */
+  var GRP_ON = ['light', 'switch', 'input_boolean', 'fan', 'cover'];
+  function grpItems(name) {
+    var items = [];
+    Object.keys(S.states).forEach(function (id) { if (DOM[dom(id)] && groupOf(id) === name && !isHidden(id)) { items.push(S.states[id]); } });
+    items.sort(cmp);
+    return items;
+  }
+  function grpAll(items, on) {
+    var by = {};
+    items.forEach(function (s) { var d = dom(s.entity_id); if (GRP_ON.indexOf(d) > -1 && s.state !== 'unavailable') { (by[d] = by[d] || []).push(s.entity_id); } });
+    Object.keys(by).forEach(function (d) {
+      var svc = d === 'cover' ? (on ? 'cover/open_cover' : 'cover/close_cover') : d + (on ? '/turn_on' : '/turn_off');
+      call(svc, { entity_id: by[d] });
+    });
+  }
+  function grpToggle(name) {
+    var items = grpItems(name).filter(function (s) { return GRP_ON.indexOf(dom(s.entity_id)) > -1 && s.state !== 'unavailable'; });
+    if (!items.length) { openGrp(name); return; }
+    grpAll(items, !items.some(function (s) { return isOn(s); }));
+  }
+  function grpBar(items) {
+    var bar = $('grp_c'), ctl = items.filter(function (s) { return GRP_ON.indexOf(dom(s.entity_id)) > -1 && s.state !== 'unavailable'; }), row, kinds;
+    bar.innerHTML = '';
+    if (!ctl.length) { return; }
+    row = el('div', 'gct');
+    [['All on', true], ['All off', false]].forEach(function (x) { var b = el('button', 'btn', x[0]); b.addEventListener('click', function () { grpAll(ctl, x[1]); }); row.appendChild(b); });
+    bar.appendChild(row);
+    kinds = [
+      { d: 'light', label: 'Lights', ok: function (s) { var m = (s.attributes || {}).supported_color_modes; return !!m && !(m.length === 1 && m[0] === 'onoff'); },
+        val: function (s) { var a = s.attributes || {}; return s.state === 'on' ? (a.brightness !== undefined && a.brightness !== null ? a.brightness / 2.55 : 100) : 0; },
+        send: function (ids, v) { if (v <= 0) { call('light/turn_off', { entity_id: ids }); } else { call('light/turn_on', { entity_id: ids, brightness_pct: v }); } } },
+      { d: 'cover', label: 'Covers', ok: function (s) { var f = (s.attributes || {}).supported_features; return f !== undefined && f !== null && (f & 4) !== 0; },
+        val: function (s) { var a = s.attributes || {}; return a.current_position !== undefined && a.current_position !== null ? a.current_position : (s.state === 'open' ? 100 : 0); },
+        send: function (ids, v) { call('cover/set_cover_position', { entity_id: ids, position: v }); } },
+      { d: 'fan', label: 'Fans', ok: function (s) { var f = (s.attributes || {}).supported_features; return f !== undefined && f !== null && (f & 1) !== 0; },
+        val: function (s) { return s.state === 'on' ? ((s.attributes || {}).percentage || 0) : 0; },
+        send: function (ids, v) { if (v <= 0) { call('fan/turn_off', { entity_id: ids }); } else { call('fan/set_percentage', { entity_id: ids, percentage: v }); } } }
+    ];
+    kinds.forEach(function (k) {
+      var mem = ctl.filter(function (s) { return dom(s.entity_id) === k.d && k.ok(s); }), sum = 0, avg, w, r, v;
+      if (!mem.length) { return; }
+      mem.forEach(function (s) { sum += k.val(s); });
+      avg = Math.round(sum / mem.length);
+      w = el('div', 'gsl'); w.appendChild(el('span', 'gl2', k.label));
+      r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 100; r.step = 1; r.value = avg; w.appendChild(r);
+      v = el('span', 'gv2', avg + '%'); w.appendChild(v);
+      r.addEventListener('input', function () { v.textContent = r.value + '%'; });
+      r.addEventListener('touchstart', function () { S.drag = true; });
+      r.addEventListener('touchend', function () { S.drag = false; });
+      r.addEventListener('change', function () {
+        S.drag = false;
+        k.send(mem.map(function (s) { return s.entity_id; }), Math.round(parseFloat(r.value)));
+      });
+      bar.appendChild(w);
+    });
+  }
+
   /* ---------- groups shown as one tile that opens a pop-up with the full cards ---------- */
   var ACTIVE_DOMS = ['light', 'switch', 'input_boolean', 'fan', 'cover', 'lock', 'binary_sensor', 'media_player', 'climate', 'automation'];
   var GIC = { cover: ['window-shutter-open', 'window-shutter'], light: ['lightbulb-group', 'lightbulb-group-outline'], switch: ['toggle-switch', 'toggle-switch-off'],
@@ -1764,14 +1958,16 @@ html.light .gbox{background:rgba(0,0,0,.03)}
       else { var bar = el('span', 'bar'), fill = el('i'); fill.style.width = Math.round(st.act * 100 / st.tot) + '%'; bar.appendChild(fill); sg.appendChild(bar); }
       t.appendChild(sg);
     }
-    t.addEventListener('click', function () { openGrp(name); });
+    if ((S.gcfg[name] || {}).tap === 'toggle') {
+      t.setAttribute('data-grp', name);
+      t.addEventListener('click', function () { if (!S.noClick) { grpToggle(name); } });
+    } else { t.addEventListener('click', function () { openGrp(name); }); }
     return t;
   }
   function renderGrp() {
-    var name = S.grp, b = $('grp_b'), prev = S.curCols, items = [], cols;
-    Object.keys(S.states).forEach(function (id) { if (DOM[dom(id)] && groupOf(id) === name && !isHidden(id)) { items.push(S.states[id]); } });
+    var name = S.grp, b = $('grp_b'), prev = S.curCols, items = grpItems(name), cols;
     if (!items.length) { closeGrp(); return; }
-    items.sort(cmp);
+    grpBar(items);
     $('grp_t').textContent = name;
     cols = Math.max(1, Math.floor(((b.clientWidth || 600) + 10) / 180));
     var keepTop = $('grp').scrollTop;
@@ -1784,7 +1980,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
     $('grp').scrollTop = keepTop;
   }
   function openGrp(name) { S.grp = name; $('grp').style.display = 'block'; renderGrp(); }
-  function closeGrp() { S.grp = null; $('grp').style.display = 'none'; $('grp_b').innerHTML = ''; }
+  function closeGrp() { S.grp = null; $('grp').style.display = 'none'; $('grp_b').innerHTML = ''; $('grp_c').innerHTML = ''; }
 
   /* ---------- details pop-up (Glance style): the full card with all its controls ---------- */
   function renderDet() {
@@ -1800,11 +1996,12 @@ html.light .gbox{background:rgba(0,0,0,.03)}
     function tileOf(n) { while (n && n !== g) { if (n.className && hasCls(n, 'tile')) { return n; } n = n.parentNode; } return null; }
     function stop() { clearTimeout(tm); tm = 0; if (held) { held = false; setTimeout(function () { S.noClick = false; }, 450); } }
     function start(target, x, y) {
-      if (S.edit || S.layout.style !== 'glance') { return; }
-      var t = tileOf(target);
-      if (!t || !t.getAttribute('data-id') || hasCls(t, 'camt')) { return; }
+      if (S.edit) { return; }
+      var t = tileOf(target), gn = t && t.getAttribute('data-grp');
+      if (!t || hasCls(t, 'camt')) { return; }
+      if (!gn && (S.layout.style !== 'glance' || !t.getAttribute('data-id'))) { return; }
       sx = x; sy = y; clearTimeout(tm);
-      tm = setTimeout(function () { tm = 0; held = true; S.noClick = true; openDet(t.getAttribute('data-id')); }, 550);
+      tm = setTimeout(function () { tm = 0; held = true; S.noClick = true; if (gn) { openGrp(gn); } else { openDet(t.getAttribute('data-id')); } }, 550);
     }
     function move(x, y) { if (tm && (Math.abs(x - sx) > 10 || Math.abs(y - sy) > 10)) { clearTimeout(tm); tm = 0; } }
     g.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { start(e.target, e.touches[0].clientX, e.touches[0].clientY); } else { stop(); } }, false);
@@ -2077,13 +2274,13 @@ html.light .gbox{background:rgba(0,0,0,.03)}
   }
   function groupEdToggle() {
     var t = $('g_mode').value === 'tile';
-    $('g_wrap').style.display = (t || $('g_stack').value) ? 'none' : 'block'; $('g_iwrap').style.display = t ? 'block' : 'none';
+    $('g_wrap').style.display = (t || $('g_stack').value) ? 'none' : 'block'; $('g_iwrap').style.display = t ? 'block' : 'none'; $('g_twrap').style.display = t ? 'block' : 'none';
   }
   function openGroupEd(name) {
     var c = S.gcfg[name] || {};
     S.gedit = name; S.gdelArm = false; clearTimeout(S.gdelT);
     $('g_name').value = name; $('g_mode').value = c.mode === 'tile' ? 'tile' : 'box';
-    $('g_w').value = String(gwidth(name)); $('g_icon').value = c.icon || '';
+    $('g_w').value = String(gwidth(name)); $('g_icon').value = c.icon || ''; $('g_tap').value = c.tap === 'toggle' ? 'toggle' : 'open';
     $('g_hide').checked = false;
     fillStackSelect($('g_stack'), gstack(name)); $('g_swrap').style.display = S.stacks.length ? 'block' : 'none';
     $('ic_res3').innerHTML = ''; $('g_err').textContent = ''; $('g_del').textContent = 'Delete group'; $('g_del').className = 'btn';
@@ -2106,6 +2303,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
     if ($('g_stack').value) { c.stack = $('g_stack').value; } else { delete c.stack; }
     ic = $('g_icon').value.replace(/\s+/g, '');
     if (ic) { c.icon = ic; } else { delete c.icon; }
+    if ($('g_tap').value === 'toggle' && c.mode === 'tile') { c.tap = 'toggle'; } else { delete c.tap; }
     S.gcfg[n] = c;
     saveAll(); closeGroupEd(); render();
   }
@@ -2395,10 +2593,48 @@ html.light .gbox{background:rgba(0,0,0,.03)}
     return d;
   }
 
+  // calendar on the clock line: today's next events, and on wide screens the next six days as small cells
+  function renderHead() {
+    var now = new Date(), today = sod(now), list = S.evMain || [], ev = $('hc_ev'), wk = $('hc_wk'), evs = dayEvents(list, today), cap = el('div', 'hcc'), wf = S.wx && S.wx[dkey(today)], i;
+    ev.innerHTML = ''; wk.innerHTML = '';
+    cap.appendChild(el('b', '', 'Today'));
+    if (wf) { cap.appendChild(wxNode(wf)); }
+    cap.addEventListener('click', function () { openMonth(today); });
+    if (S.edit) { var ch = el('button', 'btn', 'Calendars'); ch.addEventListener('click', function (e) { e.stopPropagation(); $('cal_choose').click(); }); cap.appendChild(ch); }
+    ev.appendChild(cap);
+    if (S.evMain === null) { ev.appendChild(el('div', 'hcc', 'Loading\u2026')); }
+    else if (!evs.length) { ev.appendChild(el('div', 'hcc', 'Nothing on today.')); }
+    evs.slice(0, 3).forEach(function (e) {
+      var r = el('div', 'hcr' + (!e.all && e.e <= now && e.e > e.s ? ' past' : '')), dt = el('span', 'dot');
+      r.appendChild(el('span', 'tm', e.all ? 'All day' : fmtTime(e.s)));
+      dt.style.background = e.col; r.appendChild(dt); r.appendChild(el('span', 'tt', e.title));
+      r.addEventListener('click', function () { openEv(e); });
+      ev.appendChild(r);
+    });
+    for (i = 1; i <= 6; i++) {
+      (function (day) {
+        var c = el('div', 'hwd'), f = S.wx && S.wx[dkey(day)], t = el('div', 'c'), e = WXI[f && f.c];
+        c.appendChild(el('div', 'a', DN[day.getDay()].slice(0, 3)));
+        c.appendChild(el('div', 'b', String(day.getDate())));
+        if (f) {
+          if (e) { var ic = el('span', 'wxi'); if (S.layout.iconset === 'mdi' && S.mdiOk !== false) { ic.appendChild(el('i', 'mdi mdi-' + e[0])); } else { ic.textContent = e[1]; } t.appendChild(ic); }
+          t.appendChild(document.createTextNode(f.hi + '\u00B0'));
+        }
+        c.appendChild(t);
+        c.appendChild(dotsFor(dayEvents(list, day), 3));
+        c.addEventListener('click', function () { openMonth(day); });
+        wk.appendChild(c);
+      }(addDays(today, i)));
+    }
+  }
   function renderCal() {
-    var box = $('cal');
-    box.className = 'cm-' + (S.layout.calmode || 'full');
+    var box = $('cal'), mode = S.layout.calmode || 'full', narrow = (window.innerWidth || document.documentElement.clientWidth) < 700, head = mode === 'head' && !narrow;
+    if (mode === 'head') { mode = narrow ? 'side' : 'full'; }
+    box.className = 'cm-' + mode;
+    $('hcal').className = head && S.layout.cal && S.cals.length ? 'on' : '';
+    document.getElementsByTagName('header')[0].className = $('hcal').className ? 'hd' : '';
     if (!S.layout.cal || !S.cals.length) { box.style.display = 'none'; return; }
+    if (head) { box.style.display = 'none'; renderHead(); return; }
     box.style.display = 'block';
     var now = new Date(), today = sod(now), list = S.evMain || [], i;
     $('cal_t').textContent = 'Today \u00B7 ' + fmtDay(today);
@@ -2410,7 +2646,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
     var evs = dayEvents(list, today);
     if (S.evMain === null) { t.appendChild(el('div', 'ev none', 'Loading\u2026')); }
     else if (!evs.length) { t.appendChild(el('div', 'ev none', 'Nothing on today.')); }
-    var cap = S.layout.calmode === 'side' ? 4 : 6;
+    var cap = mode === 'side' ? 4 : 6;
     evs.slice(0, cap).forEach(function (e) { t.appendChild(evRow(e, now)); });
     if (evs.length > cap) { var more = el('div', 'ev more', '+' + (evs.length - cap) + ' more'); more.addEventListener('click', function () { openMonth(today); }); t.appendChild(more); }
     var wk = $('cal_week'); wk.innerHTML = '';
@@ -2575,6 +2811,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
   wireDrag();
   wireHold();
   $('det_close').addEventListener('click', closeDet);
+  wireSl();
   $('mb_close').addEventListener('click', mbClose);
   $('mb_back').addEventListener('click', mbBack);
   $('mb_f').addEventListener('input', function () {
@@ -2693,7 +2930,7 @@ html.light .gbox{background:rgba(0,0,0,.03)}
       saveAll(); applyLayout(); render(); $('bk').style.display = 'none';
     } catch (e) { $('bk_err').textContent = 'That doesn\u2019t look like a valid backup.'; }
   });
-  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.drag) { render(); } }, 250); });
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.drag) { render(); } if (S.layout.calmode === 'head') { renderCal(); } }, 250); });
   $('c_icon').addEventListener('input', function () { iconSearch('c_icon', 'ic_res'); });
   $('c_icon2').addEventListener('input', function () { iconSearch('c_icon2', 'ic_res2'); });
   loadMdi();
