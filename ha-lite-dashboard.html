@@ -138,6 +138,16 @@ html.light .gbox{background:rgba(0,0,0,.03)}
 .dots small{font-size:11px;color:var(--muted);margin-left:2px}
 .modal .box.wide{max-width:680px;margin-top:30px}
 #mg{display:grid;grid-template-columns:repeat(7,1fr);grid-gap:4px;margin-bottom:10px}
+.wxd{margin:0 0 4px}
+.wxd .s{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;font-size:14px;line-height:1.6}
+.wxd .s .wxi{font-size:20px;margin-right:8px}
+.wxd .s b{font-weight:600;margin-right:12px}
+.wxd .chip{color:var(--muted);margin-right:12px;white-space:nowrap}
+.wxd .hb{color:var(--muted);font-size:13px;padding:2px 0}
+.wxd .hs{white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:2px -2px 4px;display:none}
+.wxd .hc{display:inline-block;width:58px;margin:0 2px;padding:5px 0;border-radius:8px;background:var(--panel2);text-align:center;font-size:12px;line-height:1.4}
+.wxd .hc .wxi{font-size:16px}
+.wxd .hc .rp{color:var(--muted);font-size:11px}
 #mg .mh{font-size:12px;color:var(--muted);text-align:center;padding:2px 0}
 .mday{background:var(--panel2);border-radius:8px;min-height:54px;padding:5px 2px;text-align:center;font-size:14px}
 .mday.out{opacity:.35}
@@ -200,6 +210,14 @@ html.light .gbox{background:rgba(0,0,0,.03)}
 .segs .bar i{display:block;height:5px;background:var(--on)}
 .tile.on .segs span{background:rgba(36,26,5,.25)}
 .tile.on .segs span.a,.tile.on .segs .bar i{background:var(--ink)}
+#mw{position:relative}
+#menu{padding:11px 12px}
+#menu i{display:block;width:20px;height:2px;margin:4px 0;border-radius:1px;background:var(--text)}
+#menu.act i{background:var(--ink)}
+#mnu{display:none;position:absolute;right:0;top:100%;margin-top:6px;z-index:8;min-width:150px;padding:8px;border-radius:12px;background:var(--panel);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#mnu.on{display:block}
+#mnu .btn{display:block;width:100%;margin:0 0 6px;text-align:left}
+#mnu .btn:last-child{margin:0}
 #mb,#sl{z-index:10}
 #sl_v{font-size:54px;font-weight:200;text-align:center;margin:14px 0 4px}
 #sl_r{display:block;width:100%;height:48px;margin:6px 0 4px;padding:0;border:0;background:transparent;-webkit-appearance:none}
@@ -215,10 +233,11 @@ html.light .gbox{background:rgba(0,0,0,.03)}
 .gsl input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--panel2)}
 .gsl input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:17px;background:var(--on);margin-top:-11px}
 .gsl .gv2{width:52px;text-align:right;font-size:14px;-webkit-flex-shrink:0;flex-shrink:0}
+header.hd{min-height:88px}
 header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 #hcal{display:none;-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;min-width:0;margin:0 14px;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
 #hcal.on{display:-webkit-box;display:-webkit-flex;display:flex}
-#hc_ev{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;min-width:0;max-height:72px;overflow:hidden;font-size:13px;line-height:17px}
+#hc_ev{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;min-width:0;max-height:76px;overflow:hidden;font-size:13px;line-height:17px}
 .hcc{color:var(--muted);white-space:nowrap}
 .hcc b{color:var(--text);font-weight:600;margin-right:6px}
 .hcc .wx{margin-left:2px}
@@ -228,11 +247,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 .hcr .dot{width:7px;height:7px;border-radius:4px;margin-right:7px;-webkit-flex-shrink:0;flex-shrink:0}
 .hcr .tt{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #hc_wk{display:none;-webkit-flex-shrink:0;flex-shrink:0;margin-left:10px}
-.hwd{width:50px;margin-left:4px;background:var(--panel2);border-radius:8px;padding:4px 0 3px;text-align:center;line-height:1.2}
+.hwd{width:68px;margin-left:4px;background:var(--panel2);border-radius:8px;padding:5px 0 6px;text-align:center;line-height:1.2}
 .hwd .a{font-size:11px;color:var(--muted)}
 .hwd .b{font-size:17px;font-weight:300}
-.hwd .c{font-size:11px;height:13px;white-space:nowrap}
-.hwd .dots{height:6px;line-height:6px}
+.hwd .c{font-size:11px;height:14px;white-space:nowrap}
+.hwd .wx .wxi{margin:0 2px;font-size:12px}
+.hwd .wx .lo{margin-left:1px}
+.hwd .dots{height:10px;line-height:9px;margin-top:2px}
 @media (min-width:960px){#hcal.on #hc_wk{display:-webkit-box;display:-webkit-flex;display:flex}}
 @media (max-width:699px){#hcal.on{display:none}}
 #c_src{font-size:12px;color:var(--muted);margin:-8px 0 12px;word-break:break-all}
@@ -281,7 +302,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="hcal"><div id="hc_ev"></div><div id="hc_wk"></div></div>
   <a id="gh" target="_blank" rel="noopener" style="display:none">Update available<b id="ghx">&times;</b></a>
   <span id="status">connecting…</span>
-  <button class="btn" id="edit">Edit</button><button class="btn" id="gear">Settings</button>
+  <div id="mw"><button class="btn" id="menu" aria-label="Menu"><i></i><i></i><i></i></button>
+    <div id="mnu"><button class="btn" id="edit">Edit</button><button class="btn" id="gear">Settings</button></div></div>
 </header>
 <div id="cal">
   <div class="ch"><b id="cal_t">Today</b><span id="cal_wx" class="wxh"></span><button class="btn" id="cal_choose" style="display:none">Calendars</button><button class="btn" id="cal_month">Month</button></div>
@@ -306,6 +328,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       <label>Glance names<select id="l_glname"><option value="show">Show</option><option value="hide">Hide</option></select></label>
       <label>Icon style<select id="l_iconset"><option value="mdi">Home Assistant</option><option value="emoji">Emoji</option></select></label>
       <label>Card icons<select id="l_icons"><option value="1">Show</option><option value="0">Hide</option></select></label>
+      <label>Filter buttons<select id="l_tabs"><option value="show">Show</option><option value="hide">Hide (always shown in Edit)</option></select></label>
       <label>Clock<select id="l_clock"><option value="1">Show</option><option value="0">Hide</option></select></label>
     </div>
   </details>
@@ -504,7 +527,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-11-04i';
+  var BUILD = '2026-11-04k';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -868,10 +891,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (q && (nameOf(st).toLowerCase() + ' ' + ids[i] + ' ' + integText(ids[i])).indexOf(q) < 0) { continue; }
       vis.push(st); has[d] = true;
     }
-    var tabs = $('tabs'); tabs.innerHTML = '';
+    var tabs = $('tabs'), showTabs = S.layout.tabs !== 'hide' || S.edit; tabs.innerHTML = '';
     var avail = [{ k: 'all', n: 'All' }];
     for (i = 0; i < ORDER.length; i++) { if (has[ORDER[i]]) { avail.push({ k: ORDER[i], n: DOM[ORDER[i]].n }); } }
-    if (!has[S.filter] && S.filter !== 'all') { S.filter = 'all'; }
+    if ((!has[S.filter] && S.filter !== 'all') || !showTabs) { S.filter = 'all'; }
+    tabs.style.display = showTabs ? '' : 'none';
     avail.forEach(function (x) {
       var t = el('span', 'tab' + (x.k === S.filter ? ' sel' : ''), x.n);
       t.addEventListener('click', function () { S.filter = x.k; render(); });
@@ -924,7 +948,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.edit = on; S.q = ''; $('q').value = '';
     $('editbar').style.display = on ? 'block' : 'none';
     $('edit').textContent = on ? 'Done' : 'Edit';
-    $('edit').className = on ? 'btn act' : 'btn';
+    $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
     render(); renderCal();
     if (on) { fillDimEnt(); fillWxEnt(); loadInteg(function () { if (S.edit && S.q) { render(); } }); }
     dimCheck();
@@ -934,7 +958,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   /* ---------- layout, modes, card editor ---------- */
   var SIZES = { s: 118, m: 150, l: 200 }, TEXT = { s: 14, m: 16, l: 19 };
   var ACC = { amber: ['#f2b134', '#241a05'], teal: ['#3cc7b0', '#04231e'], blue: ['#5aa9f2', '#04182b'], rose: ['#f0708f', '#2b0613'], green: ['#8bd05a', '#102105'] };
-  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', wx: 'auto' }; }
+  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', tabs: 'show', wx: 'auto' }; }
   function card(id) { return S.cards[id] || {}; }
   function loadJ(k, def) { try { return JSON.parse(store(k)) || def; } catch (e) { return def; } }
   function saveAll() { store('ha_layout', JSON.stringify(S.layout)); store('ha_cards', JSON.stringify(S.cards)); store('ha_order', JSON.stringify(S.order)); store('ha_groups', JSON.stringify(S.groups)); store('ha_gcfg', JSON.stringify(S.gcfg)); store('ha_stacks', JSON.stringify(S.stacks)); store('ha_scfg', JSON.stringify(S.scfg)); store('ha_hidden', JSON.stringify(S.local)); }
@@ -957,7 +981,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     g.style.fontSize = TEXT[L.text] + 'px';
     $('time').parentNode.style.visibility = L.clock ? 'visible' : 'hidden';
     $('l_size').value = L.size; $('l_text').value = L.text; $('l_theme').value = L.theme; $('l_accent').value = L.accent;
-    $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
+    $('l_tabs').value = L.tabs === 'hide' ? 'hide' : 'show'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
     $('l_camrate').value = String(L.camrate); $('l_camauto').value = L.camauto ? '1' : '0'; $('l_camhold').value = String(L.camhold); $('l_camdef').value = L.camdef || 'video'; $('l_calmode').value = L.calmode || 'full';
     $('l_dim').value = L.dim ? '1' : '0'; $('l_dimlvl').value = String(L.dimlvl); $('l_dimwake').value = String(L.dimwake);
     $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_glname').value = L.glname || 'show';
@@ -2555,10 +2579,85 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var m = {};
     (list || []).forEach(function (f) {
       var k = f && f.datetime ? wxKey(f.datetime) : '';
-      if (k && typeof f.temperature === 'number') { m[k] = { hi: Math.round(f.temperature), lo: typeof f.templow === 'number' ? Math.round(f.templow) : null, c: f.condition }; }
+      if (k && typeof f.temperature === 'number') {
+        m[k] = { hi: Math.round(f.temperature), lo: typeof f.templow === 'number' ? Math.round(f.templow) : null, c: f.condition,
+          p: typeof f.precipitation_probability === 'number' ? Math.round(f.precipitation_probability) : null,
+          r: typeof f.precipitation === 'number' ? f.precipitation : null,
+          w: typeof f.wind_speed === 'number' ? Math.round(f.wind_speed) : null, h: typeof f.humidity === 'number' ? Math.round(f.humidity) : null,
+          uv: typeof f.uv_index === 'number' ? Math.round(f.uv_index) : null };
+      }
     });
     S.wx = m;
     renderCal();
+  }
+  /* more detail for the tapped day in the month pop-up: one summary line (kept short so the event list stays where it was),
+     and an Hourly strip that is only fetched when opened. Fields a weather source does not provide are simply left out. */
+  var WXN = { 'sunny': 'Sunny', 'clear-night': 'Clear', 'partlycloudy': 'Partly cloudy', 'cloudy': 'Cloudy', 'rainy': 'Rain', 'pouring': 'Heavy rain', 'lightning': 'Thunder',
+    'lightning-rainy': 'Thunderstorms', 'snowy': 'Snow', 'snowy-rainy': 'Sleet', 'fog': 'Fog', 'hail': 'Hail', 'windy': 'Windy', 'windy-variant': 'Windy', 'exceptional': 'Severe weather' };
+  function wxIc(c) {
+    var e = WXI[c], ic = el('span', 'wxi');
+    if (!e) { return null; }
+    if (S.layout.iconset === 'mdi' && S.mdiOk !== false) { ic.appendChild(el('i', 'mdi mdi-' + e[0])); } else { ic.textContent = e[1]; }
+    return ic;
+  }
+  function wxUnit(k) { var ent = wxEntity(), a = ent && S.states[ent] ? S.states[ent].attributes || {} : {}; return a[k] || ''; }
+  function wxBlock(day) {
+    var f = S.wx && S.wx[dkey(day)], box, sm, ic, ent = wxEntity(), a = ent && S.states[ent] ? S.states[ent].attributes || {} : {}, isToday = dkey(day) === dkey(new Date()), hb, hs;
+    if (!f) { return null; }
+    box = el('div', 'wxd'); sm = el('div', 's');
+    ic = wxIc(f.c); if (ic) { sm.appendChild(ic); }
+    sm.appendChild(el('b', '', (WXN[f.c] || '') + (WXN[f.c] ? ' ' : '') + f.hi + '\u00B0' + (f.lo !== null ? ' / ' + f.lo + '\u00B0' : '')));
+    function chip(t) { sm.appendChild(el('span', 'chip', t)); }
+    if (isToday && typeof a.temperature === 'number') { chip('Now ' + Math.round(a.temperature) + '\u00B0'); }
+    if (f.p !== null) { chip('Rain ' + f.p + '%'); }
+    if (f.r !== null && f.r > 0) { chip(Math.round(f.r * 10) / 10 + ' ' + (wxUnit('precipitation_unit') || 'mm')); }
+    if (f.w !== null) { chip('Wind ' + f.w + ' ' + (wxUnit('wind_speed_unit') || '')); }
+    if (f.h !== null) { chip('Humidity ' + f.h + '%'); }
+    else if (isToday && typeof a.humidity === 'number') { chip('Humidity ' + Math.round(a.humidity) + '%'); }
+    if (f.uv !== null) { chip('UV ' + f.uv); }
+    box.appendChild(sm);
+    hb = el('div', 'hb', (S.wxhOpen ? '\u25BE ' : '\u25B8 ') + 'Hourly'); hs = el('div', 'hs');
+    hb.addEventListener('click', function () { S.wxhOpen = !S.wxhOpen; hb.textContent = (S.wxhOpen ? '\u25BE ' : '\u25B8 ') + 'Hourly'; fillHourly(hs, day); });
+    box.appendChild(hb); box.appendChild(hs);
+    fillHourly(hs, day);
+    return box;
+  }
+  function fillHourly(hs, day) {
+    hs.innerHTML = '';
+    if (!S.wxhOpen) { hs.style.display = 'none'; return; }
+    hs.style.display = 'block';
+    function draw() {
+      var rows = (S.wxh && S.wxh.map && S.wxh.map[dkey(day)]) || [], n = 0;
+      hs.innerHTML = '';
+      if (S.wxh && S.wxh.err) { hs.appendChild(el('div', 'hb', 'Hourly forecast is not available from this weather source.')); return; }
+      rows.forEach(function (r) {
+        if (r.d.getHours() % 3 !== 0) { return; }
+        var c = el('div', 'hc'), ic = wxIc(r.c);
+        c.appendChild(el('div', '', fmtTime(r.d)));
+        c.appendChild(ic ? ic : el('span', 'wxi', ' '));
+        c.appendChild(el('div', '', r.t + '\u00B0'));
+        c.appendChild(el('div', 'rp', r.p ? r.p + '%' : '\u00A0'));
+        hs.appendChild(c); n++;
+      });
+      if (!n) { hs.appendChild(el('div', 'hb', 'No hourly forecast for this day.')); }
+    }
+    if (S.wxh && new Date().getTime() - S.wxh.t < 1200000) { draw(); return; }
+    hs.appendChild(el('div', 'hb', 'Loading\u2026'));
+    loadHourly(function () { if (S.mSel && dkey(S.mSel) === dkey(day)) { draw(); } });
+  }
+  function loadHourly(cb) {
+    var ent = wxEntity();
+    if (!ent) { S.wxh = { t: new Date().getTime(), err: true, map: {} }; cb(); return; }
+    api('POST', '/api/services/weather/get_forecasts?return_response', { entity_id: ent, type: 'hourly' }).then(function (r) {
+      var o = r && r.service_response && r.service_response[ent], m = {};
+      ((o && o.forecast) || []).forEach(function (f) {
+        var d = f && f.datetime ? new Date(String(f.datetime).replace(' ', 'T')) : null;
+        if (!d || isNaN(d.getTime()) || typeof f.temperature !== 'number') { return; }
+        var k = dkey(sod(d)); (m[k] = m[k] || []).push({ d: d, t: Math.round(f.temperature), c: f.condition, p: typeof f.precipitation_probability === 'number' ? Math.round(f.precipitation_probability) : 0 });
+      });
+      S.wxh = { t: new Date().getTime(), map: m, err: !o || !o.forecast };
+      cb();
+    }).catch(function () { S.wxh = { t: new Date().getTime(), err: true, map: {} }; cb(); });
   }
   function loadForecast() {
     var ent = wxEntity(), st = ent ? S.states[ent] : null;
@@ -2613,13 +2712,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     });
     for (i = 1; i <= 6; i++) {
       (function (day) {
-        var c = el('div', 'hwd'), f = S.wx && S.wx[dkey(day)], t = el('div', 'c'), e = WXI[f && f.c];
+        var c = el('div', 'hwd'), f = S.wx && S.wx[dkey(day)], t = el('div', 'c');
         c.appendChild(el('div', 'a', DN[day.getDay()].slice(0, 3)));
         c.appendChild(el('div', 'b', String(day.getDate())));
-        if (f) {
-          if (e) { var ic = el('span', 'wxi'); if (S.layout.iconset === 'mdi' && S.mdiOk !== false) { ic.appendChild(el('i', 'mdi mdi-' + e[0])); } else { ic.textContent = e[1]; } t.appendChild(ic); }
-          t.appendChild(document.createTextNode(f.hi + '\u00B0'));
-        }
+        if (f) { t.appendChild(wxNode(f)); }
         c.appendChild(t);
         c.appendChild(dotsFor(dayEvents(list, day), 3));
         c.addEventListener('click', function () { openMonth(day); });
@@ -2699,6 +2795,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var l = $('calm_list'); l.innerHTML = '';
     if (S.mSel) {
       var h = el('div', 'ch'); h.appendChild(el('b', '', fmtDay(S.mSel))); l.appendChild(h);
+      var wb = wxBlock(S.mSel); if (wb) { l.appendChild(wb); }
       var evs2 = dayEvents(list, S.mSel), now = new Date();
       if (!c) { l.appendChild(el('div', 'ev none', 'Loading\u2026')); }
       else if (!evs2.length) { l.appendChild(el('div', 'ev none', 'Nothing on this day.')); }
@@ -2807,7 +2904,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   S.token = store('ha_token') || '';
   if (store('ha_defhid') === null) { if (S.token) { S.migrate = CONFIG.hideByDefault; } else { store('ha_defhid', '1'); } }
   try { S.local = JSON.parse(store('ha_hidden') || '{}') || {}; } catch (e) { S.local = {}; }
-  $('edit').addEventListener('click', function () { setEdit(!S.edit); });
+  $('edit').addEventListener('click', function () { $('mnu').className = ''; setEdit(!S.edit); });
+  $('menu').addEventListener('click', function (e) { e.stopPropagation(); $('mnu').className = $('mnu').className === 'on' ? '' : 'on'; });
+  function menuAway(e) { if ($('mnu').className === 'on' && !$('mw').contains(e.target)) { $('mnu').className = ''; } }
+  document.addEventListener('click', menuAway, false);
+  document.addEventListener('touchstart', menuAway, false);     // iOS does not send clicks for taps on plain areas
   wireDrag();
   wireHold();
   $('det_close').addEventListener('click', closeDet);
@@ -2880,13 +2981,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       d.addEventListener('toggle', function () { if (d.open) { [].forEach.call(secs, function (o) { if (o !== d && o.open) { o.open = false; } }); } }, false);
     });
   }());
-  $('gear').addEventListener('click', openCfg);
+  $('gear').addEventListener('click', function () { $('mnu').className = ''; openCfg(); });
   $('cancel').addEventListener('click', closeCfg);
   $('save').addEventListener('click', saveCfg);
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
   S.cards = loadJ('ha_cards', {}); S.order = loadJ('ha_order', {}); S.groups = loadJ('ha_groups', []); S.gcfg = loadJ('ha_gcfg', {}); S.stacks = loadJ('ha_stacks', []); S.scfg = loadJ('ha_scfg', {}); ensureGroups();
-  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'glname', 'wx'].forEach(function (k) {
+  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'glname', 'tabs', 'wx'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
       S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake') ? parseInt(this.value, 10) : this.value);
       saveAll(); applyLayout(); render();
