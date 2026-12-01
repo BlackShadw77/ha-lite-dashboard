@@ -156,6 +156,10 @@ html.board .modal{background:rgba(31,42,68,.5)}
 html.board .modal .box,html.board #mnu{background:#fff;border:2.5px solid var(--text);border-radius:20px 6px 22px 8px/8px 22px 6px 20px}
 html.board select,html.board #editbar input,html.board .modal input,html.board .modal textarea,html.board #mb_f{border:2px solid #9aa6b8}
 html.board #sl_r::-webkit-slider-thumb,html.board .gsl input::-webkit-slider-thumb{border:3px solid var(--ink)}
+/* Font setting "Standard": keep the normal font whatever the theme (must stay after the theme blocks) */
+html.sf body,html.sf .clock,html.sf .modal h2,html.sf .ch b{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
+html.sf .clock{font-weight:200;letter-spacing:-1px}
+html.sf .gh{font-style:normal}
 .gh{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 8px;font-weight:600;font-size:1.05em}
 .gh select{width:auto;margin-left:6px;font-size:13px;padding:5px 24px 5px 8px}
 .gin{display:grid;grid-gap:10px}
@@ -386,6 +390,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <summary>Look <small>theme, size, icons</small></summary>
     <div class="lay">
       <label>Theme<select id="l_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="map">Parchment (old map)</option><option value="board">Whiteboard (sticky notes)</option></select></label>
+      <label>Font<select id="l_font"><option value="theme">The theme’s own</option><option value="system">Standard (always)</option></select></label>
       <label>Accent<select id="l_accent"><option value="amber">Amber</option><option value="teal">Teal</option><option value="blue">Blue</option><option value="rose">Rose</option><option value="green">Green</option></select></label>
       <label>Card size<select id="l_size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
       <label>Text size<select id="l_text"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
@@ -593,7 +598,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-11-04p';
+  var BUILD = '2026-11-04q';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1025,7 +1030,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var SIZES = { s: 118, m: 150, l: 200 }, TEXT = { s: 14, m: 16, l: 19 };
   var CAL_SCALE = { s: 0.9, m: 1, l: 1.15, xl: 1.3 };
   var ACC = { amber: ['#f2b134', '#241a05'], teal: ['#3cc7b0', '#04231e'], blue: ['#5aa9f2', '#04182b'], rose: ['#f0708f', '#2b0613'], green: ['#8bd05a', '#102105'] };
-  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', tabs: 'show', wx: 'auto' }; }
+  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', tabs: 'show', font: 'theme', wx: 'auto' }; }
   function card(id) { return S.cards[id] || {}; }
   function loadJ(k, def) { try { return JSON.parse(store(k)) || def; } catch (e) { return def; } }
   function saveAll() { store('ha_layout', JSON.stringify(S.layout)); store('ha_cards', JSON.stringify(S.cards)); store('ha_order', JSON.stringify(S.order)); store('ha_groups', JSON.stringify(S.groups)); store('ha_gcfg', JSON.stringify(S.gcfg)); store('ha_stacks', JSON.stringify(S.stacks)); store('ha_scfg', JSON.stringify(S.scfg)); store('ha_hidden', JSON.stringify(S.local)); }
@@ -1037,20 +1042,20 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var L = S.layout;
     vis('camhold', L.camauto);
     vis('calmode', L.cal); vis('caltext', L.cal); vis('wk', L.cal); vis('wx', L.cal);
-    vis('glname', L.style === 'glance'); vis('accent', L.theme !== 'map' && L.theme !== 'board');
+    vis('glname', L.style === 'glance'); vis('accent', L.theme !== 'map' && L.theme !== 'board'); vis('font', L.theme === 'map' || L.theme === 'board');
     ['dimlvl', 'dimfrom', 'dimto', 'dimwake', 'dimEnt', 'wakeEnt'].forEach(function (k) { vis(k, L.dim); });
   }
   function applyLayout() {
     var L = S.layout, r = document.documentElement, a = ACC[L.accent] || ACC.amber, g = $('grid');
     r.style.setProperty('--cs', String(CAL_SCALE[L.caltext] || 1));
-    r.className = L.theme === 'light' ? 'light' : (L.theme === 'map' ? 'map' : (L.theme === 'board' ? 'board' : ''));
+    r.className = (L.theme === 'light' ? 'light' : (L.theme === 'map' ? 'map' : (L.theme === 'board' ? 'board' : ''))) + (L.font === 'system' ? ' sf' : '');
     if (L.theme === 'map' || L.theme === 'board') { r.style.removeProperty('--on'); r.style.removeProperty('--ink'); }      // these themes have their own colours
     else { r.style.setProperty('--on', a[0]); r.style.setProperty('--ink', a[1]); }
     g.style.gridTemplateColumns = 'repeat(auto-fill,minmax(' + SIZES[L.size] + 'px,1fr))';
     g.style.fontSize = TEXT[L.text] + 'px';
     $('time').parentNode.style.visibility = L.clock ? 'visible' : 'hidden';
     $('l_size').value = L.size; $('l_text').value = L.text; $('l_theme').value = L.theme; $('l_accent').value = L.accent;
-    $('l_caltext').value = L.caltext || 'm'; $('l_tabs').value = L.tabs === 'hide' ? 'hide' : 'show'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
+    $('l_font').value = L.font === 'system' ? 'system' : 'theme'; $('l_caltext').value = L.caltext || 'm'; $('l_tabs').value = L.tabs === 'hide' ? 'hide' : 'show'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
     $('l_camrate').value = String(L.camrate); $('l_camauto').value = L.camauto ? '1' : '0'; $('l_camhold').value = String(L.camhold); $('l_camdef').value = L.camdef || 'video'; $('l_calmode').value = L.calmode || 'full';
     $('l_dim').value = L.dim ? '1' : '0'; $('l_dimlvl').value = String(L.dimlvl); $('l_dimwake').value = String(L.dimwake);
     $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_glname').value = L.glname || 'show';
@@ -3056,7 +3061,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
   S.cards = loadJ('ha_cards', {}); S.order = loadJ('ha_order', {}); S.groups = loadJ('ha_groups', []); S.gcfg = loadJ('ha_gcfg', {}); S.stacks = loadJ('ha_stacks', []); S.scfg = loadJ('ha_scfg', {}); ensureGroups();
-  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'glname', 'tabs', 'wx'].forEach(function (k) {
+  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'glname', 'tabs', 'wx'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
       S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake') ? parseInt(this.value, 10) : this.value);
       saveAll(); applyLayout(); render();
