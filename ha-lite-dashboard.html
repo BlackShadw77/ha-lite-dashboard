@@ -286,6 +286,11 @@ html.sf .gh{font-style:normal}
 #mnu.on{display:block}
 #mnu .btn{display:block;width:100%;margin:0 0 6px;text-align:left}
 #mnu .btn:last-child{margin:0}
+#cln_l{max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:6px 0 10px;font-size:13px}
+.cli{padding:5px 0;border-top:1px solid var(--panel2)}
+.cli b{font-weight:600;word-break:break-all}
+.cli span{color:var(--muted)}
+#cln_hw{margin-bottom:10px}
 #mb,#sl{z-index:10}
 #sl_v{font-size:54px;font-weight:200;text-align:center;margin:14px 0 4px}
 #sl_r{display:block;width:100%;height:48px;margin:6px 0 4px;padding:0;border:0;background:transparent;-webkit-appearance:none}
@@ -371,6 +376,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="hcal"><div id="hc_ev"></div><div id="hc_wk"></div></div>
   <a id="gh" target="_blank" rel="noopener" style="display:none">Update available<b id="ghx">&times;</b></a>
   <span id="status">connecting…</span>
+  <button class="btn act" id="done" style="display:none">Done</button>
   <div id="mw"><button class="btn" id="menu" aria-label="Menu"><i></i><i></i><i></i></button>
     <div id="mnu"><button class="btn" id="edit">Edit</button><button class="btn" id="gear">Settings</button></div></div>
 </header>
@@ -437,7 +443,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   </details>
   <details class="sec">
     <summary>Backup and reset</summary>
-    <div class="r2"><button class="btn" id="bkbtn">Backup / restore</button><button class="btn" id="rstlay">Reset layout</button></div>
+    <div class="r2"><button class="btn" id="bkbtn">Backup / restore</button><button class="btn" id="clnbtn">Clean up unused settings</button><button class="btn" id="rstlay">Reset layout</button></div>
   </details>
 </div>
 <div id="grid"></div>
@@ -508,6 +514,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <textarea id="bk_t" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
   <p id="bk_err" style="color:#e5604d"></p>
   <div class="row"><button class="btn" id="bk_close">Close</button><button class="btn go" id="bk_apply">Apply</button></div>
+</div></div>
+
+<div id="cln" class="modal"><div class="box">
+  <h2>Clean up unused settings</h2>
+  <p id="cln_s"></p>
+  <div id="cln_l"></div>
+  <label class="cs" id="cln_hw"><input type="checkbox" id="cln_h"> <span id="cln_ht"></span></label>
+  <div class="row"><button class="btn" id="cln_close">Cancel</button><button class="btn go" id="cln_go">Remove</button></div>
 </div></div>
 
 <div id="cev" class="modal"><div class="box">
@@ -598,7 +612,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-11-04q';
+  var BUILD = '2026-11-04s';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1020,6 +1034,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('editbar').style.display = on ? 'block' : 'none';
     $('edit').textContent = on ? 'Done' : 'Edit';
     $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
+    $('done').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
     render(); renderCal();
     if (on) { fillDimEnt(); fillWxEnt(); loadInteg(function () { if (S.edit && S.q) { render(); } }); }
     dimCheck();
@@ -1495,8 +1510,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
   }
   function openLive(id, auto) {
+    if (!S.states[id]) { return; }      // a camera that is gone from Home Assistant
     if (S.live) { if (S.live.id === id) { return; } closeLive(); }
-    var st = S.states[id] || { entity_id: id, attributes: {} };
+    var st = S.states[id];
     S.live = { id: id, mode: '', gen: 0, note: '', tried: {}, seq: (S.layout.camdef === 'stream' ? SEQ_STREAM : SEQ_VIDEO).slice() };
     $('live_t').textContent = nameOf(st);
     $('live').style.display = 'block';
@@ -1632,7 +1648,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function watchList() {
     var out = {}, we = S.layout.wakeEnt;
     if (S.layout.camauto) {
-      Object.keys(S.cards).forEach(function (id) { var t = S.cards[id].trig; if (t && dom(id) === 'camera') { (out[t] = out[t] || []).push(id); } });
+      Object.keys(S.cards).forEach(function (id) { var t = S.cards[id].trig; if (t && dom(id) === 'camera' && S.states[id]) { (out[t] = out[t] || []).push(id); } });
     }
     if (S.layout.dim && we) { out[we] = out[we] || []; }
     return out;
@@ -2979,6 +2995,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   if (store('ha_defhid') === null) { if (S.token) { S.migrate = CONFIG.hideByDefault; } else { store('ha_defhid', '1'); } }
   try { S.local = JSON.parse(store('ha_hidden') || '{}') || {}; } catch (e) { S.local = {}; }
   $('edit').addEventListener('click', function () { $('mnu').className = ''; setEdit(!S.edit); });
+  $('done').addEventListener('click', function () { $('mnu').className = ''; setEdit(false); });
   $('menu').addEventListener('click', function (e) { e.stopPropagation(); $('mnu').className = $('mnu').className === 'on' ? '' : 'on'; });
   function menuAway(e) { if ($('mnu').className === 'on' && !$('mw').contains(e.target)) { $('mnu').className = ''; } }
   document.addEventListener('click', menuAway, false);
@@ -3066,6 +3083,75 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake') ? parseInt(this.value, 10) : this.value);
       saveAll(); applyLayout(); render();
     });
+  });
+  /* ---------- clean up settings left behind by entities that no longer exist in Home Assistant ----------
+     Looks for them in card settings, camera triggers and live view buttons, shown/hidden flags, positions, calendar choices and the
+     dimming and weather entity settings. Optionally also clears the card settings of cards that are currently hidden. */
+  function cleanScan() {
+    var have = S.states, gone = {}, hid = [], ent = /^[a-z0-9_]+\.[a-z0-9_]+$/;
+    function add(id, why) { if (!gone[id]) { gone[id] = []; } if (gone[id].indexOf(why) < 0) { gone[id].push(why); } }
+    Object.keys(S.cards).forEach(function (id) {
+      var c = S.cards[id] || {}, nm = have[id] ? nameOf(have[id]) : id;
+      if (!have[id]) { add(id, 'card settings'); return; }
+      if (c.trig && !have[c.trig]) { add(c.trig, 'camera trigger on ' + nm); }
+      (c.acts || []).forEach(function (a) { if (a && a.e && !have[a.e]) { add(a.e, 'live view button on ' + nm); } });
+    });
+    Object.keys(S.local).forEach(function (id) { if (!have[id]) { add(id, 'shown or hidden choice'); } });
+    Object.keys(S.order).forEach(function (k) { if (ent.test(k) && !have[k]) { add(k, 'position'); } });
+    Object.keys(S.calHidden || {}).forEach(function (k) { if (!have[k]) { add(k, 'calendar choice'); } });
+    ['dimEnt', 'wakeEnt'].forEach(function (k) { var v = S.layout[k]; if (v && !have[v]) { add(v, 'dimming setting'); } });
+    if (S.layout.wx && S.layout.wx !== 'auto' && S.layout.wx !== 'off' && !have[S.layout.wx]) { add(S.layout.wx, 'weather setting'); }
+    Object.keys(have).forEach(function (id) { if (isHidden(id) && (S.cards[id] || S.order.hasOwnProperty(id))) { hid.push(id); } });
+    return { gone: gone, hid: hid };
+  }
+  function cleanApply(gone, hid) {
+    var ids = Object.keys(gone);
+    ids.forEach(function (id) {
+      delete S.cards[id]; delete S.local[id]; delete S.order[id]; if (S.calHidden) { delete S.calHidden[id]; }
+      Object.keys(S.cards).forEach(function (k) {
+        var c = S.cards[k];
+        if (c.trig === id) { delete c.trig; }
+        if (c.acts) { c.acts = c.acts.filter(function (a) { return !(a && a.e === id); }); if (!c.acts.length) { delete c.acts; } }
+      });
+      if (S.layout.dimEnt === id) { S.layout.dimEnt = ''; }
+      if (S.layout.wakeEnt === id) { S.layout.wakeEnt = ''; }
+      if (S.layout.wx === id) { S.layout.wx = 'auto'; }
+    });
+    (hid || []).forEach(function (id) { delete S.cards[id]; delete S.order[id]; });
+    store('ha_calhid', JSON.stringify(S.calHidden || {}));
+    saveAll(); applyLayout(); render(); startWs();
+  }
+  function clnOpen() {
+    var sc, ids, l = $('cln_l'), ready = Object.keys(S.states).length > 0;
+    S.clnArm = false; $('cln_go').textContent = 'Remove';
+    l.innerHTML = '';
+    if (!ready) {
+      $('cln_s').textContent = 'Home Assistant has not answered yet, so nothing can be compared. Try again in a moment.';
+      $('cln_hw').style.display = 'none'; $('cln_go').style.display = 'none'; $('cln').style.display = 'block'; return;
+    }
+    sc = cleanScan(); S.cln = sc; ids = Object.keys(sc.gone).sort();
+    $('cln_s').textContent = ids.length ? ids.length + (ids.length === 1 ? ' entity is' : ' entities are') + ' no longer in Home Assistant but still have settings here:' : 'Nothing left over: every entity in your settings still exists in Home Assistant.';
+    ids.forEach(function (id) { var r = el('div', 'cli'); r.appendChild(el('b', '', id)); r.appendChild(el('span', '', ' \u2013 ' + sc.gone[id].join(', '))); l.appendChild(r); });
+    l.style.display = ids.length ? 'block' : 'none';
+    $('cln_hw').style.display = sc.hid.length ? 'block' : 'none'; $('cln_h').checked = false;
+    $('cln_ht').textContent = 'Also clear the card settings of cards that are hidden (' + sc.hid.length + ')';
+    $('cln_go').style.display = (ids.length || sc.hid.length) ? 'inline-block' : 'none';
+    $('cln').style.display = 'block';
+  }
+  $('clnbtn').addEventListener('click', clnOpen);
+  $('cln_close').addEventListener('click', function () { $('cln').style.display = 'none'; });
+  $('cln_go').addEventListener('click', function () {      // two taps, since it cannot be undone
+    var b = this, sc = S.cln; if (!sc) { return; }
+    var n = Object.keys(sc.gone).length + ($('cln_h').checked ? sc.hid.length : 0);
+    if (!S.clnArm) {
+      S.clnArm = true; b.textContent = 'Tap again to remove ' + n;
+      clearTimeout(S.clnT); S.clnT = setTimeout(function () { S.clnArm = false; b.textContent = 'Remove'; }, 3500);
+      return;
+    }
+    S.clnArm = false; clearTimeout(S.clnT); b.textContent = 'Remove';
+    cleanApply(sc.gone, $('cln_h').checked ? sc.hid : []);
+    $('cln_s').textContent = 'Done. Backups made from now on will not include them.'; $('cln_l').innerHTML = ''; $('cln_l').style.display = 'none';
+    $('cln_hw').style.display = 'none'; b.style.display = 'none';
   });
   $('rstlay').addEventListener('click', function () {      // two taps instead of a browser pop-up
     var b = this;
