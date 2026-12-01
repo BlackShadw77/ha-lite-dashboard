@@ -1,5 +1,7 @@
 # HA Lite Dashboard
+
 AI Built (claude)
+
 A lightweight, standalone HTML dashboard for Home Assistant.
 
 Designed to provide a simple interface for monitoring and controlling Home Assistant devices, with support for older browsers and devices, including iOS 12.
