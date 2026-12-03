@@ -291,7 +291,16 @@ html.sf .gh{font-style:normal}
 .cli b{font-weight:600;word-break:break-all}
 .cli span{color:var(--muted)}
 #cln_hw{margin-bottom:10px}
-#mb,#sl{z-index:10}
+#mb,#sl,#vc,#vm{z-index:10}
+#vm_i{display:block;width:100%;min-height:120px;border-radius:10px;background:var(--panel2)}
+#c_vca span{cursor:pointer}
+.vcr{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:8px}
+.vcr .mpbtn{display:block;width:auto;margin:0 6px 0 0;-webkit-box-flex:1;-webkit-flex:1;flex:1}
+.vcr .mpbtn:last-child{margin-right:0}
+#vc_a{margin:10px 0 4px}
+#vc_a span{padding:10px 14px;margin:0 8px 8px 0;font-size:15px;cursor:pointer}
+#vc_b .btn{margin:8px 8px 0 0}
+#vc_b .btn[disabled]{opacity:.4}
 #sl_v{font-size:54px;font-weight:200;text-align:center;margin:14px 0 4px}
 #sl_r{display:block;width:100%;height:48px;margin:6px 0 4px;padding:0;border:0;background:transparent;-webkit-appearance:none}
 #sl_r::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:var(--panel2)}
@@ -477,6 +486,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   </div>
   <label for="c_wide">Size</label>
   <select id="c_wide"><option value="0">Normal</option><option value="1">Wide (2 columns)</option><option value="2">Large (2 columns, 2 rows)</option></select>
+  <label for="c_style">Card style</label>
+  <select id="c_style"><option value="">Follow the Look setting</option><option value="std">Standard (full controls)</option><option value="glance">Glance</option></select>
   <label for="c_gname">Name in Glance style</label>
   <select id="c_gname"><option value="">Default</option><option value="show">Show</option><option value="hide">Hide</option></select>
   <label for="c_group">Group</label>
@@ -492,6 +503,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <select id="c_modes"><option value="drop">Dropdown</option><option value="btns">Buttons</option><option value="off">Hidden</option></select>
   <label for="c_sl" id="c_sl_l">Tap opens a slider pop-up</label>
   <select id="c_sl"><option value="0">No (tap switches it)</option><option value="1">Yes</option></select>
+  <div id="c_vcw" style="display:none">
+    <label>Areas the Clean areas pop-up offers (none picked = every area)</label>
+    <div id="c_vca" class="chips"></div>
+    <label for="c_vmop">Mop intensity control</label>
+    <select id="c_vmop"></select>
+    <label for="c_vmap">Map picture</label>
+    <select id="c_vmap"></select>
+  </div>
   <label for="c_vis">Visibility</label>
   <select id="c_vis"><option value="0">Shown</option><option value="1">Hidden</option></select>
   <div class="row"><button class="btn" id="c_reset">Reset card</button><button class="btn" id="c_cancel">Cancel</button><button class="btn go" id="c_save">Save</button></div>
@@ -590,6 +609,18 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="sl_b"></div>
   <p class="evl" id="sl_m"></p>
 </div></div>
+<div id="vc" class="modal"><div class="box">
+  <div class="ch"><b id="vc_t"></b><button class="btn" id="vc_map" style="display:none">Map</button><button class="btn go" id="vc_close">Close</button></div>
+  <p class="evl" id="vc_s"></p>
+  <div id="vc_a" class="chips"></div>
+  <div id="vc_b"></div>
+  <p class="evl" id="vc_m"></p>
+</div></div>
+<div id="vm" class="modal"><div class="box wide">
+  <div class="ch"><b id="vm_t"></b><button class="btn go" id="vm_close">Close</button></div>
+  <img id="vm_i" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+  <p class="evl" id="vm_m"></p>
+</div></div>
 <div id="mb" class="modal"><div class="box wide">
   <div class="ch"><button class="btn" id="mb_back" style="display:none;margin:0 8px 0 0">&lsaquo; Back</button><b id="mb_t"></b><button class="btn go" id="mb_close">Close</button></div>
   <input id="mb_f" type="search" placeholder="Filter this list" autocapitalize="off" autocorrect="off" style="display:none">
@@ -612,7 +643,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-11-04s';
+  var BUILD = '2026-11-04v';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -647,6 +678,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     media_player:   { n: 'Media',       i: '\uD83D\uDCFA', a: null },
     camera:         { n: 'Cameras',     i: '\uD83D\uDCF7', a: null },
     climate:        { n: 'Climate',     i: '\uD83C\uDF21', a: null },
+    vacuum:         { n: 'Vacuums',     i: '\uD83E\uDD16', a: null },
     scene:          { n: 'Scenes',      i: '\uD83C\uDFAC', a: 'scene/turn_on' },
     script:         { n: 'Scripts',     i: '\u25B6\uFE0F', a: 'script/turn_on' },
     button:         { n: 'Buttons',     i: '\uD83D\uDD18', a: 'button/press' },
@@ -654,7 +686,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     sensor:         { n: 'Sensors',     i: '\uD83D\uDCCA', a: null },
     binary_sensor:  { n: 'Status',      i: '\uD83D\uDC41', a: null }
   };
-  var ORDER = ['light','switch','input_boolean','fan','cover','lock','climate','media_player','camera','input_select','select','scene','script','button','automation','sensor','binary_sensor'];
+  var ORDER = ['light','switch','input_boolean','fan','cover','lock','climate','vacuum','media_player','camera','input_select','select','scene','script','button','automation','sensor','binary_sensor'];
 
   function $(id) { return document.getElementById(id); }
   function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) {} return null; }
@@ -738,7 +770,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var p = service.split('/');
     return api('POST', '/api/services/' + p[0] + '/' + p[1], data).then(function () {
       setTimeout(poll, 500);
-      if (p[0] === 'media_player') { setTimeout(poll, 1800); }
+      if (p[0] === 'media_player' || p[0] === 'vacuum') { setTimeout(poll, 1800); }
     }).catch(function (e) { setStatus('Command failed: ' + e.message, true); });
   }
 
@@ -770,6 +802,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (d === 'cover') { return s.state === 'open'; }
     if (d === 'lock') { return s.state === 'unlocked'; }
     if (d === 'climate') { return s.state !== 'off'; }
+    if (d === 'vacuum') { return s.state === 'cleaning' || s.state === 'returning'; }
     if (d === 'media_player') { return ['playing', 'paused', 'buffering', 'on'].indexOf(s.state) > -1; }
     return s.state === 'on';
   }
@@ -801,7 +834,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var d = dom(s.entity_id), cfg = DOM[d], a = s.attributes || {};
     var t = el('div', 'tile');
     var cd = card(s.entity_id);
-    var gl = S.layout.style === 'glance' && !std;
+    var gl = (cd.style || S.layout.style) === 'glance' && !std;     // a card can override the Look setting
     if (gl) { t.className += ' gl'; t.setAttribute('data-id', s.entity_id); }
     var sz = cd.size || (cd.wide ? 'wide' : (d === 'camera' ? 'wide' : ''));
     if (sz && sz !== 'normal' && S.curCols > 1) { t.className += sz === 'big' ? ' big' : ' wide'; }
@@ -873,10 +906,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       t.appendChild(box);
     }
     if (d === 'media_player' && s.state !== 'unavailable') { mediaControls(s).forEach(function (n) { t.appendChild(n); }); }
+    if (d === 'vacuum' && s.state !== 'unavailable') { vacControls(s).forEach(function (n) { t.appendChild(n); }); }
     var mode = cd.modes || 'drop';
     if (mode !== 'off' && s.state !== 'unavailable') {
       var sels = selectsOf(s);
-      sels.forEach(function (x) { t.appendChild(modeControl(s, x, mode, sels.length > 1)); });
+      sels.forEach(function (x) { t.appendChild(modeControl(x.ent || s, x, mode, sels.length > 1)); });
     }
     if (d === 'camera' && s.state !== 'unavailable') { t.addEventListener('click', function () { openLive(s.entity_id, false); }); }
     if (slOn) { t.addEventListener('click', function () { openSl(s.entity_id); }); }
@@ -1093,6 +1127,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       add('Fan', a.fan_modes, a.fan_mode, 'climate/set_fan_mode', 'fan_mode');
     }
     else if (d === 'media_player') { add('Source', a.source_list, a.source, 'media_player/select_source', 'source'); }
+    else if (d === 'vacuum') {
+      add('Suction', a.fan_speed_list, a.fan_speed, 'vacuum/set_fan_speed', 'fan_speed');
+      var ms = vcFind(s.entity_id).mop; ms = ms && S.states[ms];
+      if (ms && ms.state !== 'unavailable') { add('Mop intensity', (ms.attributes || {}).options, ms.state, 'select/select_option', 'option'); if (out.length && out[out.length - 1].label === 'Mop intensity') { out[out.length - 1].ent = ms; } }
+    }
     else if (d === 'fan') { add('Preset', a.preset_modes, a.preset_mode, 'fan/set_preset_mode', 'preset_mode'); }
     else if (d === 'light' && s.state === 'on') { add('Effect', a.effect_list, a.effect, 'light/turn_on', 'effect'); }
     return out;
@@ -1186,17 +1225,25 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_vis').value = isHidden(id) ? '1' : '0';
     fillGroups(groupOf(id));
     fillStackSelect($('c_stack'), stackOf(id)); $('c_swrap').style.display = S.stacks.length ? 'block' : 'none';
-    $('c_gname').value = c.gname || '';
+    $('c_gname').value = c.gname || ''; $('c_style').value = c.style || '';
     var isCam = d === 'camera';
     $('c_trig').style.display = isCam ? 'block' : 'none'; $('c_trig_l').style.display = isCam ? 'block' : 'none';
     if (isCam) { fillTrig(c.trig); }
     $('c_actw').style.display = isCam ? 'block' : 'none';
     S.actsTmp = JSON.parse(JSON.stringify(c.acts || []));
     $('c_acts').textContent = S.actsTmp.length ? S.actsTmp.length + ' action' + (S.actsTmp.length > 1 ? 's' : '') + ' \u00B7 change\u2026' : 'Add or change actions\u2026';
-    var m = ['input_select', 'select', 'climate', 'fan', 'light', 'media_player'].indexOf(d) > -1;
+    var m = ['input_select', 'select', 'climate', 'fan', 'light', 'media_player', 'vacuum'].indexOf(d) > -1;
     $('c_modes').style.display = m ? 'block' : 'none'; $('c_modes_l').style.display = m ? 'block' : 'none';
     var slOk = SL_DOM.indexOf(d) > -1;
     $('c_sl').value = c.slider ? '1' : '0'; $('c_sl').style.display = slOk ? 'block' : 'none'; $('c_sl_l').style.display = slOk ? 'block' : 'none';
+    $('c_vcw').style.display = d === 'vacuum' ? 'block' : 'none';
+    if (d === 'vacuum') {
+      var fv = vcFind(id);
+      S.vcaTmp = {}; (c.vcAreas || []).forEach(function (x) { S.vcaTmp[x] = true; }); vcaDraw();
+      vcLoadAreas(function () { if (S.editId === id) { vcaDraw(); } });
+      fillEnts($('c_vmop'), c.vcMop, ['select', 'input_select'], null, 'Automatic: ' + (fv.mop && !c.vcMop ? nameOf(S.states[fv.mop]) : (c.vcMop ? 'found none' : 'none found')));
+      fillEnts($('c_vmap'), c.vcMap, ['image', 'camera'], null, 'Automatic: ' + (fv.map && !c.vcMap ? nameOf(S.states[fv.map]) : (c.vcMap ? 'found none' : 'none found')));
+    }
     var sf = STATEFUL.indexOf(d) > -1;
     $('c_icon2').value = c.iconOff || ''; $('ic_res2').innerHTML = '';
     $('ic2wrap').style.display = sf ? 'block' : 'none';
@@ -1222,6 +1269,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (g) { c.group = g; }
     if ($('c_stack').value && !g) { c.stack = $('c_stack').value; }
     if ($('c_gname').value) { c.gname = $('c_gname').value; }
+    if ($('c_style').value) { c.style = $('c_style').value; }
+    if (dom(id) === 'vacuum') {
+      var vk = [], k2;
+      for (k2 in (S.vcaTmp || {})) { if (S.vcaTmp[k2]) { vk.push(k2); } }
+      if (vk.length) { c.vcAreas = vk; }
+      if ($('c_vmop').value) { c.vcMop = $('c_vmop').value; }
+      if ($('c_vmap').value) { c.vcMap = $('c_vmap').value; }
+    }
     var tr = $('c_trig').value;
     if (tr && dom(id) === 'camera') { c.trig = tr; }
     if (dom(id) === 'camera' && S.actsTmp && S.actsTmp.length) { c.acts = S.actsTmp; }
@@ -1763,6 +1818,153 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return out;
   }
 
+  /* ---------- robot vacuum: Start / Pause / Dock on the card, and a "Clean areas" pop-up (vacuum.clean_area) ----------
+     The area list comes from one template call (areas()), cached per page load. Which areas are mapped to the vacuum
+     is stored in the entity registry (admin only), so every area is offered; Home Assistant refuses the unmapped ones. */
+  var VF = { pause: 4, home: 16, start: 8192, area: 16384 };
+  var AREAS_TPL = "{% set ns = namespace(l=[]) %}{% for a in areas() %}{% set ns.l = ns.l + [a ~ '|' ~ area_name(a)] %}{% endfor %}{{ ns.l | join(';;') }}";
+  function vacControls(s) {
+    var a = s.attributes || {}, f = a.supported_features, st = s.state, out = [], row = el('div', 'vcr');
+    function has(bit) { return f === undefined || f === null || (f & bit) !== 0; }
+    function btn(label, name) {
+      var b = el('button', 'mpbtn', label);
+      b.addEventListener('click', function (e) { e.stopPropagation(); call('vacuum/' + name, { entity_id: s.entity_id }); });
+      row.appendChild(b);
+    }
+    if (st === 'cleaning' || st === 'returning') { if (has(VF.pause)) { btn('Pause', 'pause'); } }
+    else if (has(VF.start)) { btn(st === 'paused' ? 'Resume' : 'Start', 'start'); }
+    if (st !== 'docked' && st !== 'returning' && has(VF.home)) { btn('Dock', 'return_to_base'); }
+    if (row.childNodes.length) { out.push(row); }
+    var row2 = el('div', 'vcr'), fm = vcFind(s.entity_id);
+    if (f !== undefined && f !== null && (f & VF.area) !== 0) {
+      var b2 = el('button', 'mpbtn', 'Clean areas\u2026');
+      b2.addEventListener('click', function (e) { e.stopPropagation(); openVc(s.entity_id); });
+      row2.appendChild(b2);
+    }
+    if (fm.map) {
+      var b3 = el('button', 'mpbtn', 'Map');
+      b3.addEventListener('click', function (e) { e.stopPropagation(); openVm(fm.map, nameOf(s)); });
+      row2.appendChild(b3);
+    }
+    if (row2.childNodes.length) { out.push(row2); }
+    return out;
+  }
+  // the mop intensity select and the map picture belong to the same device, so they share the vacuum's name: vacuum.s7 -> select.s7_mop_intensity, image.s7_map.
+  // A choice made in the card editor wins.
+  function vcFind(id) {
+    var c = card(id), pre = id.split('.')[1], r = { mop: null, map: null }, ids = Object.keys(S.states), i, x, d, o;
+    if (c.vcMop && S.states[c.vcMop]) { r.mop = c.vcMop; }
+    if (c.vcMap && S.states[c.vcMap]) { r.map = c.vcMap; }
+    for (i = 0; i < ids.length; i++) {
+      x = ids[i]; d = dom(x); o = x.split('.')[1];
+      if (o !== pre && o.indexOf(pre + '_') !== 0) { continue; }
+      if (!r.mop && d === 'select' && /mop.*(intens|water|humid|wet|level)|water.*(flow|level|volume)/.test(o)) { r.mop = x; }
+      if (!r.map && (d === 'image' || d === 'camera') && o.indexOf('map') > -1) { r.map = x; }
+    }
+    return r;
+  }
+  function vcaDraw() {
+    var w = $('c_vca'); w.innerHTML = '';
+    if (!S.areas) { w.appendChild(el('span', '', S.areasFail ? 'Area list not available to this login' : 'Loading areas\u2026')); return; }
+    S.areas.forEach(function (ar) {
+      var c = el('span', S.vcaTmp[ar.id] ? 'cur' : '', ar.n);
+      c.addEventListener('click', function () { S.vcaTmp[ar.id] = !S.vcaTmp[ar.id]; c.className = S.vcaTmp[ar.id] ? 'cur' : ''; });
+      w.appendChild(c);
+    });
+  }
+  function vcLoadAreas(cb) {
+    if (S.areas || S.areasFail) { cb(); return; }
+    integRender(function (txt) {
+      if (txt === null) { S.areasFail = true; }
+      else {
+        var l = [];
+        txt.split(';;').forEach(function (p) { var i = p.indexOf('|'); if (i > 0) { l.push({ id: p.slice(0, i), n: p.slice(i + 1) }); } });
+        l.sort(function (x, y) { return x.n < y.n ? -1 : (x.n > y.n ? 1 : 0); });
+        S.areas = l;
+      }
+      cb();
+    }, AREAS_TPL);
+  }
+  function openVc(id) {
+    var s = S.states[id]; if (!s) { return; }
+    S.vc = { id: id, sel: {}, busy: false };
+    $('vc_t').textContent = nameOf(s); $('vc_m').textContent = ''; $('vc_a').innerHTML = ''; $('vc_b').innerHTML = '';
+    $('vc_s').textContent = 'Loading areas\u2026'; $('vc').style.display = 'block';
+    var fv = vcFind(id); $('vc_map').style.display = fv.map ? '' : 'none'; $('vc_map').onclick = function () { openVm(fv.map, nameOf(s)); };
+    vcLoadAreas(function () { if (S.vc && S.vc.id === id) { vcDraw(); } });
+  }
+  function closeVc() { S.vc = null; $('vc').style.display = 'none'; $('vc_a').innerHTML = ''; $('vc_b').innerHTML = ''; }
+  function vcCount() { var n = 0, k; for (k in S.vc.sel) { if (S.vc.sel[k]) { n++; } } return n; }
+  function vcUpd() {
+    var n = vcCount(), b = S.vc.go;
+    b.textContent = n ? 'Clean ' + n + (n === 1 ? ' area' : ' areas') : 'Pick an area';
+    b.disabled = !n || S.vc.busy;
+  }
+  function vcDraw() {
+    var V = S.vc, a = $('vc_a'), b = $('vc_b');
+    a.innerHTML = ''; b.innerHTML = '';
+    if (!S.areas) { $('vc_s').textContent = 'This login cannot read the list of areas from Home Assistant.'; return; }
+    if (!S.areas.length) { $('vc_s').textContent = 'Home Assistant has no areas set up.'; return; }
+    var want = card(V.id).vcAreas, list = S.areas, fl;
+    if (want && want.length) { fl = S.areas.filter(function (x) { return want.indexOf(x.id) > -1; }); if (fl.length) { list = fl; } }
+    $('vc_s').textContent = list === S.areas ? 'Pick the areas to clean, then start. Only areas mapped to this vacuum in Home Assistant will work. (Choose which areas are listed in the card editor.)' : 'Pick the areas to clean, then start.';
+    list.forEach(function (ar) {
+      var c = el('span', '', ar.n);
+      c.addEventListener('click', function () { V.sel[ar.id] = !V.sel[ar.id]; c.className = V.sel[ar.id] ? 'cur' : ''; vcUpd(); });
+      a.appendChild(c);
+    });
+    V.go = el('button', 'btn go', ''); V.go.addEventListener('click', vcSend); b.appendChild(V.go);
+    vcUpd();
+  }
+  function vcSend() {
+    var V = S.vc, ids = [], k;
+    if (!V || V.busy) { return; }
+    for (k in V.sel) { if (V.sel[k]) { ids.push(k); } }
+    if (!ids.length) { return; }
+    V.busy = true; vcUpd(); $('vc_m').textContent = 'Sending\u2026';
+    fetch(S.url + '/api/services/vacuum/clean_area', { method: 'POST', headers: { 'Authorization': 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ entity_id: V.id, cleaning_area_id: ids }) })
+      .then(function (r) {
+        if (r.ok) { return null; }
+        return r.text().then(function (x) { var m = ''; try { m = JSON.parse(x).message || ''; } catch (e) {} throw new Error(m || ('HTTP ' + r.status)); });
+      })
+      .then(function () { if (S.vc === V) { closeVc(); } setTimeout(poll, 800); setTimeout(poll, 2500); })
+      .catch(function (e) { if (S.vc === V) { V.busy = false; vcUpd(); $('vc_m').textContent = 'Home Assistant said: ' + e.message; } });
+  }
+
+  /* ---------- vacuum map pop-up: an image (or camera) entity, reloaded every 10 s while it is open ---------- */
+  function openVm(id, title) {
+    if (!S.states[id]) { return; }
+    closeVm();
+    S.vm = { id: id, url: null, busy: false, tm: 0 };
+    $('vm_t').textContent = title || 'Map'; $('vm_m').textContent = 'Loading\u2026'; $('vm').style.display = 'block';
+    vmLoad();
+    S.vm.tm = setInterval(function () { if (S.vm && !S.vm.busy) { vmLoad(); } }, 10000);
+  }
+  function closeVm() {
+    var V = S.vm; if (!V) { return; }
+    clearInterval(V.tm); if (V.url) { URL.revokeObjectURL(V.url); }
+    S.vm = null; $('vm').style.display = 'none'; $('vm_i').src = BLANK;
+  }
+  function vmLoad() {
+    var V = S.vm, st = V && S.states[V.id], pic;
+    if (!st) { closeVm(); return; }
+    V.busy = true;
+    function got(u) {
+      if (S.vm !== V) { if (u) { URL.revokeObjectURL(u); } return; }
+      V.busy = false;
+      if (!u) { if (!V.url) { $('vm_m').textContent = 'Could not load the map.'; } return; }
+      var old = V.url; V.url = u; $('vm_i').src = u; $('vm_m').textContent = '';
+      if (old) { setTimeout(function () { URL.revokeObjectURL(old); }, 2000); }
+    }
+    if (dom(V.id) === 'camera') { fetchBlob(V.id, 960, got); return; }
+    pic = (st.attributes || {}).entity_picture;
+    if (!pic) { got(null); return; }
+    fetch((pic.charAt(0) === '/' ? S.url : '') + pic, { headers: { 'Authorization': 'Bearer ' + S.token }, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.blob(); })
+      .then(function (b) { got(URL.createObjectURL(b)); })
+      .catch(function () { got(null); });
+  }
+
   /* ---------- media browser: browse a player's library (Music Assistant, Cast, ...) and play from it ----------
      Uses the media_player.browse_media action (a normal service call with a response), so no extra WebSocket is needed.
      Lists are shown 40 at a time, picture loading is limited to 3 at once, and every level already visited is kept so Back is instant. */
@@ -1979,6 +2181,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     r.addEventListener('mousedown', function () { S.slDrag = true; });
     r.addEventListener('change', function () { S.slDrag = false; S.drag = false; slSend(r.value); });
     $('sl_close').addEventListener('click', closeSl);
+    $('vc_close').addEventListener('click', closeVc);
+    $('vm_close').addEventListener('click', closeVm);
   }
 
   /* ---------- whole-group controls: All on, All off and one slider per type, plus the optional tap-to-switch tile ---------- */
@@ -2113,7 +2317,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (S.edit) { return; }
       var t = tileOf(target), gn = t && t.getAttribute('data-grp');
       if (!t || hasCls(t, 'camt')) { return; }
-      if (!gn && (S.layout.style !== 'glance' || !t.getAttribute('data-id'))) { return; }
+      if (!gn && (!hasCls(t, 'gl') || !t.getAttribute('data-id'))) { return; }
       sx = x; sy = y; clearTimeout(tm);
       tm = setTimeout(function () { tm = 0; held = true; S.noClick = true; if (gn) { openGrp(gn); } else { openDet(t.getAttribute('data-id')); } }, 550);
     }
@@ -2492,7 +2696,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   /* ---------- Home Assistant (Material Design) icons ---------- */
   var MDI = { light: 'lightbulb', switch: 'toggle-switch', input_boolean: 'toggle-switch', fan: 'fan', cover: 'window-shutter',
     lock: 'lock', climate: 'thermostat', input_select: 'format-list-bulleted', select: 'format-list-bulleted', scene: 'palette',
-    script: 'script-text-play', media_player: 'cast', camera: 'cctv', button: 'gesture-tap-button', automation: 'robot', sensor: 'chart-line', binary_sensor: 'radiobox-marked' };
+    script: 'script-text-play', vacuum: 'robot-vacuum', media_player: 'cast', camera: 'cctv', button: 'gesture-tap-button', automation: 'robot', sensor: 'chart-line', binary_sensor: 'radiobox-marked' };
   var BSI = { door: ['door-open', 'door-closed'], window: ['window-open', 'window-closed'], garage_door: ['garage-open', 'garage'],
     motion: ['motion-sensor', 'motion-sensor-off'], occupancy: ['home', 'home-outline'], presence: ['account', 'account-outline'],
     moisture: ['water', 'water-off'], smoke: ['smoke-detector', 'smoke-detector'], lock: ['lock-open-variant', 'lock'],
@@ -3094,6 +3298,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var c = S.cards[id] || {}, nm = have[id] ? nameOf(have[id]) : id;
       if (!have[id]) { add(id, 'card settings'); return; }
       if (c.trig && !have[c.trig]) { add(c.trig, 'camera trigger on ' + nm); }
+      ['vcMop', 'vcMap'].forEach(function (k) { if (c[k] && !have[c[k]]) { add(c[k], 'vacuum setting on ' + nm); } });
       (c.acts || []).forEach(function (a) { if (a && a.e && !have[a.e]) { add(a.e, 'live view button on ' + nm); } });
     });
     Object.keys(S.local).forEach(function (id) { if (!have[id]) { add(id, 'shown or hidden choice'); } });
@@ -3111,6 +3316,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       Object.keys(S.cards).forEach(function (k) {
         var c = S.cards[k];
         if (c.trig === id) { delete c.trig; }
+        if (c.vcMop === id) { delete c.vcMop; }
+        if (c.vcMap === id) { delete c.vcMap; }
         if (c.acts) { c.acts = c.acts.filter(function (a) { return !(a && a.e === id); }); if (!c.acts.length) { delete c.acts; } }
       });
       if (S.layout.dimEnt === id) { S.layout.dimEnt = ''; }
