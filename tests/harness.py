@@ -1,0 +1,140 @@
+"""Shared test harness: a mock Home Assistant for Playwright (Chromium).
+
+Needs:  pip install playwright pillow mkdocs-material   and   playwright install chromium
+(mkdocs-material is only used for its Material Design Icons SVG files, which stand in for the icon font
+ that the dashboard normally loads from a CDN.)
+
+Nothing here talks to a real Home Assistant. The page is served from the repo root, REST calls are answered
+from the lists below, and the WebSocket is a small stub that answers auth and render_template.
+"""
+import base64, json, os, re, datetime, functools, http.server, threading, subprocess
+from playwright.sync_api import sync_playwright   # noqa: F401  (re-exported for the tests)
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+HTML = os.environ.get('DASH_HTML', 'ha-lite-dashboard.html')        # file name inside the repo root
+EXTRA = None                                                          # tests may set: EXTRA(url, post_data) -> (status, json_text) or None
+calls = []                                                            # every /api/services/... call the page made: (path, post_data)
+
+# ---------- icon font stand-in ----------
+def _icons_dir():
+    import material
+    return os.path.join(os.path.dirname(material.__file__), 'templates', '.icons', 'material')
+
+def build_icon_css(html_text):
+    d = _icons_dir()
+    names = set(re.findall(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", html_text)) | set('sofa bed silverware floor-plan garage shower-head desk lightbulb skip-next close music format-list-checks'.split())
+    css = ['.mdi:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.125em;background-color:currentColor;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain}']
+    for n in sorted(names):
+        f = os.path.join(d, n + '.svg')
+        if os.path.exists(f):
+            b = base64.b64encode(open(f, 'rb').read()).decode()
+            css.append('.mdi-%s:before{-webkit-mask-image:url(data:image/svg+xml;base64,%s)}' % (n, b))
+    return '\n'.join(css)
+
+_icon_css_cache = {}
+def icon_css(fname):
+    if fname not in _icon_css_cache:
+        _icon_css_cache[fname] = build_icon_css(open(os.path.join(ROOT, fname), encoding='utf-8').read())
+    return _icon_css_cache[fname]
+
+# ---------- a picture for the vacuum map / media art ----------
+def _map_png():
+    p = os.path.join(HERE, '_map.png')
+    if not os.path.exists(p):
+        im = Image.new('RGBA', (640, 420), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        for box, col in [((20, 20, 300, 200), (90, 140, 200, 255)), ((310, 20, 620, 200), (120, 190, 150, 255)), ((20, 210, 200, 400), (200, 160, 90, 255)), ((210, 210, 620, 400), (170, 120, 180, 255))]:
+            d.rectangle(box, fill=col)
+        d.line([(60, 380), (180, 300), (420, 320), (560, 250), (480, 110), (120, 110)], fill=(255, 255, 255, 255), width=5)
+        im.save(p)
+    return open(p, 'rb').read()
+
+# ---------- mock data ----------
+def mkstates(vac='docked'):
+    return [
+ {"entity_id": "light.lounge_lamp", "state": "on", "attributes": {"friendly_name": "Lounge lamp", "brightness": 200, "supported_color_modes": ["brightness"]}},
+ {"entity_id": "light.kitchen", "state": "on", "attributes": {"friendly_name": "Kitchen lights", "brightness": 255, "supported_color_modes": ["brightness"]}},
+ {"entity_id": "light.bedroom", "state": "off", "attributes": {"friendly_name": "Bedroom lamp", "supported_color_modes": ["brightness"]}},
+ {"entity_id": "switch.coffee", "state": "on", "attributes": {"friendly_name": "Coffee machine"}},
+ {"entity_id": "cover.blinds", "state": "open", "attributes": {"friendly_name": "Lounge blinds", "current_position": 70, "supported_features": 15}},
+ {"entity_id": "lock.front", "state": "locked", "attributes": {"friendly_name": "Front door"}},
+ {"entity_id": "climate.ac", "state": "cool", "attributes": {"friendly_name": "Lounge AC", "temperature": 22, "current_temperature": 24, "hvac_action": "cooling", "hvac_modes": ["off", "cool", "heat", "fan_only"], "fan_mode": "auto", "fan_modes": ["auto", "low", "medium", "high"], "min_temp": 16, "max_temp": 30, "target_temp_step": 1, "supported_features": 393}},
+ {"entity_id": "media_player.lounge", "state": "playing", "attributes": {"friendly_name": "Lounge speaker", "media_title": "Golden Hour", "media_artist": "Kacey Musgraves", "volume_level": 0.35, "supported_features": 152461, "source_list": ["Spotify", "Radio"], "source": "Spotify"}},
+ {"entity_id": "vacuum.robo", "state": vac, "attributes": {"friendly_name": "Robo", "supported_features": 12348 + 16384 + 512, "fan_speed": "balanced", "fan_speed_list": ["quiet", "balanced", "turbo", "max"]}},
+ {"entity_id": "select.robo_mop_intensity", "state": "medium", "attributes": {"friendly_name": "Robo mop intensity", "options": ["off", "low", "medium", "high"]}},
+ {"entity_id": "image.robo_map", "state": "2026-12-03T10:00:00", "attributes": {"friendly_name": "Robo map", "entity_picture": "/api/image_proxy/image.robo_map?token=abc"}},
+ {"entity_id": "sensor.temp", "state": "23.4", "attributes": {"friendly_name": "Lounge temperature", "unit_of_measurement": "°C", "device_class": "temperature"}},
+ {"entity_id": "scene.movie", "state": "scening", "attributes": {"friendly_name": "Movie night"}},
+ {"entity_id": "calendar.family", "state": "on", "attributes": {"friendly_name": "Family"}},
+]
+
+AREAS = "living_room|Living room|mdi:sofa;;kitchen|Kitchen|mdi:silverware;;bedroom|Bedroom|mdi:bed;;bathroom|Bathroom|mdi:shower-head;;office|Office|mdi:desk;;garage|Garage|mdi:garage;;laundry|Laundry|"
+
+def events():
+    t = datetime.date(2026, 12, 4); out = []
+    for off, h, s in [(0, 9, 'Dentist'), (0, 17, 'School pickup'), (1, 19, 'Dinner with Sam'), (2, 8, 'Bin day'), (3, 10, 'Car service'), (5, 14, 'Birthday party')]:
+        d = t + datetime.timedelta(days=off)
+        out.append({"summary": s, "start": {"dateTime": "%sT%02d:00:00+11:00" % (d, h)}, "end": {"dateTime": "%sT%02d:00:00+11:00" % (d, h + 1)}})
+    return out
+
+# ---------- server + page ----------
+_servers = {}
+def serve(port=8780):
+    if port not in _servers:
+        srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(_Quiet, directory=ROOT))
+        threading.Thread(target=srv.serve_forever, daemon=True).start(); _servers[port] = srv
+    return 'http://127.0.0.1:%d/' % port
+
+class _Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
+    """Open a Chromium page with the mock Home Assistant. ls = localStorage keys to seed (dicts are JSON-encoded).
+    Returns (browser, page, errors). Seeding only happens while ha_url is missing, so a reload keeps the changes."""
+    fname = fname or HTML
+    b = p.chromium.launch(); pg = b.new_context(viewport={'width': w, 'height': h}).new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    st = states if states is not None else mkstates()
+    if seed and ls is not None:
+        init = "if(!localStorage.getItem('ha_url')){localStorage.setItem('ha_url',location.origin);localStorage.setItem('ha_token','x');" + ''.join(
+            "localStorage.setItem(%s,%s);" % (json.dumps(k), json.dumps(v if isinstance(v, str) else json.dumps(v))) for k, v in ls.items()) + "}"
+        pg.add_init_script(init)
+    css = icon_css(fname)
+    def handle(route):
+        r = route.request; u = r.url
+        if 'cdn.jsdelivr.net' in u and 'mdi' in u: route.fulfill(status=200, content_type='text/css', body=css)
+        elif 'cdn.jsdelivr' in u or 'fonts.g' in u: route.fulfill(status=200, content_type='text/css', body='')
+        elif u.endswith('/api/states'): route.fulfill(status=200, content_type='application/json', body=json.dumps(st))
+        elif '/api/calendars/' in u: route.fulfill(status=200, content_type='application/json', body=json.dumps(events()))
+        elif u.endswith('/api/calendars'): route.fulfill(status=200, content_type='application/json', body=json.dumps([{"entity_id": "calendar.family", "name": "Family"}]))
+        elif '/api/template' in u: route.fulfill(status=200, body=AREAS)
+        elif '/api/image_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_map_png())
+        else:
+            ex = EXTRA(u, r.post_data) if (EXTRA and '/api/services/' in u) else None
+            if ex is not None: route.fulfill(status=ex[0], content_type='application/json', body=ex[1])
+            elif '/api/services/' in u: calls.append((u.split('/api/services/')[1], r.post_data)); route.fulfill(status=200, content_type='application/json', body='[]')
+            else: route.fulfill(status=200, content_type='application/json', body='[]')
+    pg.route('**/*', lambda route: handle(route) if ('/api/' in route.request.url or 'cdn.jsdelivr' in route.request.url or 'fonts.g' in route.request.url) else route.continue_())
+    def ws_handler(ws):
+        ws.send(json.dumps({"type": "auth_required"}))
+        def on_message(m):
+            try: j = json.loads(m)
+            except Exception: return
+            if j.get('type') == 'auth': ws.send(json.dumps({"type": "auth_ok", "ha_version": "2026.12.0"}))
+            elif j.get('type') == 'render_template':
+                txt = AREAS if 'area_name' in j['template'] else ''
+                ws.send(json.dumps({"id": j['id'], "type": "result", "success": True, "result": None}))
+                ws.send(json.dumps({"id": j['id'], "type": "event", "event": {"result": txt, "listeners": {}}}))
+        ws.on_message(on_message)
+    pg.route_web_socket('**/api/websocket', ws_handler)
+    return b, pg, errs
+
+def open_dashboard(pg, fname=None, wait=2000):
+    pg.goto(serve() + (fname or HTML)); pg.wait_for_timeout(wait)
+
+def git_show(ref, fname=None):
+    """Write the dashboard file as it was at a git ref to the repo root (gitignored) and return its name."""
+    fname = fname or HTML; out = '_ref_' + ref.replace('/', '_') + '.html'
+    data = subprocess.check_output(['git', 'show', '%s:%s' % (ref, fname)], cwd=ROOT)
+    open(os.path.join(ROOT, out), 'wb').write(data); return out
