@@ -293,10 +293,36 @@ html.sf .gh{font-style:normal}
 #cln_hw{margin-bottom:10px}
 #mb,#sl,#vc,#vm{z-index:10}
 #vm_i{display:block;width:100%;min-height:120px;border-radius:10px;background:var(--panel2)}
-.vcr{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:8px}
-.vcr .mpbtn{display:block;width:auto;margin:0 6px 0 0;-webkit-box-flex:1;-webkit-flex:1;flex:1}
-.vcr .mpbtn:last-child{margin-right:0}
-.vcr .mpbtn{padding-left:4px;padding-right:4px;white-space:nowrap}
+/* compact header (vacuum, climate), button row, selector grid */
+.hd{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+.hd .grow{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+.hd .ic{font-size:26px;margin-right:10px}
+.hd .nm{margin-top:0}
+.btns{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:10px}
+.btns button{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;border:0;border-radius:8px;background:var(--panel2);color:var(--text);padding:8px 0;font-size:13px;margin-right:6px;white-space:nowrap;-webkit-appearance:none}
+.btns button:last-child{margin-right:0}
+.stp{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+.stp button{width:34px;height:34px;border:0;border-radius:8px;background:var(--panel2);color:var(--text);font-size:18px;padding:0;-webkit-appearance:none}
+.stp b{display:inline-block;min-width:44px;text-align:center;font-size:17px;font-weight:600}
+.sels{display:grid;grid-template-columns:1fr 1fr;grid-gap:0 6px}
+.sels.one{grid-template-columns:1fr}
+.sels .mctl{min-width:0}
+/* Modern layout: round buttons, big number, pills */
+.bdg{width:40px;height:40px;border-radius:20px;background:var(--panel2);display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;margin-right:10px}
+.bdg .ic{font-size:22px;margin:0}
+.rb{width:40px;height:40px;border-radius:20px;border:0;padding:0;margin-left:8px;font-size:20px;line-height:1;background:var(--panel2);color:var(--text);-webkit-appearance:none}
+.rb.sm{width:34px;height:34px;border-radius:17px;font-size:17px}
+.rb.pri{background:var(--text);color:var(--bg)}
+.big{font-size:40px;font-weight:200;letter-spacing:-1px;line-height:1;margin-top:4px}
+.tgt{font-size:12px;opacity:.75;margin-top:4px}
+.pills{margin-top:10px}
+.pill{display:inline-block;max-width:100%;margin:0 6px 6px 0;padding:6px 12px;border-radius:16px;background:var(--panel2);font-size:13px;white-space:nowrap}
+.pill small{margin-right:5px;font-size:11px;opacity:.65}
+.tile .pill select{display:inline-block;width:auto;max-width:150px;margin:0;padding:0 3px 0 0;border:0;background:none;color:inherit;font-size:13px}
+.tile.on .bdg,.tile.hot .bdg,.tile.cold .bdg,.tile.on .rb,.tile.hot .rb,.tile.cold .rb,.tile.on .pill,.tile.hot .pill,.tile.cold .pill,.tile.on .btns button,.tile.hot .btns button,.tile.cold .btns button,.tile.on .stp button,.tile.hot .stp button,.tile.cold .stp button{background:rgba(0,0,0,.14);color:inherit}
+.tile.on .rb.pri,.tile.hot .rb.pri,.tile.cold .rb.pri{background:rgba(0,0,0,.78);color:#fff}
+.tile.hot .st,.tile.cold .st,.tile.hot .ml,.tile.cold .ml{color:inherit;opacity:.7}
+.tile.hot .chips span.cur,.tile.cold .chips span.cur{background:rgba(0,0,0,.78);color:#fff}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));grid-gap:8px;margin:10px 0 4px}
 .ach{background:var(--panel2);border-radius:12px;padding:10px 6px;text-align:center;font-size:14px;line-height:1.2;cursor:pointer}
 .ach .ic{font-size:26px;line-height:1;margin-bottom:6px}
@@ -411,7 +437,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       <label>Accent<select id="l_accent"><option value="amber">Amber</option><option value="teal">Teal</option><option value="blue">Blue</option><option value="rose">Rose</option><option value="green">Green</option></select></label>
       <label>Card size<select id="l_size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
       <label>Text size<select id="l_text"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
-      <label>Card style<select id="l_style"><option value="std">Standard</option><option value="glance">Glance</option></select></label>
+      <label>Card style<select id="l_style"><option value="std">Standard</option><option value="modern">Modern</option><option value="glance">Glance</option></select></label>
+      <label>Selector type<select id="l_sel"><option value="drop">Dropdown</option><option value="btns">Buttons</option></select></label>
       <label>Glance names<select id="l_glname"><option value="show">Show</option><option value="hide">Hide</option></select></label>
       <label>Icon style<select id="l_iconset"><option value="mdi">Home Assistant</option><option value="emoji">Emoji</option></select></label>
       <label>Card icons<select id="l_icons"><option value="1">Show</option><option value="0">Hide</option></select></label>
@@ -488,10 +515,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   </div>
   <label for="c_wide">Size</label>
   <select id="c_wide"><option value="0">Normal</option><option value="1">Wide (2 columns)</option><option value="2">Large (2 columns, 2 rows)</option></select>
-  <label for="c_style">Card style</label>
-  <select id="c_style"><option value="">Follow the Look setting</option><option value="std">Standard (full controls)</option><option value="glance">Glance</option></select>
-  <label for="c_gname">Name in Glance style</label>
-  <select id="c_gname"><option value="">Default</option><option value="show">Show</option><option value="hide">Hide</option></select>
+  <label for="c_styling">Styling</label>
+  <select id="c_styling"><option value="">Follow the master settings (Look)</option><option value="1">Custom for this card</option></select>
+  <div id="c_cust" style="display:none">
+    <label for="c_style">Card style</label>
+    <select id="c_style"><option value="">Follow the Look setting</option><option value="std">Standard</option><option value="modern">Modern</option><option value="glance">Glance</option></select>
+    <label for="c_gname" id="c_gname_l">Name in Glance style</label>
+    <select id="c_gname"><option value="">Default</option><option value="show">Show</option><option value="hide">Hide</option></select>
+    <label for="c_modes" id="c_modes_l">Selector type</label>
+    <select id="c_modes"><option value="">Follow the Look setting</option><option value="drop">Dropdown</option><option value="btns">Buttons</option><option value="off">Hidden</option></select>
+  </div>
   <label for="c_group">Group</label>
   <select id="c_group"></select>
   <input id="c_gnew" type="text" maxlength="40" placeholder="New group name" style="display:none;margin-top:8px">
@@ -501,8 +534,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <select id="c_trig" style="display:none"></select>
   <div id="c_actw" style="display:none"><label>Buttons shown in the live view (unlock a door, quick replies, scripts)</label>
   <button class="btn" id="c_acts" style="margin:0 0 4px">Add or change actions…</button></div>
-  <label for="c_modes" id="c_modes_l">Mode controls</label>
-  <select id="c_modes"><option value="drop">Dropdown</option><option value="btns">Buttons</option><option value="off">Hidden</option></select>
   <label for="c_sl" id="c_sl_l">Tap opens a slider pop-up</label>
   <select id="c_sl"><option value="0">No (tap switches it)</option><option value="1">Yes</option></select>
   <div id="c_vcw" style="display:none">
@@ -645,7 +676,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-11-04w';
+  var BUILD = '2026-11-04y';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -836,8 +867,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var d = dom(s.entity_id), cfg = DOM[d], a = s.attributes || {};
     var t = el('div', 'tile');
     var cd = card(s.entity_id);
-    var gl = (cd.style || S.layout.style) === 'glance' && !std;     // a card can override the Look setting
+    var sty = cd.style || S.layout.style, gl = sty === 'glance' && !std, mod = sty === 'modern' && !std;     // a card can override the Look setting
     if (gl) { t.className += ' gl'; t.setAttribute('data-id', s.entity_id); }
+    if (mod) { t.className += ' mod'; }
+    var hd0 = !gl && !S.edit && (d === 'vacuum' || d === 'climate');          // these two have a compact header with their main controls in it
     var sz = cd.size || (cd.wide ? 'wide' : (d === 'camera' ? 'wide' : ''));
     if (sz && sz !== 'normal' && S.curCols > 1) { t.className += sz === 'big' ? ' big' : ' wide'; }
     var toggleable = !!cfg.a;
@@ -847,14 +880,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (s.state === 'unavailable') { t.className += ' off'; }
     if (!toggleable) { t.className += ' ro'; }
     if (gl && s.state === 'unavailable') { t.className += ' na'; }
-    if (gl && d === 'climate' && on) {
+    if ((gl || hd0) && d === 'climate' && on) {
       var act = a.hvac_action;
       if (act === 'heating' || (!act && s.state === 'heat')) { t.className += ' hot'; } else if (act === 'cooling' || (!act && s.state === 'cool')) { t.className += ' cold'; }
     }
     if (d === 'camera') { t.appendChild(camBox(s, gl)); if (gl) { t.className += ' camt'; } }
     else if (gl) { glanceBody(t, s, cd); }
-    else if (S.layout.icons) { t.appendChild(iconNode(iconFor(s))); }
-    if (!gl) {
+    else if (S.layout.icons && !hd0) { t.appendChild(iconNode(iconFor(s))); }
+    if (hd0) { t.appendChild(cardHead(s, d, mod)); }
+    else if (!gl) {
       t.appendChild(el('div', 'nm', nameOf(s)));
       t.appendChild(el('div', 'st', stateText(s)));
       if (d === 'media_player') { var np = nowPlaying(s); if (np) { t.appendChild(el('div', 'np', np)); } }
@@ -890,29 +924,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       });
       t.appendChild(r);
     }
-    if (d === 'climate' && a.temperature !== undefined) {
-      var step = a.target_temp_step || 0.5;
-      var box = el('div', 'stepper');
-      var mk = function (label, delta) {
-        var b = el('button', '', label);
-        b.addEventListener('click', function (e) {
-          e.stopPropagation();
-          call('climate/set_temperature', { entity_id: s.entity_id, temperature: Math.round((a.temperature + delta) * 10) / 10 });
-        });
-        return b;
-      };
-      box.appendChild(mk('\u2212', -step));
-      box.appendChild(el('button', '', a.temperature + '\u00B0'));
-      box.appendChild(mk('+', step));
-      box.lastChild.previousSibling.disabled = true;
-      t.appendChild(box);
-    }
     if (d === 'media_player' && s.state !== 'unavailable') { mediaControls(s).forEach(function (n) { t.appendChild(n); }); }
-    if (d === 'vacuum' && s.state !== 'unavailable') { vacControls(s).forEach(function (n) { t.appendChild(n); }); }
-    var mode = cd.modes || 'drop';
+    if (d === 'vacuum' && !mod && s.state !== 'unavailable') { t.appendChild(vacRow(s)); }
+    var mode = cd.modes || S.layout.sel || 'drop';
     if (mode !== 'off' && s.state !== 'unavailable') {
-      var sels = selectsOf(s);
-      sels.forEach(function (x) { t.appendChild(modeControl(x.ent || s, x, mode, sels.length > 1)); });
+      var sels = selectsOf(s), box = t;
+      if (sels.length && mode !== 'btns') { box = el('div', mod ? 'pills' : (sels.length > 1 ? 'sels' : 'sels one')); t.appendChild(box); }
+      sels.forEach(function (x) { box.appendChild(modeControl(x.ent || s, x, mode, sels.length > 1, mod)); });
     }
     if (d === 'camera' && s.state !== 'unavailable') { t.addEventListener('click', function () { openLive(s.entity_id, false); }); }
     if (slOn) { t.addEventListener('click', function () { openSl(s.entity_id); }); }
@@ -1109,7 +1127,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('l_font').value = L.font === 'system' ? 'system' : 'theme'; $('l_caltext').value = L.caltext || 'm'; $('l_tabs').value = L.tabs === 'hide' ? 'hide' : 'show'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
     $('l_camrate').value = String(L.camrate); $('l_camauto').value = L.camauto ? '1' : '0'; $('l_camhold').value = String(L.camhold); $('l_camdef').value = L.camdef || 'video'; $('l_calmode').value = L.calmode || 'full';
     $('l_dim').value = L.dim ? '1' : '0'; $('l_dimlvl').value = String(L.dimlvl); $('l_dimwake').value = String(L.dimwake);
-    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_glname').value = L.glname || 'show';
+    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_glname').value = L.glname || 'show';
     syncVis();
     dimCheck();
     clearInterval(S.camTimer); S.camTimer = 0;
@@ -1139,15 +1157,26 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return out;
   }
 
-  function modeControl(s, sel, mode, label) {
+  var HVAC_ICON = { off: 'power', cool: 'snowflake', heat: 'fire', fan_only: 'fan', dry: 'water-percent', auto: 'autorenew', heat_cool: 'sun-snowflake-variant' };
+  function modeControl(s, sel, mode, label, pill) {
     var w = el('div', 'mctl');
+    if (pill && mode !== 'btns') { w = el('span', 'pill'); }
     w.addEventListener('click', function (e) { e.stopPropagation(); });
     var send = function (v) { var d = { entity_id: s.entity_id }; d[sel.key] = v; call(sel.svc, d); };
-    if (label) { w.appendChild(el('div', 'ml', sel.label)); }
+    if (pill && mode !== 'btns') {
+      var sm = el('small', ''), hi0 = sel.key === 'hvac_mode' && useMdi() && HVAC_ICON[sel.cur];
+      if (hi0) { sm.appendChild(el('i', 'mdi mdi-' + hi0)); } else { sm.textContent = sel.label; }
+      w.appendChild(sm);
+    }
+    else if (label) { w.appendChild(el('div', 'ml', sel.label)); }
     if (mode === 'btns') {
       var ch = el('div', 'chips');
       sel.opts.forEach(function (o) {
-        var b = el('span', o === sel.cur ? 'cur' : '', pretty(o));
+        var b = el('span', o === sel.cur ? 'cur' : ''), hi = sel.key === 'hvac_mode' && useMdi() && HVAC_ICON[o];
+        if (hi) {                                // air conditioner modes: an icon, with the name on the chosen one
+          b.appendChild(el('i', 'mdi mdi-' + hi));
+          if (o === sel.cur) { b.appendChild(document.createTextNode(' ' + pretty(o))); } else { b.setAttribute('title', pretty(o)); b.setAttribute('aria-label', pretty(o)); }
+        } else { b.textContent = pretty(o); }
         b.addEventListener('click', function () { send(o); });
         ch.appendChild(b);
       });
@@ -1223,11 +1252,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.editId = id;
     $('c_title').textContent = nameOf(s); showSrc(id);
     $('c_name').value = c.name || ''; $('c_icon').value = c.icon || '';
-    $('c_wide').value = c.size === 'big' ? '2' : (c.size === 'wide' || c.wide || (d === 'camera' && !c.size)) ? '1' : '0'; $('c_modes').value = c.modes || 'drop';
+    $('c_wide').value = c.size === 'big' ? '2' : (c.size === 'wide' || c.wide || (d === 'camera' && !c.size)) ? '1' : '0'; $('c_modes').value = c.modes || '';
     $('c_vis').value = isHidden(id) ? '1' : '0';
     fillGroups(groupOf(id));
     fillStackSelect($('c_stack'), stackOf(id)); $('c_swrap').style.display = S.stacks.length ? 'block' : 'none';
     $('c_gname').value = c.gname || ''; $('c_style').value = c.style || '';
+    $('c_styling').value = (c.style || c.gname || c.modes) ? '1' : '';
     var isCam = d === 'camera';
     $('c_trig').style.display = isCam ? 'block' : 'none'; $('c_trig_l').style.display = isCam ? 'block' : 'none';
     if (isCam) { fillTrig(c.trig); }
@@ -1236,6 +1266,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_acts').textContent = S.actsTmp.length ? S.actsTmp.length + ' action' + (S.actsTmp.length > 1 ? 's' : '') + ' \u00B7 change\u2026' : 'Add or change actions\u2026';
     var m = ['input_select', 'select', 'climate', 'fan', 'light', 'media_player', 'vacuum'].indexOf(d) > -1;
     $('c_modes').style.display = m ? 'block' : 'none'; $('c_modes_l').style.display = m ? 'block' : 'none';
+    updCust();
     var slOk = SL_DOM.indexOf(d) > -1;
     $('c_sl').value = c.slider ? '1' : '0'; $('c_sl').style.display = slOk ? 'block' : 'none'; $('c_sl_l').style.display = slOk ? 'block' : 'none';
     $('c_vcw').style.display = d === 'vacuum' ? 'block' : 'none';
@@ -1252,6 +1283,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_icon_l').textContent = sf ? 'Icon when on / open / unlocked: search by name (e.g. lamp), or type an mdi: name or an emoji. Blank uses the default.' : 'Icon: search by name (e.g. lamp), or type an mdi: name or an emoji. Blank uses the default.';
     $('ic_res').innerHTML = ''; $('ced').style.display = 'block';
   }
+  // Styling: cards follow the master (Look) settings unless Custom is chosen; the custom options only show then
+  function updCust() {
+    var on = $('c_styling').value === '1', g = ($('c_style').value || S.layout.style) === 'glance';
+    $('c_cust').style.display = on ? 'block' : 'none';
+    $('c_gname').style.display = g ? 'block' : 'none'; $('c_gname_l').style.display = g ? 'block' : 'none';
+  }
   function saveCard() {
     var id = S.editId, c = {};
     var n = $('c_name').value.replace(/^\s+|\s+$/g, ''), ic = $('c_icon').value.replace(/\s+/g, '');
@@ -1260,7 +1297,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var ic2 = $('c_icon2').value.replace(/\s+/g, '');
     if (ic2 && STATEFUL.indexOf(dom(id)) > -1) { c.iconOff = ic2; }
     if ($('c_wide').value === '1') { c.size = 'wide'; } else if ($('c_wide').value === '2') { c.size = 'big'; } else if ($('c_wide').value === '0' && dom(id) === 'camera') { c.size = 'normal'; }
-    if ($('c_modes').value !== 'drop') { c.modes = $('c_modes').value; }
+    var cust = $('c_styling').value === '1';
+    if (cust && $('c_modes').value) { c.modes = $('c_modes').value; }
     if ($('c_sl').value === '1' && SL_DOM.indexOf(dom(id)) > -1) { c.slider = 1; }
     var g = $('c_group').value;
     if (g === '__new') {
@@ -1270,8 +1308,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     if (g) { c.group = g; }
     if ($('c_stack').value && !g) { c.stack = $('c_stack').value; }
-    if ($('c_gname').value) { c.gname = $('c_gname').value; }
-    if ($('c_style').value) { c.style = $('c_style').value; }
+    if (cust && $('c_gname').value) { c.gname = $('c_gname').value; }
+    if (cust && $('c_style').value) { c.style = $('c_style').value; }
     if (dom(id) === 'vacuum') {
       var vk = [], k2;
       for (k2 in (S.vcaTmp || {})) { if (S.vcaTmp[k2]) { vk.push(k2); } }
@@ -1825,31 +1863,79 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
      is stored in the entity registry (admin only), so every area is offered; Home Assistant refuses the unmapped ones. */
   var VF = { pause: 4, home: 16, start: 8192, area: 16384 };
   var AREAS_TPL = "{% set ns = namespace(l=[]) %}{% for a in areas() %}{% set ns.l = ns.l + [a ~ '|' ~ area_name(a) ~ '|' ~ (area_icon(a) or '')] %}{% endfor %}{{ ns.l | join(';;') }}";
-  function vacControls(s) {
-    var a = s.attributes || {}, f = a.supported_features, st = s.state, out = [], row = el('div', 'vcr');
+  function useMdi() { return S.layout.iconset === 'mdi' && S.mdiOk !== false; }
+  // what the vacuum can do right now: main (start / resume / pause), dock, areas, map
+  function vacActions(s) {
+    var a = s.attributes || {}, f = a.supported_features, st = s.state, out = [], fm;
     function has(bit) { return f === undefined || f === null || (f & bit) !== 0; }
-    function btn(label, name) {
-      var b = el('button', 'mpbtn', label);
-      b.addEventListener('click', function (e) { e.stopPropagation(); call('vacuum/' + name, { entity_id: s.entity_id }); });
-      row.appendChild(b);
-    }
-    if (st === 'cleaning' || st === 'returning') { if (has(VF.pause)) { btn('Pause', 'pause'); } }
-    else if (has(VF.start)) { btn(st === 'paused' ? 'Resume' : 'Start', 'start'); }
-    if (st !== 'docked' && st !== 'returning' && has(VF.home)) { btn('Dock', 'return_to_base'); }
-    if (row.childNodes.length) { out.push(row); }
-    var row2 = el('div', 'vcr'), fm = vcFind(s.entity_id);
-    if (f !== undefined && f !== null && (f & VF.area) !== 0) {
-      var b2 = el('button', 'mpbtn', 'Clean areas\u2026');
-      b2.addEventListener('click', function (e) { e.stopPropagation(); openVc(s.entity_id); });
-      row2.appendChild(b2);
-    }
-    if (fm.map) {
-      var b3 = el('button', 'mpbtn', 'Map');
-      b3.addEventListener('click', function (e) { e.stopPropagation(); openVm(fm.map, nameOf(s)); });
-      row2.appendChild(b3);
-    }
-    if (row2.childNodes.length) { out.push(row2); }
+    function svc(n) { return function () { call('vacuum/' + n, { entity_id: s.entity_id }); }; }
+    if (st === 'cleaning' || st === 'returning') { if (has(VF.pause)) { out.push({ k: 'main', t: 'Pause', i: 'pause', g: '\u275A\u275A', f: svc('pause') }); } }
+    else if (has(VF.start)) { out.push({ k: 'main', t: st === 'paused' ? 'Resume' : 'Start', i: 'play', g: '\u25B6', f: svc('start') }); }
+    if (st !== 'docked' && st !== 'returning' && has(VF.home)) { out.push({ k: 'dock', t: 'Dock', i: 'home-import-outline', g: '\u2302', f: svc('return_to_base') }); }
+    if (f !== undefined && f !== null && (f & VF.area) !== 0) { out.push({ k: 'areas', t: 'Areas', i: 'floor-plan', g: '\u25A6', f: function () { openVc(s.entity_id); } }); }
+    fm = vcFind(s.entity_id);
+    if (fm.map) { out.push({ k: 'map', t: 'Map', i: 'map-outline', g: '\u25A4', f: function () { openVm(fm.map, nameOf(s)); } }); }
     return out;
+  }
+  // a round icon button (Modern layout)
+  function rbtn(cls, mdi, glyph, title, fn) {
+    var b = el('button', 'rb ' + cls);
+    b.setAttribute('aria-label', title);
+    if (useMdi()) { b.appendChild(el('i', 'mdi mdi-' + mdi)); } else { b.textContent = glyph; }
+    b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
+    return b;
+  }
+  // Standard layout: one row of labelled buttons under the header
+  function vacRow(s) {
+    var row = el('div', 'btns');
+    vacActions(s).forEach(function (x) {
+      var b = el('button', '');
+      if (useMdi()) { b.appendChild(el('i', 'mdi mdi-' + x.i)); b.appendChild(document.createTextNode(' ')); }
+      b.appendChild(document.createTextNode(x.t));
+      b.addEventListener('click', function (e) { e.stopPropagation(); x.f(); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+  // vacuum and climate cards: icon, name and state in one row, with the main controls at the right
+  function cardHead(s, d, mod) {
+    var a = s.attributes || {}, h = el('div', 'hd'), g = el('div', 'grow'), ok = s.state !== 'unavailable', i, x, ic;
+    if (S.layout.icons && !(mod && d === 'climate')) {
+      ic = iconNode(iconFor(s));
+      if (mod) { var bd = el('div', 'bdg'); bd.appendChild(ic); h.appendChild(bd); } else { h.appendChild(ic); }
+    }
+    if (d === 'climate' && mod) {
+      var act = a.hvac_action, tg = a.temperature, cur = a.current_temperature, sub;
+      g.appendChild(el('div', 'nm', nameOf(s)));
+      var big = el('div', 'big', (cur !== undefined && cur !== null ? cur : (tg !== undefined ? tg : '\u2014')) + '\u00B0');
+      g.appendChild(big);
+      if (s.state === 'off') { sub = 'Off'; }
+      else if (tg !== undefined) { sub = (act === 'heating' ? 'Heating to ' : act === 'cooling' ? 'Cooling to ' : 'Set to ') + tg + '\u00B0'; }
+      else { sub = stateText(s); }
+      g.appendChild(el('div', 'tgt', sub));
+      h.appendChild(g);
+    } else { g.appendChild(el('div', 'nm', nameOf(s))); g.appendChild(el('div', 'st', stateText(s))); h.appendChild(g); }
+    if (!ok) { return h; }
+    if (d === 'vacuum' && mod) {
+      var acts = vacActions(s), main = null;
+      for (i = 0; i < acts.length; i++) { x = acts[i]; if (x.k === 'main') { main = x; } else { h.appendChild(rbtn('sm', x.i, x.g, x.t, x.f)); } }
+      if (main) { h.appendChild(rbtn('pri', main.i, main.g, main.t, main.f)); }
+    }
+    if (d === 'climate') {
+      var tt = a.temperature, step = a.target_temp_step || 0.5;
+      var setT = function (delta) { call('climate/set_temperature', { entity_id: s.entity_id, temperature: Math.round((tt + delta) * 10) / 10 }); };
+      if (mod) {
+        if (s.state === 'off') { h.appendChild(rbtn('pri', 'power', '\u23FB', 'Turn on', function () { call('climate/turn_on', { entity_id: s.entity_id }); })); }
+        else if (tt !== undefined) { h.appendChild(rbtn('', 'minus', '\u2212', 'Cooler', function () { setT(-step); })); h.appendChild(rbtn('', 'plus', '+', 'Warmer', function () { setT(step); })); }
+      } else if (tt !== undefined) {
+        var box = el('div', 'stp'), bm = el('button', '', '\u2212'), bp = el('button', '', '+');
+        bm.addEventListener('click', function (e) { e.stopPropagation(); setT(-step); });
+        bp.addEventListener('click', function (e) { e.stopPropagation(); setT(step); });
+        box.appendChild(bm); box.appendChild(el('b', '', tt + '\u00B0')); box.appendChild(bp);
+        h.appendChild(box);
+      }
+    }
+    return h;
   }
   // the mop intensity select and the map picture belong to the same device, so they share the vacuum's name: vacuum.s7 -> select.s7_mop_intensity, image.s7_map.
   // A choice made in the card editor wins.
@@ -2188,6 +2274,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     r.addEventListener('change', function () { S.slDrag = false; S.drag = false; slSend(r.value); });
     $('sl_close').addEventListener('click', closeSl);
     $('vc_close').addEventListener('click', closeVc);
+    $('c_styling').addEventListener('change', updCust); $('c_style').addEventListener('change', updCust);
     $('vm_close').addEventListener('click', closeVm);
   }
 
@@ -3288,7 +3375,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
   S.cards = loadJ('ha_cards', {}); S.order = loadJ('ha_order', {}); S.groups = loadJ('ha_groups', []); S.gcfg = loadJ('ha_gcfg', {}); S.stacks = loadJ('ha_stacks', []); S.scfg = loadJ('ha_scfg', {}); ensureGroups();
-  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'glname', 'tabs', 'wx'].forEach(function (k) {
+  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'tabs', 'wx'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
       S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake') ? parseInt(this.value, 10) : this.value);
       saveAll(); applyLayout(); render();

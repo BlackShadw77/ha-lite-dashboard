@@ -10,7 +10,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 
 - **Tiles** for lights, switches, covers, locks, climate, media players, **robot vacuums**, scenes, scripts, buttons, sensors and more.
 - **Hide by default:** nothing appears until you choose it in Edit mode, so the screen only shows what you want.
-- **Two card styles:** *Standard* (full controls) and *Glance* (big icon or value, tap to act, press and hold for details). The style can be overridden **per card**.
+- **Three card styles:** *Standard* (compact, full controls), *Modern* and *Glance* (big icon or value, tap to act, press and hold for details). The style can be overridden **per card**, and selectors can be dropdowns or buttons.
 - **Groups and stacks** to arrange cards, with drag and drop.
 - **Calendar** (including beside the clock), with weather forecast and an hourly strip in the day view.
 - **Cameras** with refreshing snapshots, live view (with sound), and auto-open on doorbell or motion.
@@ -65,7 +65,7 @@ Open the menu (three lines, top right) and choose **Edit**. In Edit mode every c
 
 ![Edit mode](docs/img/edit-mode.png)
 
-- Tap a card to open its settings (name, icon, size, style, group, visibility and more).
+- Tap a card to open its settings (name, icon, size, group, visibility and more). Cards follow the master settings in **Look** by default; to change a card's style, name in Glance, or selector type, set **Styling** to *Custom for this card*, and those options appear.
 - Use the search box, **Show all** and **Hide all** to choose what appears.
 - **Add group** makes a titled box (or a single tile that opens a pop-up). **Add stack** makes a column that holds groups and cards.
 - Drag a card or a group heading to move it.
@@ -74,11 +74,21 @@ Open the menu (three lines, top right) and choose **Edit**. In Edit mode every c
 
 ### Card styles
 
-**Standard** shows each card's controls. **Glance** shows a big icon or value, colours the card for its status, and has no controls: a tap acts, and pressing and holding opens a details pop-up.
+There are three card styles, set for the whole dashboard in **Edit → Look → Card style** and overridable on any single card (open the card and change **Card style**).
 
-![Glance style](docs/img/overview-glance.png)
+- **Standard:** compact cards with their full controls. Vacuums and air conditioners put their main controls in the header row.
+- **Modern:** the same controls in a more modern look, with round icon buttons, a large temperature and pill-shaped selectors. It is designed for vacuums and air conditioners; other cards keep their normal layout with the pill selectors.
+- **Glance:** a big icon or value, coloured for status, with no controls. A tap acts, and pressing and holding opens a details pop-up.
 
-The style is set for the whole dashboard in **Edit → Look → Card style**. Any single card can override it: open the card and set **Card style** to *Standard* or *Glance*. This is useful for cards that need more controls, such as a vacuum or an air conditioner, in an otherwise Glance dashboard (the vacuum and the air conditioner above are set to Standard).
+![Standard, Modern and Glance cards](docs/img/card-styles.png)
+
+The air conditioner on the right is Standard, the one on the left is Modern, and the middle one is Glance. Below, the vacuums are Standard (left) and Modern (right). Per-card overrides (card editor → **Styling → Custom for this card**) are useful for cards that need more controls, such as a vacuum or an air conditioner, in an otherwise Glance dashboard.
+
+![Glance dashboard](docs/img/overview-glance.png)
+
+### Selector type
+
+Air conditioner modes show icons when you use Buttons (the chosen mode also shows its name) or the Modern pill. Cards with choices (a vacuum's suction and mop intensity, an air conditioner's mode and fan, a media player's source, light effects and so on) show them as **Dropdowns** or as **Buttons**. Set the default in **Edit → Look → Selector type**, and override it on a card under **Styling → Custom** (including **Hidden**). Both types work with every card style.
 
 ### Themes
 
@@ -102,11 +112,11 @@ A dark overlay can come on by schedule or when an entity is on. Tap the screen t
 
 ## Robot vacuum
 
-A vacuum card shows its state and has **Start / Resume / Pause** and **Dock** buttons, a **Suction** dropdown, and (when the vacuum supports them) **Mop intensity**, **Clean areas…** and **Map**.
+A vacuum card shows its state and has **Start / Resume / Pause** and **Dock** buttons, a **Suction** selector, and (when the vacuum supports them) **Mop intensity**, **Areas** (clean by area) and **Map**. In the Modern style these are round icon buttons in the card header.
 
 ### Clean by area
 
-**Clean areas…** opens a grid of your Home Assistant areas, each with its Home Assistant icon. Tap the areas to clean, then press **Clean N areas**. This calls Home Assistant's `vacuum.clean_area` action, the same one behind the *Clean by area* button on the vacuum card in Home Assistant.
+**Areas** opens a grid of your Home Assistant areas, each with its Home Assistant icon. Tap the areas to clean, then press **Clean N areas**. This calls Home Assistant's `vacuum.clean_area` action, the same one behind the *Clean by area* button on the vacuum card in Home Assistant.
 
 ![Clean areas pop-up](docs/img/vacuum-areas.png)
 
@@ -159,6 +169,6 @@ The top of the HTML file has a `CONFIG` block with defaults, including:
 
 - **"Couldn't check GitHub for updates"** is harmless: the tablet could not reach GitHub.
 - **The area list says it is not available to this login.** The dashboard reads areas with a Home Assistant template call, which the token's user could not run.
-- **Clean areas says an area is not mapped.** Map that room to the area in the vacuum's settings in Home Assistant, or untick it in the card editor's area list.
+- **Areas says an area is not mapped.** Map that room to the area in the vacuum's settings in Home Assistant, or untick it in the card editor's area list.
 - **No icons, only emoji.** The icon font did not load (no internet to the CDN). Self-host it with `mdiCss`.
 - **A card is missing.** Everything is hidden by default; open Edit mode and show it.
