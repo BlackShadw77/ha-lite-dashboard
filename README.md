@@ -18,7 +18,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 - **To-do lists** (Home Assistant's built-in To-do and Shopping List): see, tick off, add and remove items.
 - **Bubbles:** small launcher buttons at the bottom corner for the media pop-up and your to-do lists.
 - **Robot vacuum** card with suction, mop intensity, a map pop-up and clean-by-area.
-- **Night dimming**, four **themes**, backup and restore, and a self-update button.
+- **Night dimming**, four **themes**, backup and restore, **layouts saved in Home Assistant** (load them on any device), and a self-update button.
 
 ## Install
 
@@ -57,7 +57,7 @@ On first load you are asked for an address and a token.
 
 **Tip:** create a separate, **non-admin** Home Assistant user for the tablet and make the token from that user. The token is stored in the tablet's browser, so a restricted user limits what a lost tablet could do. The dashboard is built to work with a non-admin user.
 
-All settings are stored **on that device** (browser local storage). Use **Edit → Backup and reset** to copy a layout from one device to another.
+All settings are stored **on that device** (browser local storage). To use the same layout on another device, save it in Home Assistant from **Edit → Backup and reset** and load it there (see [Saved layouts](#backup-saved-layouts-and-reset)).
 
 ## Using it
 
@@ -111,6 +111,17 @@ Cameras show refreshing snapshots, and tapping one opens a live view with a **So
 ### Night dimming
 
 A dark overlay can come on by schedule or when an entity is on. Tap the screen to wake it, or wake it on motion. Redraws and camera refresh pause while it is dimmed. (A web page cannot turn the tablet's screen off; for that use the tablet's own Auto-Lock or Guided Access.)
+
+### Backup, saved layouts and reset
+
+**Edit → Backup and reset** has:
+
+- **Saved in Home Assistant:** type a name and press **Save this layout**. Any device that logs in as the same Home Assistant user can then **Load** it. Layouts are kept in Home Assistant's own per-user storage, so nothing is put in the `www` folder and no helper is needed. Saving over an existing name, loading (which replaces the device's layout) and deleting each take two taps. The login and server address are never saved.
+- **Backup / restore:** the same layout as text, to copy by hand.
+- **Clean up unused settings:** removes settings for entities that no longer exist in Home Assistant.
+- **Reset layout:** puts the Look settings back to their defaults (two taps).
+
+![Saved in Home Assistant](docs/img/saved-layouts.png)
 
 ## Media bar, bubbles and to-do lists
 
@@ -190,7 +201,7 @@ The top of the HTML file has a `CONFIG` block with defaults, including:
 
 ## Limits and known gaps
 
-- Settings are per device (browser local storage). Use Backup and reset to move them.
+- Settings are per device (browser local storage). Use **Saved in Home Assistant** (or Backup / restore) to move them. Saved layouts belong to the Home Assistant user, so devices logged in as a different user don't see them.
 - Writing for old Safari means no modern JavaScript or CSS features. Contributions should follow the same rule: `var` and `function`, no arrow functions, `let`/`const`, template strings or optional chaining.
 - Sound in live view needs a tap first (an iOS rule).
 - The vacuum's mapped areas cannot be detected automatically (see above).
@@ -200,7 +211,8 @@ The top of the HTML file has a `CONFIG` block with defaults, including:
 ## Troubleshooting
 
 - **"Couldn't check GitHub for updates"** is harmless: the tablet could not reach GitHub.
-- **The area list says it is not available to this login.** The dashboard reads areas with a Home Assistant template call, which the token's user could not run.
+- **The area list says it couldn't load the areas.** The dashboard reads areas from Home Assistant's area registry (falling back to a template); the message shows Home Assistant's own reason. Opening the pop-up again retries.
+- **"Couldn't read the saved layouts".** The dashboard could not reach Home Assistant's WebSocket, or Home Assistant refused; the message shows why.
 - **Areas says an area is not mapped.** Map that room to the area in the vacuum's settings in Home Assistant, or untick it in the card editor's area list.
 - **No icons, only emoji.** The icon font did not load (no internet to the CDN). Self-host it with `mdiCss`.
 - **A card is missing.** Everything is hidden by default; open Edit mode and show it.
