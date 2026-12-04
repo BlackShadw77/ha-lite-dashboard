@@ -20,13 +20,28 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 
 ## Install
 
-1. Download `ha-lite-dashboard.html` from this repository.
-2. Copy it to the `www` folder of your Home Assistant configuration (`/config/www/`). You can rename it, for example `ha-dashboard.html`.
-3. Open `http://<your-home-assistant>:8123/local/ha-dashboard.html` on the tablet.
+1. Download these three files from this repository:
+
+   | File | What it is |
+   |---|---|
+   | `ha-lite-dashboard.html` | The dashboard itself. |
+   | `lite-dash.ico` | The browser tab icon (favicon). |
+   | `lite-dash.png` | The 180×180 home screen icon, used by **Add to Home Screen** on an iPad or iPhone. |
+
+2. Copy all three into the `www` folder of your Home Assistant configuration (`/config/www/`), keeping the two icon files **beside the HTML file** and keeping their names (the page looks for `lite-dash.ico` and `lite-dash.png` in the same folder). You can rename the HTML file, for example to `ha-dashboard.html`.
+
+   ```
+   /config/www/
+   ├── ha-lite-dashboard.html
+   ├── lite-dash.ico
+   └── lite-dash.png
+   ```
+
+3. Open `http://<your-home-assistant>:8123/local/ha-lite-dashboard.html` on the tablet.
 
 Because the page is served by Home Assistant itself, there is no cross-origin setup to do.
 
-Optional: put `lite-dash.ico` (favicon) and `lite-dash.png` (180×180 home screen icon) next to the file. On an iPad, use **Share → Add to Home Screen** to open it full screen.
+The dashboard still works without the icon files, but the tab shows no icon and **Add to Home Screen** uses a screenshot of the page instead. To use it full screen on an iPad, open the page in Safari and choose **Share → Add to Home Screen**.
 
 ### Connect it
 
