@@ -32,13 +32,15 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 .tile .nm{margin-top:8px;font-size:.95em;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .st{font-size:.82em;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile.on{background:var(--on);color:var(--ink)}
-.tile.on .st{color:rgba(36,26,5,.7)}
+.tile.on .st,.tile.on .ml{color:rgba(36,26,5,.7)}
 .tile.off .nm,.tile.off .ic{opacity:.45}
 .tile.ro:active{-webkit-transform:none;transform:none}
 .tile input[type=range]{width:100%;margin:10px 0 0;-webkit-appearance:none;height:6px;border-radius:3px;background:rgba(36,26,5,.25)}
 .tile input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:12px;background:var(--ink)}
+.stepper button,.mpbtn,.btns button,.stp button,.rb{border:0;background:var(--panel2);color:var(--text);-webkit-appearance:none}
+.stepper button,.mpbtn,.btns button,.stp button{border-radius:8px}
 .stepper{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:8px}
-.stepper button{-webkit-box-flex:1;-webkit-flex:1;flex:1;font-size:20px;border:0;border-radius:8px;background:var(--panel2);color:var(--text);padding:6px 0;margin-right:6px;-webkit-appearance:none}
+.stepper button{-webkit-box-flex:1;-webkit-flex:1;flex:1;font-size:20px;padding:6px 0;margin-right:6px}
 .stepper button:last-child{margin-right:0}
 #empty{color:var(--muted);text-align:center;padding:40px 0}
 .modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:9;-webkit-overflow-scrolling:touch;overflow:auto}
@@ -64,7 +66,6 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 .tile.on select{background-color:rgba(36,26,5,.15);color:var(--ink)}
 .tile.wide{grid-column:span 2}
 .tile .ml{font-size:11px;color:var(--muted);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile.on .ml{color:rgba(36,26,5,.7)}
 .tile .ml+select{margin-top:2px}
 .chips{margin-top:8px}
 .chips span{display:inline-block;padding:5px 10px;margin:0 4px 4px 0;border-radius:14px;background:var(--panel2);font-size:.8em}
@@ -160,7 +161,7 @@ html.board #sl_r::-webkit-slider-thumb,html.board .gsl input::-webkit-slider-thu
 html.sf body,html.sf .clock,html.sf .modal h2,html.sf .ch b{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
 html.sf .clock{font-weight:200;letter-spacing:-1px}
 html.sf .gh{font-style:normal}
-.gh{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 8px;font-weight:600;font-size:1.05em}
+.gh{-webkit-user-select:none;user-select:none;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 8px;font-weight:600;font-size:1.05em}
 .gh select{width:auto;margin-left:6px;font-size:13px;padding:5px 24px 5px 8px}
 .gin{display:grid;grid-gap:10px}
 .gempty{grid-column:1 / -1;color:var(--muted);font-size:.85em;padding:14px 4px}
@@ -229,12 +230,11 @@ html.sf .gh{font-style:normal}
 #cal .btn{padding:6px 12px;font-size:calc(14px*var(--cs))}
 .tile .np{font-size:.82em;margin-top:3px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile.wide .np,.tile.big .np{white-space:normal}
-.mpbtn{display:block;width:100%;margin-top:8px;border:0;border-radius:8px;background:var(--panel2);color:var(--text);padding:8px 0;font-size:14px;-webkit-appearance:none}
+.mpbtn{display:block;width:100%;margin-top:8px;padding:8px 0;font-size:14px}
 .tile:not(.on) input[type=range]{background:var(--panel2)}
 .tile:not(.on) input[type=range]::-webkit-slider-thumb{background:var(--text)}
 .tile .ml+input{margin-top:2px}
 .tile,.gh{-webkit-touch-callout:none}
-.gh{-webkit-user-select:none;user-select:none}
 .tile.dragsrc,.gbox.dragsrc,.stk.dragsrc{opacity:.25}
 .gh.dragc{background:var(--panel2);padding:8px 12px;border-radius:12px}
 .dragc{position:fixed;left:0;top:0;margin:0;z-index:50;pointer-events:none;opacity:.92;box-shadow:0 8px 20px rgba(0,0,0,.45);-webkit-transform:translate3d(0,0,0)}
@@ -291,26 +291,69 @@ html.sf .gh{font-style:normal}
 .cli b{font-weight:600;word-break:break-all}
 .cli span{color:var(--muted)}
 #cln_hw{margin-bottom:10px}
-#mb,#sl,#vc,#vm{z-index:10}
+#mb,#sl,#vc,#vm,#td,#mpl,#mq{z-index:10}
 #vm_i{display:block;width:100%;min-height:120px;border-radius:10px;background:var(--panel2)}
+/* media bar, bubbles, to-do and queue pop-ups */
+#bub{position:fixed;z-index:7;bottom:calc(14px + constant(safe-area-inset-bottom));bottom:calc(14px + env(safe-area-inset-bottom));display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
+#bub.r{right:14px;-webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end}
+#bub.l{left:14px;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start}
+body.hasbar #bub{bottom:calc(88px + constant(safe-area-inset-bottom));bottom:calc(88px + env(safe-area-inset-bottom))}
+#bub .bb{position:relative;width:52px;height:52px;border-radius:26px;border:0;padding:0;margin-top:10px;font-size:24px;line-height:1;background:var(--panel2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.4);-webkit-appearance:none}
+#bub .bb.on{background:var(--on);color:var(--ink)}
+#bub .bb b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;line-height:20px;text-align:center}
+body.hasbub{padding-bottom:90px}
+body.hasbar{padding-bottom:104px}
+#bar{position:fixed;z-index:7;left:12px;right:12px;bottom:calc(10px + constant(safe-area-inset-bottom));bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 10px;border-radius:16px;background:var(--panel);box-shadow:0 2px 12px rgba(0,0,0,.5);-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+#bar .art{width:48px;height:48px;border-radius:8px;margin-right:10px;background:var(--panel2);overflow:hidden;font-size:24px;text-align:center;line-height:48px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
+#bar .art img{display:block;width:48px;height:48px}
+#bar .tx{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+#bar .tx b,#bar .tx span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar .tx span{font-size:13px;color:var(--muted)}
+#bar .rb.sw{width:auto;min-width:34px;padding:0 8px;font-size:13px}
+.tdi{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:8px 0;border-bottom:1px solid var(--panel2)}
+.tdi .tdc{width:30px;height:30px;border-radius:15px;border:2px solid var(--muted);background:none;color:var(--text);padding:0;margin-right:12px;font-size:16px;line-height:1;-webkit-flex:none;flex:none;-webkit-appearance:none}
+.tdi.done .tdc{background:var(--on);border-color:var(--on);color:var(--ink)}
+.tdi .tdt{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;word-wrap:break-word}
+.tdi .tdt small{display:block;color:var(--muted);font-size:12px}
+.tdi.done .tdt{opacity:.55;text-decoration:line-through}
+.tdi .tdx{border:0;background:none;color:var(--muted);font-size:18px;padding:6px 8px;-webkit-appearance:none}
+#td_addw{margin:10px 0 4px}
+#td_in{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
+#td h4,#mq h4{margin:14px 0 4px;font-size:13px;color:var(--muted);font-weight:600}
+.mplt{margin-bottom:6px}
+.mqn{margin:0 0 14px;padding:0 4px;font-size:13px;color:var(--muted)}
+.mqn button{margin-left:8px;border:0;border-radius:12px;padding:4px 10px;font-size:13px;background:var(--panel2);color:var(--text);-webkit-appearance:none}
+.mqi{padding:8px 0;border-bottom:1px solid var(--panel2)}
+.mqi small{display:block;color:var(--muted);font-size:12px}
+.mqi.cur{font-weight:600;color:var(--on)}
 /* compact header (vacuum, climate), button row, selector grid */
 .hd{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
 .hd .grow{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
 .hd .ic{font-size:26px;margin-right:10px}
 .hd .nm{margin-top:0}
 .btns{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:10px}
-.btns button{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;border:0;border-radius:8px;background:var(--panel2);color:var(--text);padding:8px 0;font-size:13px;margin-right:6px;white-space:nowrap;-webkit-appearance:none}
+.btns button{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;padding:8px 0;font-size:13px;margin-right:6px;white-space:nowrap}
 .btns button:last-child{margin-right:0}
 .stp{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-.stp button{width:34px;height:34px;border:0;border-radius:8px;background:var(--panel2);color:var(--text);font-size:18px;padding:0;-webkit-appearance:none}
+.stp button{width:34px;height:34px;font-size:18px;padding:0}
 .stp b{display:inline-block;min-width:44px;text-align:center;font-size:17px;font-weight:600}
 .sels{display:grid;grid-template-columns:1fr 1fr;grid-gap:0 6px}
 .sels.one{grid-template-columns:1fr}
 .sels .mctl{min-width:0}
+/* narrow tiles (one column of a multi-column grid) */
+.tile.nar .sels{grid-template-columns:1fr}
+.tile.nar .btns{display:grid;grid-template-columns:1fr 1fr;grid-gap:6px}
+.tile.nar .btns button{margin:0}
+.tile.nar .hd{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.tile.nar .hd .grow{-webkit-flex:1 1 70px;flex:1 1 70px}
+.tile.nar .stp{width:100%;margin-top:8px;-webkit-justify-content:space-between;justify-content:space-between}
+.tile.nar .hd .rb:first-of-type{margin-left:0}
+.tile.nar .hc .grow{-webkit-flex:1 1 100%;flex:1 1 100%}
+.tile.nar .hc .rb{margin:8px 8px 0 0}
 /* Modern layout: round buttons, big number, pills */
 .bdg{width:40px;height:40px;border-radius:20px;background:var(--panel2);display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;margin-right:10px}
 .bdg .ic{font-size:22px;margin:0}
-.rb{width:40px;height:40px;border-radius:20px;border:0;padding:0;margin-left:8px;font-size:20px;line-height:1;background:var(--panel2);color:var(--text);-webkit-appearance:none}
+.rb{width:40px;height:40px;border-radius:20px;padding:0;margin-left:8px;font-size:20px;line-height:1}
 .rb.sm{width:34px;height:34px;border-radius:17px;font-size:17px}
 .rb.pri{background:var(--text);color:var(--bg)}
 .big{font-size:40px;font-weight:200;letter-spacing:-1px;line-height:1;margin-top:4px}
@@ -407,6 +450,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 </style>
 </head>
 <body>
+<div id="bar" style="display:none"></div>
+<div id="bub" style="display:none"></div>
 <div id="upd"><span>A newer copy of this page is ready on your server.</span><button class="btn" id="updgo">Reload</button></div>
 <header>
   <div class="clock"><span id="time">--:--</span><small id="date"></small></div>
@@ -455,6 +500,18 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       <label>Week starts<select id="l_wk"><option value="1">Monday</option><option value="0">Sunday</option></select></label>
       <label>Weather<select id="l_wx"><option value="auto">Automatic</option><option value="off">Off</option></select></label>
     </div>
+  </details>
+  <details class="sec">
+    <summary>Media bar and bubbles <small>now playing, to-do lists</small></summary>
+    <p>Bubbles are small buttons at the bottom corner that open the media pop-up and your to-do lists. The media bar slides up while one of the chosen players is playing, and goes away when nothing is.</p>
+    <div class="lay">
+      <label>Bubbles<select id="l_bside"><option value="r">Right side</option><option value="l">Left side</option><option value="off">Hidden</option></select></label>
+      <label>Media bar<select id="l_mbar"><option value="1">Show while playing</option><option value="0">Off</option></select></label>
+    </div>
+    <p>Media players for the bar and the media bubble</p>
+    <div id="mbpick" class="chips"></div>
+    <p>To-do lists for the to-do bubble</p>
+    <div id="tdpick" class="chips"></div>
   </details>
   <details class="sec">
     <summary>Cameras <small>pictures and live view</small></summary>
@@ -649,6 +706,22 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="vc_b"></div>
   <p class="evl" id="vc_m"></p>
 </div></div>
+<div id="td" class="modal"><div class="box">
+  <div class="ch"><b id="td_t">To-do</b><button class="btn go" id="td_close">Close</button></div>
+  <div id="td_tabs" class="chips"></div>
+  <div id="td_addw" class="row"><input id="td_in" type="text" placeholder="Add an item" autocapitalize="sentences" autocorrect="on"><button class="btn go" id="td_addb">Add</button></div>
+  <div id="td_list"></div>
+  <p class="evl" id="td_m"></p>
+</div></div>
+<div id="mpl" class="modal"><div class="box wide">
+  <div class="ch"><b>Media</b><button class="btn go" id="mpl_close">Close</button></div>
+  <div id="mpl_b"></div>
+</div></div>
+<div id="mq" class="modal"><div class="box">
+  <div class="ch"><b id="mq_t">Queue</b><button class="btn go" id="mq_close">Close</button></div>
+  <p class="evl" id="mq_m"></p>
+  <div id="mq_list"></div>
+</div></div>
 <div id="vm" class="modal"><div class="box wide">
   <div class="ch"><b id="vm_t"></b><button class="btn go" id="vm_close">Close</button></div>
   <img id="vm_i" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
@@ -676,7 +749,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-11-04y';
+  var BUILD = '2026-12-04a';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -709,6 +782,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     input_select:   { n: 'Modes',       i: '\uD83D\uDCCB', a: null },
     select:         { n: 'Selectors',   i: '\uD83D\uDCCB', a: null },
     media_player:   { n: 'Media',       i: '\uD83D\uDCFA', a: null },
+    todo:           { n: 'To-do lists', i: '\u2611', a: null },
     camera:         { n: 'Cameras',     i: '\uD83D\uDCF7', a: null },
     climate:        { n: 'Climate',     i: '\uD83C\uDF21', a: null },
     vacuum:         { n: 'Vacuums',     i: '\uD83E\uDD16', a: null },
@@ -719,7 +793,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     sensor:         { n: 'Sensors',     i: '\uD83D\uDCCA', a: null },
     binary_sensor:  { n: 'Status',      i: '\uD83D\uDC41', a: null }
   };
-  var ORDER = ['light','switch','input_boolean','fan','cover','lock','climate','vacuum','media_player','camera','input_select','select','scene','script','button','automation','sensor','binary_sensor'];
+  var ORDER = ['light','switch','input_boolean','fan','cover','lock','climate','vacuum','media_player','camera','input_select','select','scene','script','button','automation','todo','sensor','binary_sensor'];
 
   function $(id) { return document.getElementById(id); }
   function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) {} return null; }
@@ -791,7 +865,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (!S.dimOn && !S.edit && shownChanged(prevSt, m)) { render(); }
       if (S.live) { renderLiveActs(); }
       if (S.sl) { slSync(); }
-      dimCheck();
+      dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); }
       if (!S.calInit) { S.calInit = true; loadCals(); loadForecast(); }
     }).catch(function (e) {
       S.busy = false;
@@ -828,6 +902,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       return t;
     }
     if (d === 'scene' || d === 'script' || d === 'button') { return 'Tap to run'; }
+    if (d === 'todo') { return s.state + ' to do'; }
     return s.state.charAt(0).toUpperCase() + s.state.slice(1).replace(/_/g, ' ');
   }
   function isOn(s) {
@@ -849,6 +924,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (/^-?\d+(\.\d+)?$/.test(v)) { n = parseFloat(v); v = String(Math.round(n * 10) / 10); return { t: v, u: a.unit_of_measurement || '' }; }
       return { t: v, u: '', txt: true };
     }
+    if (d === 'todo' && /^\d+$/.test(s.state)) { return { t: s.state, u: 'to do' }; }
     if (d === 'climate' && a.current_temperature !== undefined) { return { t: (Math.round(a.current_temperature * 10) / 10) + '\u00B0' }; }
     if (d === 'input_select' || d === 'select') { return { t: pretty(s.state), txt: true }; }
     return null;
@@ -873,10 +949,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var hd0 = !gl && !S.edit && (d === 'vacuum' || d === 'climate');          // these two have a compact header with their main controls in it
     var sz = cd.size || (cd.wide ? 'wide' : (d === 'camera' ? 'wide' : ''));
     if (sz && sz !== 'normal' && S.curCols > 1) { t.className += sz === 'big' ? ' big' : ' wide'; }
+    else if (S.curCols > 1) { t.className += ' nar'; }                    // one narrow column: controls stack instead of sitting side by side
     var toggleable = !!cfg.a;
     var slOn = !!cd.slider && SL_DOM.indexOf(d) > -1 && s.state !== 'unavailable';
     var on = isOn(s);
-    if (d !== 'scene' && d !== 'script' && d !== 'button' && d !== 'sensor' && d !== 'input_select' && d !== 'select' && d !== 'camera') { t.className += on ? ' on' : ' off'; }
+    if (d !== 'scene' && d !== 'script' && d !== 'button' && d !== 'sensor' && d !== 'input_select' && d !== 'select' && d !== 'camera' && d !== 'todo') { t.className += on ? ' on' : ' off'; }
     if (s.state === 'unavailable') { t.className += ' off'; }
     if (!toggleable) { t.className += ' ro'; }
     if (gl && s.state === 'unavailable') { t.className += ' na'; }
@@ -904,6 +981,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       return t;
     }
 
+    if (d === 'todo' && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openTd([s.entity_id]); } }); return t; }
     if (gl) {                                   // no controls on the card: tap acts, anything else opens the details pop-up
       if (d === 'camera') { if (s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openLive(s.entity_id, false); } }); } }
       else if (slOn) { t.addEventListener('click', function () { if (!S.noClick) { openSl(s.entity_id); } }); }
@@ -1019,6 +1097,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   function render() {
+    if (S.edit) { drawPicks(); }
     var ids = Object.keys(S.states), vis = [], has = {}, i, q = S.edit ? S.q.toLowerCase() : '';
     // measure and remember BEFORE anything is emptied: asking for the width of an emptied grid makes the page
     // momentarily short, and the browser then throws the scroll position back to the top
@@ -1089,7 +1168,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('edit').textContent = on ? 'Done' : 'Edit';
     $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
     $('done').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
-    render(); renderCal();
+    render(); renderCal(); barUpdate(); bubUpdate();
     if (on) { fillDimEnt(); fillWxEnt(); loadInteg(function () { if (S.edit && S.q) { render(); } }); }
     dimCheck();
   }
@@ -1101,6 +1180,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var ACC = { amber: ['#f2b134', '#241a05'], teal: ['#3cc7b0', '#04231e'], blue: ['#5aa9f2', '#04182b'], rose: ['#f0708f', '#2b0613'], green: ['#8bd05a', '#102105'] };
   function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', tabs: 'show', font: 'theme', wx: 'auto' }; }
   function card(id) { return S.cards[id] || {}; }
+  function useMdi() { return S.layout.iconset === 'mdi' && S.mdiOk !== false; }      // the Material Design Icons font is chosen and has not failed to load
+  function featHas(f, bit) { return f === undefined || f === null || (f & bit) !== 0; }   // supported_features check; unknown features count as supported
   function loadJ(k, def) { try { return JSON.parse(store(k)) || def; } catch (e) { return def; } }
   function saveAll() { store('ha_layout', JSON.stringify(S.layout)); store('ha_cards', JSON.stringify(S.cards)); store('ha_order', JSON.stringify(S.order)); store('ha_groups', JSON.stringify(S.groups)); store('ha_gcfg', JSON.stringify(S.gcfg)); store('ha_stacks', JSON.stringify(S.stacks)); store('ha_scfg', JSON.stringify(S.scfg)); store('ha_hidden', JSON.stringify(S.local)); }
   function pretty(o) { o = String(o).replace(/_/g, ' '); return o.charAt(0).toUpperCase() + o.slice(1); }
@@ -1127,7 +1208,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('l_font').value = L.font === 'system' ? 'system' : 'theme'; $('l_caltext').value = L.caltext || 'm'; $('l_tabs').value = L.tabs === 'hide' ? 'hide' : 'show'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
     $('l_camrate').value = String(L.camrate); $('l_camauto').value = L.camauto ? '1' : '0'; $('l_camhold').value = String(L.camhold); $('l_camdef').value = L.camdef || 'video'; $('l_calmode').value = L.calmode || 'full';
     $('l_dim').value = L.dim ? '1' : '0'; $('l_dimlvl').value = String(L.dimlvl); $('l_dimwake').value = String(L.dimwake);
-    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_glname').value = L.glname || 'show';
+    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_bside').value = L.bside === 'l' || L.bside === 'off' ? L.bside : 'r'; $('l_mbar').value = L.mbar === false ? '0' : '1'; barUpdate(); bubUpdate(); $('l_glname').value = L.glname || 'show';
     syncVis();
     dimCheck();
     clearInterval(S.camTimer); S.camTimer = 0;
@@ -1817,14 +1898,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function mpBtn(icon, glyph, title, fn) {
     var b = el('button', '');
-    if (S.layout.iconset === 'mdi' && S.mdiOk !== false) { b.appendChild(el('i', 'mdi mdi-' + icon)); } else { b.textContent = glyph; }
+    if (useMdi()) { b.appendChild(el('i', 'mdi mdi-' + icon)); } else { b.textContent = glyph; }
     b.title = title;
     b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
     return b;
   }
   function mediaControls(s) {
     var a = s.attributes || {}, f = a.supported_features, st = s.state, out = [], k;
-    function has(bit) { return f === undefined || f === null || (f & bit) !== 0; }
+    function has(bit) { return featHas(f, bit); }
     function svc(name, data) { var d = { entity_id: s.entity_id }; for (k in (data || {})) { d[k] = data[k]; } call('media_player/' + name, d); }
     function wide(label, name) {
       var b = el('button', 'mpbtn', label);
@@ -1863,11 +1944,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
      is stored in the entity registry (admin only), so every area is offered; Home Assistant refuses the unmapped ones. */
   var VF = { pause: 4, home: 16, start: 8192, area: 16384 };
   var AREAS_TPL = "{% set ns = namespace(l=[]) %}{% for a in areas() %}{% set ns.l = ns.l + [a ~ '|' ~ area_name(a) ~ '|' ~ (area_icon(a) or '')] %}{% endfor %}{{ ns.l | join(';;') }}";
-  function useMdi() { return S.layout.iconset === 'mdi' && S.mdiOk !== false; }
   // what the vacuum can do right now: main (start / resume / pause), dock, areas, map
   function vacActions(s) {
     var a = s.attributes || {}, f = a.supported_features, st = s.state, out = [], fm;
-    function has(bit) { return f === undefined || f === null || (f & bit) !== 0; }
+    function has(bit) { return featHas(f, bit); }
     function svc(n) { return function () { call('vacuum/' + n, { entity_id: s.entity_id }); }; }
     if (st === 'cleaning' || st === 'returning') { if (has(VF.pause)) { out.push({ k: 'main', t: 'Pause', i: 'pause', g: '\u275A\u275A', f: svc('pause') }); } }
     else if (has(VF.start)) { out.push({ k: 'main', t: st === 'paused' ? 'Resume' : 'Start', i: 'play', g: '\u25B6', f: svc('start') }); }
@@ -1905,6 +1985,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (mod) { var bd = el('div', 'bdg'); bd.appendChild(ic); h.appendChild(bd); } else { h.appendChild(ic); }
     }
     if (d === 'climate' && mod) {
+      h.className += ' hc';
       var act = a.hvac_action, tg = a.temperature, cur = a.current_temperature, sub;
       g.appendChild(el('div', 'nm', nameOf(s)));
       var big = el('div', 'big', (cur !== undefined && cur !== null ? cur : (tg !== undefined ? tg : '\u2014')) + '\u00B0');
@@ -2023,6 +2104,224 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       .catch(function (e) { if (S.vc === V) { V.busy = false; vcUpd(); $('vc_m').textContent = 'Home Assistant said: ' + e.message; } });
   }
 
+  /* ---------- media bar, bubbles, media pop-up, queue, to-do lists ---------- */
+  function mbIds() { return (S.layout.mbPlayers || []).filter(function (id) { return S.states[id]; }); }
+  function tdIds() { return (S.layout.tdLists || []).filter(function (id) { return S.states[id]; }); }
+  function byName(x, y) { return nameOf(S.states[x]).toLowerCase() < nameOf(S.states[y]).toLowerCase() ? -1 : 1; }
+
+  // chips in Edit for choosing the players and lists
+  function drawPicks() {
+    [['mbpick', 'media_player', 'mbPlayers'], ['tdpick', 'todo', 'tdLists']].forEach(function (x) {
+      var box = $(x[0]), sel = S.layout[x[2]] || [], ids = Object.keys(S.states).filter(function (id) { return dom(id) === x[1]; }).sort(byName), sig = ids.join(',') + '|' + sel.join(',');
+      if (box.getAttribute('data-sig') === sig) { return; }
+      box.setAttribute('data-sig', sig); box.innerHTML = '';
+      if (!ids.length) { box.appendChild(el('span', '', 'None found')); return; }
+      ids.forEach(function (id) {
+        var c = el('span', sel.indexOf(id) > -1 ? 'cur' : '', nameOf(S.states[id]));
+        c.addEventListener('click', function () {
+          var cur = (S.layout[x[2]] || []).slice(), i = cur.indexOf(id);
+          if (i > -1) { cur.splice(i, 1); } else { cur.push(id); }
+          S.layout[x[2]] = cur; saveAll(); drawPicks(); barUpdate(); bubUpdate();
+        });
+        box.appendChild(c);
+      });
+    });
+  }
+
+  // the media bar: shows while a chosen player is playing; the cross hides it until that player next starts
+  S.barDis = {}; S.barCur = null;
+  function barUpdate() {
+    var bar = $('bar'), vis = [], ids = mbIds(), id, i, s, a, cur, sig, tx, art, sw;
+    for (id in S.barDis) { if (S.barDis.hasOwnProperty(id) && !(S.states[id] && S.states[id].state === 'playing')) { delete S.barDis[id]; } }
+    if (S.layout.mbar !== false && !S.edit) {
+      for (i = 0; i < ids.length; i++) { if (S.states[ids[i]].state === 'playing' && !S.barDis[ids[i]]) { vis.push(ids[i]); } }
+    }
+    if (!vis.length) { bar.style.display = 'none'; document.body.classList.remove('hasbar'); S.barCur = null; return; }
+    cur = vis.indexOf(S.barCur) > -1 ? S.barCur : vis[0]; S.barCur = cur;
+    s = S.states[cur]; a = s.attributes || {};
+    sig = cur + '|' + (a.media_title || '') + '|' + (a.media_artist || '') + '|' + (a.entity_picture || '') + '|' + vis.length + '|' + (useMdi() ? 1 : 0) + '|' + (a.supported_features || '');
+    if (bar.getAttribute('data-sig') !== sig) {
+      bar.setAttribute('data-sig', sig); bar.innerHTML = '';
+      art = el('div', 'art');
+      if (a.entity_picture) { var im = document.createElement('img'); im.alt = ''; im.src = (a.entity_picture.charAt(0) === '/' ? S.url : '') + a.entity_picture; art.appendChild(im); } else { art.textContent = '\u266A'; }
+      tx = el('div', 'tx'); tx.appendChild(el('b', '', a.media_title || nameOf(s))); tx.appendChild(el('span', '', (a.media_artist ? a.media_artist + ' \u00B7 ' : '') + nameOf(s)));
+      bar.appendChild(art); bar.appendChild(tx);
+      var open = function () { openDet(cur); }; art.addEventListener('click', open); tx.addEventListener('click', open);
+      if (vis.length > 1) {
+        sw = el('button', 'rb sm sw', (vis.indexOf(cur) + 1) + '/' + vis.length); sw.setAttribute('aria-label', 'Next player');
+        sw.addEventListener('click', function (e) { e.stopPropagation(); S.barCur = vis[(vis.indexOf(cur) + 1) % vis.length]; barUpdate(); });
+        bar.appendChild(sw);
+      }
+      bar.appendChild(rbtn('sm', 'pause', '\u275A\u275A', 'Pause', function () { call('media_player/media_play_pause', { entity_id: cur }); }));
+      if (featHas(a.supported_features, MP.next)) { bar.appendChild(rbtn('sm', 'skip-next', '\u23ED', 'Next', function () { call('media_player/media_next_track', { entity_id: cur }); })); }
+      bar.appendChild(rbtn('sm', 'close', '\u2715', 'Hide', function () { S.barDis[cur] = true; barUpdate(); }));
+    }
+    bar.style.display = '-webkit-flex'; bar.style.display = 'flex'; document.body.classList.add('hasbar');
+  }
+
+  // bubbles: a launcher for the media pop-up and the to-do lists
+  function bubUpdate() {
+    var b = $('bub'), side = S.layout.bside === 'l' || S.layout.bside === 'off' ? S.layout.bside : 'r', list = [], cnt = 0, playing = false, mp = mbIds(), tl = tdIds(), i, sig;
+    if (side !== 'off' && !S.edit) {
+      if (mp.length) { list.push('mb'); }
+      if (tl.length) { list.push('td'); }
+    }
+    if (!list.length) { b.style.display = 'none'; document.body.classList.remove('hasbub'); return; }
+    for (i = 0; i < tl.length; i++) { cnt += parseInt(S.states[tl[i]].state, 10) || 0; }
+    for (i = 0; i < mp.length; i++) { if (S.states[mp[i]].state === 'playing') { playing = true; } }
+    sig = side + '|' + list.join(',') + '|' + cnt + '|' + playing + '|' + (useMdi() ? 1 : 0);
+    if (b.getAttribute('data-sig') !== sig) {
+      b.setAttribute('data-sig', sig); b.innerHTML = ''; b.className = side;
+      list.forEach(function (k) {
+        var x = el('button', 'bb' + (k === 'mb' && playing ? ' on' : ''));
+        x.setAttribute('aria-label', k === 'mb' ? 'Media' : 'To-do lists');
+        if (useMdi()) { x.appendChild(el('i', 'mdi mdi-' + (k === 'mb' ? 'music' : 'format-list-checks'))); } else { x.textContent = k === 'mb' ? '\u266A' : '\u2611'; }
+        if (k === 'td' && cnt) { x.appendChild(el('b', '', String(cnt))); }
+        x.addEventListener('click', function () { if (k === 'mb') { openMpl(); } else { openTd(tdIds()); } });
+        b.appendChild(x);
+      });
+    }
+    b.style.display = '-webkit-flex'; b.style.display = 'flex'; document.body.classList.add('hasbub');
+  }
+
+  // media pop-up: every chosen player as a card, playing ones first
+  function mplSig() {
+    return mbIds().map(function (id) { var s = S.states[id], a = s.attributes || {}; return [id, s.state, a.media_title, a.media_artist, a.volume_level, a.is_volume_muted, a.source, a.shuffle, a.repeat].join('~'); }).join('|');
+  }
+  function openMpl() { S.mpl = true; S.mplSig = ''; $('mpl').style.display = 'block'; mplDraw(true); }
+  function closeMpl() { S.mpl = false; $('mpl').style.display = 'none'; $('mpl_b').innerHTML = ''; }
+  function mplDraw(force) {
+    var b = $('mpl_b'), ids = mbIds(), sig = mplSig(), prev = S.curCols;
+    if (!force && sig === S.mplSig) { return; }
+    S.mplSig = sig; b.innerHTML = '';
+    if (!ids.length) { b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit, under Media bar and bubbles.')); return; }
+    ids.sort(function (x, y) { return (S.states[x].state === 'playing' ? 0 : 1) - (S.states[y].state === 'playing' ? 0 : 1) || byName(x, y); });
+    S.curCols = 1;
+    ids.forEach(function (id) { var t = makeTile(S.states[id], true); t.className += ' mplt'; b.appendChild(t); b.appendChild(mqNode(id)); });
+    S.curCols = prev;
+  }
+
+  // Music Assistant queue: "up next" under a player, and the whole queue in a pop-up when the server gives it.
+  // Other players have no queue to read; the first failure is remembered for ten minutes so they are not asked again.
+  S.mq = {};
+  function itemText(it) {
+    var mi = it.media_item || {}, ar = it.artist || it.artist_str || mi.artist_str || (mi.artists && mi.artists[0] && mi.artists[0].name) || '';
+    return { n: it.name || mi.name || '?', a: ar };
+  }
+  function mqGet(id, limit, cb) {
+    var c = S.mq[id], now = new Date().getTime(), data = { entity_id: id };
+    if (!limit && c && now - c.t < (c.ok ? 15000 : 600000)) { cb(c.ok ? c.d : null); return; }
+    if (limit) { data.limit = limit; }
+    api('POST', '/api/services/music_assistant/get_queue?return_response', data).then(function (r) {
+      var sr = r && r.service_response, d = sr && sr[id];
+      if (!limit) { S.mq[id] = { t: now, ok: !!d, d: d }; }
+      cb(d || null, true);
+    }).catch(function () {
+      if (limit) { mqGet(id, 0, function (d) { cb(d, false); }); return; }     // an older Home Assistant may not know "limit"
+      S.mq[id] = { t: now, ok: false }; cb(null);
+    });
+  }
+  function mqNode(id) {
+    var w = el('div', 'mqn');
+    function fill(d) {
+      w.innerHTML = '';
+      if (!d) { w.style.display = 'none'; return; }
+      w.style.display = '';
+      var nx = d.next_item ? itemText(d.next_item) : null;
+      w.appendChild(document.createTextNode(nx ? 'Up next: ' + nx.n + (nx.a ? ' \u2014 ' + nx.a : '') : 'Nothing queued after this'));
+      var b = el('button', '', 'Queue'); b.addEventListener('click', function () { openMq(id); }); w.appendChild(b);
+    }
+    w.style.display = 'none';
+    mqGet(id, 0, fill);                                   // answers at once from the cache when it can
+    return w;
+  }
+  function openMq(id) {
+    $('mq_t').textContent = 'Queue: ' + nameOf(S.states[id]); $('mq_list').innerHTML = ''; $('mq_m').textContent = 'Loading\u2026'; $('mq').style.display = 'block';
+    S.mqOpen = id;
+    mqGet(id, 50, function (d, full) {
+      if (S.mqOpen !== id) { return; }
+      var L = $('mq_list'), items = d && (d.queue_items || d.items_list), cur = d && d.current_item, nx = d && d.next_item, i, x, row;
+      L.innerHTML = ''; $('mq_m').textContent = '';
+      if (!d) { $('mq_m').textContent = 'This player has no queue to show.'; return; }
+      function add(it, isCur) { x = itemText(it); row = el('div', 'mqi' + (isCur ? ' cur' : ''), x.n); if (x.a) { row.appendChild(el('small', '', x.a)); } L.appendChild(row); }
+      if (items && items.length) {
+        for (i = 0; i < items.length; i++) { add(items[i], cur && items[i].queue_item_id && items[i].queue_item_id === cur.queue_item_id); }
+      } else {
+        L.appendChild(el('h4', '', 'Now playing')); if (cur) { add(cur, true); }
+        L.appendChild(el('h4', '', 'Up next')); if (nx) { add(nx, false); } else { L.appendChild(el('p', 'evl', 'Nothing queued after this.')); }
+        $('mq_m').textContent = 'Your Home Assistant gave only the current and next items.';
+      }
+    });
+  }
+  function closeMq() { S.mqOpen = null; $('mq').style.display = 'none'; $('mq_list').innerHTML = ''; }
+
+  // to-do lists (built-in To-do, Shopping List, Local To-do and others): see, tick off, add and remove items
+  var TD = { create: 1, del: 2, upd: 4 };
+  function openTd(ids) {
+    if (!ids.length) { return; }
+    S.td = { ids: ids, cur: ids[0], items: null };
+    $('td_in').value = ''; $('td').style.display = 'block'; tdTabs(); tdLoad();
+  }
+  function closeTd() { S.td = null; $('td').style.display = 'none'; $('td_list').innerHTML = ''; }
+  function tdTabs() {
+    var T = S.td, w = $('td_tabs'), s = S.states[T.cur];
+    w.innerHTML = '';
+    $('td_t').textContent = T.ids.length > 1 ? 'To-do lists' : nameOf(s);
+    if (T.ids.length < 2) { return; }
+    T.ids.forEach(function (id) {
+      var c = el('span', id === T.cur ? 'cur' : '', nameOf(S.states[id]));
+      c.addEventListener('click', function () { T.cur = id; T.items = null; tdTabs(); tdLoad(); });
+      w.appendChild(c);
+    });
+  }
+  function tdLoad() {
+    var T = S.td, id = T.cur;
+    if (!T.items) { $('td_m').textContent = 'Loading\u2026'; $('td_list').innerHTML = ''; }
+    api('POST', '/api/services/todo/get_items?return_response', { entity_id: id, status: ['needs_action', 'completed'] }).then(function (r) {
+      if (S.td !== T || T.cur !== id) { return; }
+      var sr = r && r.service_response, res = sr && sr[id];
+      T.items = (res && res.items) || []; $('td_m').textContent = ''; tdDraw();
+    }).catch(function (e) { if (S.td === T && T.cur === id) { $('td_m').textContent = 'Could not load this list (' + e.message + ').'; } });
+  }
+  function tdDraw() {
+    var T = S.td, id = T.cur, s = S.states[id], f = s && (s.attributes || {}).supported_features, L = $('td_list'), open = [], done = [], i, it;
+    L.innerHTML = '';
+    $('td_addw').style.display = featHas(f, TD.create) ? '' : 'none';
+    for (i = 0; i < T.items.length; i++) { (T.items[i].status === 'completed' ? done : open).push(T.items[i]); }
+    function row(it, isDone) {
+      var r = el('div', 'tdi' + (isDone ? ' done' : '')), c = el('button', 'tdc', isDone ? '\u2713' : ''), tx = el('div', 'tdt', it.summary || '');
+      if (it.due) { tx.appendChild(el('small', '', 'Due ' + String(it.due).slice(0, 16).replace('T', ' '))); }
+      if (featHas(f, TD.upd)) {
+        c.addEventListener('click', function () { it.status = isDone ? 'needs_action' : 'completed'; tdDraw(); tdAct('update_item', { entity_id: id, item: it.uid || it.summary, status: it.status }); });
+      } else { c.disabled = true; }
+      r.appendChild(c); r.appendChild(tx);
+      if (featHas(f, TD.del)) {
+        var x = el('button', 'tdx', '\u2715'); x.setAttribute('aria-label', 'Remove');
+        x.addEventListener('click', function () { T.items.splice(T.items.indexOf(it), 1); tdDraw(); tdAct('remove_item', { entity_id: id, item: [it.uid || it.summary] }); });
+        r.appendChild(x);
+      }
+      L.appendChild(r);
+    }
+    if (!open.length) { L.appendChild(el('p', 'evl', done.length ? 'Everything is done.' : 'Nothing on this list.')); }
+    for (i = 0; i < open.length; i++) { row(open[i], false); }
+    if (done.length) {
+      L.appendChild(el('h4', '', 'Done (' + done.length + ')'));
+      for (i = 0; i < done.length; i++) { row(done[i], true); }
+      if (featHas(f, TD.del)) { var cl = el('button', 'btn', 'Clear done'); cl.style.margin = '10px 0 0'; cl.addEventListener('click', function () { T.items = open; tdDraw(); tdAct('remove_completed_items', { entity_id: id }); }); L.appendChild(cl); }
+    }
+  }
+  function tdAct(svc, data) {
+    var T = S.td;
+    api('POST', '/api/services/todo/' + svc, data).then(function () { setTimeout(poll, 500); if (S.td === T) { tdLoad(); } })
+      .catch(function (e) { if (S.td === T) { $('td_m').textContent = 'Home Assistant said: ' + e.message; tdLoad(); } });
+  }
+  function tdAdd() {
+    var T = S.td, v = $('td_in').value.replace(/^\s+|\s+$/g, '');
+    if (!T || !v) { return; }
+    $('td_in').value = '';
+    tdAct('add_item', { entity_id: T.cur, item: v });
+  }
+
   /* ---------- vacuum map pop-up: an image (or camera) entity, reloaded every 10 s while it is open ---------- */
   function openVm(id, title) {
     if (!S.states[id]) { return; }
@@ -2101,7 +2400,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function mbBack() { var M = S.mb; if (!M || M.stack.length < 2) { return; } M.stack.pop(); M.gen++; M.shown = MB_PAGE; M.f = ''; $('mb_f').value = ''; M.other = false; $('mb_m').textContent = ''; mbRender(true); }
   function mbThumb(box, it) {
-    var M = S.mb, mi = MB_ICON[it.media_class] || MB_ICON.directory, mdi = S.layout.iconset === 'mdi' && S.mdiOk !== false;
+    var M = S.mb, mi = MB_ICON[it.media_class] || MB_ICON.directory, mdi = useMdi();
     if (mdi) { box.appendChild(el('i', 'mdi mdi-' + mi[0])); } else { box.textContent = mi[1]; }
     if (it.thumbnail) { M.tq.push({ box: box, url: it.thumbnail, rg: M.rg }); }
   }
@@ -2274,6 +2573,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     r.addEventListener('change', function () { S.slDrag = false; S.drag = false; slSend(r.value); });
     $('sl_close').addEventListener('click', closeSl);
     $('vc_close').addEventListener('click', closeVc);
+    $('td_close').addEventListener('click', closeTd); $('mpl_close').addEventListener('click', closeMpl); $('mq_close').addEventListener('click', closeMq);
+    $('td_addb').addEventListener('click', tdAdd);
+    $('td_in').addEventListener('keydown', function (e) { if (e.keyCode === 13) { tdAdd(); } });
     $('c_styling').addEventListener('change', updCust); $('c_style').addEventListener('change', updCust);
     $('vm_close').addEventListener('click', closeVm);
   }
@@ -2352,7 +2654,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return r;
   }
   function groupIcon(name, items, st) {
-    var c = S.gcfg[name] || {}, mdi = S.layout.iconset === 'mdi' && S.mdiOk !== false, doms = {}, ks, d;
+    var c = S.gcfg[name] || {}, mdi = useMdi(), doms = {}, ks, d;
     if (c.icon) { if (c.icon.indexOf('mdi:') !== 0 || mdi) { return c.icon; } }
     items.forEach(function (s) { doms[dom(s.entity_id)] = 1; });
     ks = Object.keys(doms); d = ks.length === 1 ? ks[0] : '';
@@ -2399,6 +2701,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!st) { closeDet(); return; }
     b.innerHTML = ''; $('det_t').textContent = nameOf(st);
     S.curCols = 1; b.appendChild(makeTile(st, true)); S.curCols = prev;
+    if (dom(S.det) === 'media_player') { b.appendChild(mqNode(S.det)); }
   }
   function openDet(id) { S.det = id; renderDet(); if (S.det) { $('det').style.display = 'block'; } }
   function closeDet() { S.det = null; $('det').style.display = 'none'; $('det_b').innerHTML = ''; }
@@ -2789,7 +3092,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   /* ---------- Home Assistant (Material Design) icons ---------- */
   var MDI = { light: 'lightbulb', switch: 'toggle-switch', input_boolean: 'toggle-switch', fan: 'fan', cover: 'window-shutter',
     lock: 'lock', climate: 'thermostat', input_select: 'format-list-bulleted', select: 'format-list-bulleted', scene: 'palette',
-    script: 'script-text-play', vacuum: 'robot-vacuum', media_player: 'cast', camera: 'cctv', button: 'gesture-tap-button', automation: 'robot', sensor: 'chart-line', binary_sensor: 'radiobox-marked' };
+    script: 'script-text-play', todo: 'format-list-checks', vacuum: 'robot-vacuum', media_player: 'cast', camera: 'cctv', button: 'gesture-tap-button', automation: 'robot', sensor: 'chart-line', binary_sensor: 'radiobox-marked' };
   var BSI = { door: ['door-open', 'door-closed'], window: ['window-open', 'window-closed'], garage_door: ['garage-open', 'garage'],
     motion: ['motion-sensor', 'motion-sensor-off'], occupancy: ['home', 'home-outline'], presence: ['account', 'account-outline'],
     moisture: ['water', 'water-off'], smoke: ['smoke-detector', 'smoke-detector'], lock: ['lock-open-variant', 'lock'],
@@ -2800,7 +3103,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var STATEFUL = ['media_player', 'light', 'switch', 'input_boolean', 'fan', 'cover', 'lock', 'climate', 'automation', 'binary_sensor'];
   function iconFor(s) {
     var d = dom(s.entity_id), c = card(s.entity_id), a = s.attributes || {};
-    var mdi = S.layout.iconset === 'mdi' && S.mdiOk !== false;
+    var mdi = useMdi();
     var pick = (STATEFUL.indexOf(d) > -1 && !isOn(s) && c.iconOff) ? c.iconOff : c.icon;
     if (pick) {
       if (pick.indexOf('mdi:') !== 0) { return pick; }
@@ -2984,7 +3287,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function wxIc(c) {
     var e = WXI[c], ic = el('span', 'wxi');
     if (!e) { return null; }
-    if (S.layout.iconset === 'mdi' && S.mdiOk !== false) { ic.appendChild(el('i', 'mdi mdi-' + e[0])); } else { ic.textContent = e[1]; }
+    if (useMdi()) { ic.appendChild(el('i', 'mdi mdi-' + e[0])); } else { ic.textContent = e[1]; }
     return ic;
   }
   function wxUnit(k) { var ent = wxEntity(), a = ent && S.states[ent] ? S.states[ent].attributes || {} : {}; return a[k] || ''; }
@@ -3056,7 +3359,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }).catch(function () { S.wx = null; renderCal(); });
   }
   function wxNode(f) {
-    var w = el('span', 'wx'), ic = el('span', 'wxi'), mdi = S.layout.iconset === 'mdi' && S.mdiOk !== false, e = WXI[f.c];
+    var w = el('span', 'wx'), ic = el('span', 'wxi'), mdi = useMdi(), e = WXI[f.c];
     if (e) { if (mdi) { ic.appendChild(el('i', 'mdi mdi-' + e[0])); } else { ic.textContent = e[1]; } w.appendChild(ic); }
     w.appendChild(el('span', 'hi', f.hi + '\u00B0'));
     if (f.lo !== null) { w.appendChild(el('span', 'lo', '/' + f.lo + '\u00B0')); }
@@ -3375,9 +3678,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
   S.cards = loadJ('ha_cards', {}); S.order = loadJ('ha_order', {}); S.groups = loadJ('ha_groups', []); S.gcfg = loadJ('ha_gcfg', {}); S.stacks = loadJ('ha_stacks', []); S.scfg = loadJ('ha_scfg', {}); ensureGroups();
-  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'tabs', 'wx'].forEach(function (k) {
+  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'tabs', 'wx', 'bside', 'mbar'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
-      S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake') ? parseInt(this.value, 10) : this.value);
+      S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake') ? parseInt(this.value, 10) : this.value);
       saveAll(); applyLayout(); render();
     });
   });
@@ -3398,6 +3701,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     Object.keys(S.order).forEach(function (k) { if (ent.test(k) && !have[k]) { add(k, 'position'); } });
     Object.keys(S.calHidden || {}).forEach(function (k) { if (!have[k]) { add(k, 'calendar choice'); } });
     ['dimEnt', 'wakeEnt'].forEach(function (k) { var v = S.layout[k]; if (v && !have[v]) { add(v, 'dimming setting'); } });
+    ['mbPlayers', 'tdLists'].forEach(function (k) { (S.layout[k] || []).forEach(function (v) { if (!have[v]) { add(v, 'media bar / bubbles setting'); } }); });
     if (S.layout.wx && S.layout.wx !== 'auto' && S.layout.wx !== 'off' && !have[S.layout.wx]) { add(S.layout.wx, 'weather setting'); }
     Object.keys(have).forEach(function (id) { if (isHidden(id) && (S.cards[id] || S.order.hasOwnProperty(id))) { hid.push(id); } });
     return { gone: gone, hid: hid };
@@ -3414,6 +3718,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         if (c.acts) { c.acts = c.acts.filter(function (a) { return !(a && a.e === id); }); if (!c.acts.length) { delete c.acts; } }
       });
       if (S.layout.dimEnt === id) { S.layout.dimEnt = ''; }
+      ['mbPlayers', 'tdLists'].forEach(function (k) { if (S.layout[k]) { S.layout[k] = S.layout[k].filter(function (v) { return v !== id; }); } });
       if (S.layout.wakeEnt === id) { S.layout.wakeEnt = ''; }
       if (S.layout.wx === id) { S.layout.wx = 'auto'; }
     });

@@ -14,7 +14,9 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 - **Groups and stacks** to arrange cards, with drag and drop.
 - **Calendar** (including beside the clock), with weather forecast and an hourly strip in the day view.
 - **Cameras** with refreshing snapshots, live view (with sound), and auto-open on doorbell or motion.
-- **Media players** with a library browser.
+- **Media players** with a library browser, a **media bar** that appears while something is playing, and a media pop-up with Music Assistant's queue.
+- **To-do lists** (Home Assistant's built-in To-do and Shopping List): see, tick off, add and remove items.
+- **Bubbles:** small launcher buttons at the bottom corner for the media pop-up and your to-do lists.
 - **Robot vacuum** card with suction, mop intensity, a map pop-up and clean-by-area.
 - **Night dimming**, four **themes**, backup and restore, and a self-update button.
 
@@ -110,6 +112,36 @@ Cameras show refreshing snapshots, and tapping one opens a live view with a **So
 
 A dark overlay can come on by schedule or when an entity is on. Tap the screen to wake it, or wake it on motion. Redraws and camera refresh pause while it is dimmed. (A web page cannot turn the tablet's screen off; for that use the tablet's own Auto-Lock or Guided Access.)
 
+## Media bar, bubbles and to-do lists
+
+Set these up in **Edit → Media bar and bubbles**: choose which media players and which to-do lists to use, which side the bubbles sit on, and whether the media bar is on.
+
+![Media bar and bubble settings](docs/img/media-bar-settings.png)
+
+### Media bar
+
+While any chosen player is playing, a bar slides up from the bottom with the cover art, title, artist and play/pause and next buttons. Tap the art or title to open that player's details pop-up. The cross hides the bar until that player next starts playing, and the bar goes away by itself when nothing is playing. If more than one chosen player is playing, a small **1/2** button switches between them.
+
+![Media bar and bubbles](docs/img/media-bar.png)
+
+### Bubbles
+
+The round buttons at the corner open the **media pop-up** (every chosen player as a full card, playing ones first) and your **to-do lists** (with a count of items still to do). The media bubble turns to the accent colour while something is playing.
+
+![Media pop-up](docs/img/media-popup.png)
+
+### Queue (Music Assistant)
+
+Under a Music Assistant player in the media pop-up and the details pop-up, an **Up next** line shows the next track, and **Queue** opens the whole queue where your Home Assistant supports it (the Music Assistant *Get queue details* action with its `limit` option). On older versions only the current and next tracks are shown. Players with no queue to read, such as Chromecast and Google TV, show nothing.
+
+![Queue pop-up](docs/img/media-queue.png)
+
+### To-do lists
+
+A to-do list opens from the to-do bubble or from its own card (to-do entities appear in Edit mode like any other card, under *To-do lists*). Tap the circle to tick an item off or put it back, the cross to remove it, and use the box at the top to add a new item. *Clear done* removes everything that is ticked. The buttons you see depend on what each list supports.
+
+![To-do list](docs/img/todo-list.png)
+
 ## Robot vacuum
 
 A vacuum card shows its state and has **Start / Resume / Pause** and **Dock** buttons, a **Suction** selector, and (when the vacuum supports them) **Mop intensity**, **Areas** (clean by area) and **Map**. In the Modern style these are round icon buttons in the card header.
@@ -162,7 +194,7 @@ The top of the HTML file has a `CONFIG` block with defaults, including:
 - Writing for old Safari means no modern JavaScript or CSS features. Contributions should follow the same rule: `var` and `function`, no arrow functions, `let`/`const`, template strings or optional chaining.
 - Sound in live view needs a tap first (an iOS rule).
 - The vacuum's mapped areas cannot be detected automatically (see above).
-- Not yet built: media search and queue view, vacuum spot clean and locate, and a push-to-talk voice button.
+- Not yet built: media search, vacuum spot clean and locate, and a push-to-talk voice button.
 - Real-device testing has been on one iPad mini 2. Other devices and other vacuum, camera and media integrations may behave differently, so please open an issue if something does not work.
 
 ## Troubleshooting
