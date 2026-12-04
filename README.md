@@ -30,7 +30,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
    | `lite-dash.ico` | The browser tab icon (favicon). |
    | `lite-dash.png` | The 180×180 home screen icon, used by **Add to Home Screen** on an iPad or iPhone. |
 
-2. Copy all three into the `www` folder of your Home Assistant configuration (`/config/www/`), keeping the two icon files **beside the HTML file** and keeping their names (the page looks for `lite-dash.ico` and `lite-dash.png` in the same folder). You can rename the HTML file, for example to `ha-dashboard.html`.
+2. Copy all three into the `www` folder of your Home Assistant configuration (`/config/www/`), keeping the two icon files **beside the HTML file** and keeping their names (the page looks for `lite-dash.ico` and `lite-dash.png` in the same folder).
 
    ```
    /config/www/

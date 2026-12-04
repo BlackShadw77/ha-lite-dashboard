@@ -1,22 +1,20 @@
 # HA Lite Dashboard: project notes
 
-Hand this file and `ha-dashboard.html` to a new chat to carry on. Everything below is what the previous chats knew. Current build: **2026-12-04a**.
+Read this at the start of every session, together with `CLAUDE.md`. The page is `ha-lite-dashboard.html`. Current build: **2026-12-04b**.
 
 ## What it is
-- A single-file HTML dashboard for Home Assistant, built for **iPad mini 2 / iOS 12.5.7 Safari** (A7 chip, 1 GB RAM). About 3,200 lines, 204 KB.
-- Served from Home Assistant: copy to `/config/www/` and open `/local/ha-dashboard.html`. Same origin, so no CORS setup.
-- Also in GitHub: `BlackShadw77/ha-lite-dashboard` (file there is named `ha-lite-dashboard.html`, branch `main`). `CONFIG.updateUrl` points at the raw file.
+- A single-file HTML dashboard for Home Assistant, built for **iPad mini 2 / iOS 12.5.7 Safari** (A7 chip, 1 GB RAM). About 3,800 lines, 249 KB.
+- Served from Home Assistant: copy to `/config/www/` and open `/local/ha-lite-dashboard.html`. Same origin, so no CORS setup.
+- Also in GitHub: `BlackShadw77/ha-lite-dashboard` (branch `main`). `CONFIG.updateUrl` points at the raw file.
 - Icons live beside it in `/config/www/`: `lite-dash.ico` (favicon) and `lite-dash.png` (180x180 home screen icon).
 - Login is a long-lived token for a **restricted, non-admin user**, stored in the browser. Everything is per device (localStorage). Backup / restore (Edit > Backup and reset) copies a layout between devices. The page is meant to be system agnostic: other people may use it in portrait or on other devices, but the owner mostly uses the iPad in landscape.
 
-## Working agreements (please keep)
-- **Bump `var BUILD = '...'`** on every change. It must sort higher as text (next: `2026-12-04b`; build numbers are now date-based and must sort higher as text than the previous one). The iPad self-update and the GitHub "Update available" pill depend on it.
-- Make **targeted patches** to the file (Python string replace with an assert that the target text occurs once works well). Test, copy to `/mnt/user-data/outputs/`, present with `present_files`. Update this notes file at the end of every session.
-- **Hard constraints (iOS 12 Safari):** ES5 style only (`var`, `function`; no arrow functions, `let/const`, template strings, `?.`, `??`, spread). No flex `gap`, no `aspect-ratio`, no `inset`. CSS grid, flexbox (with `-webkit-` prefixes where used), CSS variables, `calc()` with `var()`, and `fetch` are fine. No libraries or frameworks.
-- **No browser dialogs** (`alert/confirm/prompt`). Use in-page modals; destructive buttons take two taps.
-- Keep it light for the A7: avoid always-running animations, avoid layout reads between clearing and refilling a container, redraw only when something visible changed. New work should not add anything to the 5 s poll.
-- Keep replies short: a few lines on what changed, what to know, anything the owner must do. Say plainly what could not be tested (real iPad, real Safari, real cameras/audio, real Home Assistant data).
-- The owner prefers to be asked before big builds ("investigate" and "don't change anything yet" mean: assess and propose, no edits).
+## Working agreements
+The rules for working on this repo are in `CLAUDE.md`. Extra notes not covered there:
+- The iPad self-update and the GitHub "Update available" pill both compare `BUILD`, which is why it must go up on every page change.
+- iOS 12 allows CSS grid, flexbox (with `-webkit-` prefixes where used), CSS variables, `calc()` with `var()`, and `fetch`. No libraries or frameworks.
+- Avoid layout reads between clearing and refilling a container. New work should not add anything to the 5 s poll.
+- "Investigate" and "don't change anything yet" mean: assess and propose, no edits.
 
 ## Features built
 - Tiles for lights, switches, input_boolean, fan, cover, lock, climate (+/- and dropdowns), media_player (transport, volume, source, Stop casting, **Browse media**), **vacuum**, scenes, scripts, buttons, automations, sensors, binary sensors, input_select/select, cameras.
@@ -103,7 +101,7 @@ Hand this file and `ha-dashboard.html` to a new chat to carry on. Everything bel
 - 04w: Clean areas pop-up and the card editor's area picker show a grid with Home Assistant area icons; Clean areas / Map buttons no longer wrap.
 
 ## Docs
-- `README.md` + `docs/img/*.png` are the GitHub guide (screenshots from Chromium with mock data; the MDI font was stood in by SVG masks, so icon shapes are right but the real font was not used). Re-take screenshots after visual changes. In the repo the HTML file is named `ha-lite-dashboard.html`.
+- `README.md` + `docs/img/*.png` are the GitHub guide (screenshots from Chromium with mock data; the MDI font was stood in by SVG masks, so icon shapes are right but the real font was not used). Re-take screenshots after visual changes.
 - 04x: **card styles are now Standard (compact), Modern, Glance** (`sty` in makeTile; `cd.style || S.layout.style`; Look `l_style`). Vacuum and climate cards use `cardHead()` (icon + name/state + main controls in one row) when not Glance and not in Edit mode (`hd0`). Standard: `.btns` row (`vacRow`) and `.stp` stepper; Modern (`.mod`): round buttons (`rbtn`, `.rb`), big temperature, `.pills`. Vacuum actions come from `vacActions()` (main/dock/areas/map). **Selector type**: Look `l_sel` (`S.layout.sel` 'drop'|'btns'), per-card `cd.modes` ('' = follow Look, 'drop', 'btns', 'off'); `modeControl(..., pill)` renders a pill-styled select in Modern; dropdowns sit in a 2-column `.sels` grid in Standard. Climate in Standard/Modern now tints blue (cooling) or orange (heating) like Glance. Old tall vacuum/climate layout, `.vcr` and the old stepper code are gone.
 - 04y: AC mode icons (`HVAC_ICON`; chips show an icon, the chosen one also its name; the Modern pill shows the mode icon). Card editor: a **Styling** switch (`c_styling`: Follow master settings / Custom) hides Card style, Name in Glance (only when the style is Glance) and Selector type unless Custom; saving with Follow drops `style`, `gname` and `modes`. Rule going forward: a per-card option that has a master Look setting goes inside `#c_cust`.
 
@@ -120,3 +118,4 @@ Hand this file and `ha-dashboard.html` to a new chat to carry on. Everything bel
 - Vacuum: remember last picked areas, battery sensor, locate / spot clean, map zoom.
 - Media: search; jump to a queue item; Music Assistant `queue_items` field names are unverified against a real server.
 - Voice satellite tile; hvac mode icons for more modes; theme-specific tuning of the bar and bubbles (checked in dark only).
+- 2026-12-04b: cleanup of leftovers from the old chat workflow. Notes point to `CLAUDE.md` for the rules; every mention of `ha-dashboard.html` now says `ha-lite-dashboard.html` (notes, README, the config comments in the page); stray `docs/img/test` removed. In Claude's cloud sessions, the Python Playwright version must match the preinstalled browser (`pip install playwright==1.63.0`, no `playwright install`).
