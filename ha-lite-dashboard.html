@@ -83,6 +83,16 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 #ic_res span,#ic_res2 span,#ic_res3 span{display:inline-block;width:40px;height:40px;line-height:40px;text-align:center;font-size:24px;border-radius:8px;background:var(--panel2);margin:0 6px 6px 0}
 #ic_res small,#ic_res2 small,#ic_res3 small{font-size:13px;color:var(--muted)}
 #editbar .cbar{margin-bottom:4px}
+.hcfg{margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--panel2)}
+.hcfg b{font-size:14px}
+#editbar .hcfg p{margin:4px 0 8px}
+.hcfg_row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:6px 0;border-bottom:1px solid var(--panel2)}
+.hcfg_info{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+.hcfg_info div{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hcfg_info small{font-size:12px;color:var(--muted)}
+.hcfg .r{margin-top:10px}
+#hcfg_msg{font-size:13px;color:var(--muted);margin-top:8px;min-height:1em}
+#hcfg_msg.bad{color:#e5604d}
 #editbar .cbn{margin-top:6px;font-size:12px;color:var(--muted)}
 #editbar .cbchk{display:inline-block;margin-left:4px;font-size:15px;white-space:nowrap}
 #editbar .cbchk input{width:20px;height:20px;vertical-align:-4px;margin:0 8px 0 0;-webkit-appearance:checkbox}
@@ -536,9 +546,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       <label>Wake when this turns on<select id="l_wakeEnt"><option value="">Nothing</option></select></label>
     </div>
   </details>
-  <details class="sec">
+  <details class="sec" id="sec_backup">
     <summary>Backup and reset</summary>
     <div class="r2"><button class="btn" id="bkbtn">Backup / restore</button><button class="btn" id="clnbtn">Clean up unused settings</button><button class="btn" id="rstlay">Reset layout</button></div>
+    <div class="hcfg">
+      <b>Saved in Home Assistant</b>
+      <p>Any device that logs in as the same Home Assistant user can load these. The login and server address are never saved.</p>
+      <div id="hcfg_list"></div>
+      <div class="r"><input id="hcfg_name" type="text" placeholder="Name, e.g. iPad landscape" autocapitalize="off" autocorrect="off" maxlength="60"><button class="btn" id="hcfg_save">Save this layout</button></div>
+      <div id="hcfg_msg"></div>
+    </div>
   </details>
 </div>
 <div id="grid"></div>
@@ -749,7 +766,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-04b';
+  var BUILD = '2026-12-04d';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1306,6 +1323,22 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     };
     ws.onerror = function () { fin(null); };
     ws.onclose = function () { fin(null); };
+  }
+  function wsOneShot(message, cb) {   // send one WebSocket command and close; cb(result, errorText), result is null on failure
+    var ws, done = false, timer, request = { id: 1 }, key;
+    for (key in message) { request[key] = message[key]; }
+    function finish(result, errorText) { if (done) { return; } done = true; clearTimeout(timer); try { ws.close(); } catch (e) {} cb(result, errorText); }
+    try { ws = new WebSocket(wsUrl()); } catch (e) { cb(null, 'Couldn\u2019t connect to Home Assistant.'); return; }
+    timer = setTimeout(function () { finish(null, 'Home Assistant did not answer.'); }, 10000);
+    ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (x) { return; }
+      if (m.type === 'auth_required') { ws.send(JSON.stringify({ type: 'auth', access_token: S.token })); }
+      else if (m.type === 'auth_ok') { ws.send(JSON.stringify(request)); }
+      else if (m.type === 'auth_invalid') { finish(null, 'Home Assistant refused the login.'); }
+      else if (m.type === 'result' && m.id === 1) { if (m.success) { finish(m.result, ''); } else { finish(null, (m.error && m.error.message) || 'Home Assistant refused the request.'); } }
+    };
+    ws.onerror = function () { finish(null, 'Couldn\u2019t connect to Home Assistant.'); };
+    ws.onclose = function () { finish(null, 'Couldn\u2019t connect to Home Assistant.'); };
   }
   function loadInteg(cb) {
     if (S.integ || S.integFail) { cb(); return; }
@@ -1940,10 +1973,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   /* ---------- robot vacuum: Start / Pause / Dock on the card, and a "Clean areas" pop-up (vacuum.clean_area) ----------
-     The area list comes from one template call (areas()), cached per page load. Which areas are mapped to the vacuum
+     The area list comes from the area registry (WebSocket config/area_registry/list, not admin only, includes icons),
+     or the names-only template if that fails; cached per page load. Templates have no area_icon(). Which areas are mapped to the vacuum
      is stored in the entity registry (admin only), so every area is offered; Home Assistant refuses the unmapped ones. */
   var VF = { pause: 4, home: 16, start: 8192, area: 16384 };
-  var AREAS_TPL = "{% set ns = namespace(l=[]) %}{% for a in areas() %}{% set ns.l = ns.l + [a ~ '|' ~ area_name(a) ~ '|' ~ (area_icon(a) or '')] %}{% endfor %}{{ ns.l | join(';;') }}";
+  var AREAS_TPL = "{% set ns = namespace(l=[]) %}{% for a in areas() %}{% set ns.l = ns.l + [a ~ '|' ~ area_name(a)] %}{% endfor %}{{ ns.l | join(';;') }}";
   // what the vacuum can do right now: main (start / resume / pause), dock, areas, map
   function vacActions(s) {
     var a = s.attributes || {}, f = a.supported_features, st = s.state, out = [], fm;
@@ -2042,23 +2076,30 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function vcaDraw() {
     var w = $('c_vca'); w.innerHTML = '';
-    if (!S.areas) { w.appendChild(el('div', 'evl', S.areasFail ? 'Area list not available to this login' : 'Loading areas\u2026')); return; }
+    if (!S.areas) { w.appendChild(el('div', 'evl', S.areasErr ? 'Couldn\u2019t load the areas: ' + S.areasErr : 'Loading areas\u2026')); return; }
     S.areas.forEach(function (ar) {
       w.appendChild(areaChip(ar, S.vcaTmp[ar.id], function (c) { S.vcaTmp[ar.id] = !S.vcaTmp[ar.id]; c.className = S.vcaTmp[ar.id] ? 'ach cur' : 'ach'; }));
     });
   }
-  function vcLoadAreas(cb) {
-    if (S.areas || S.areasFail) { cb(); return; }
-    integRender(function (txt) {
-      if (txt === null) { S.areasFail = true; }
-      else {
-        var l = [];
-        txt.split(';;').forEach(function (p) { var q = p.split('|'); if (q.length >= 2 && q[0]) { l.push({ id: q[0], n: q[1], ic: q[2] || '' }); } });
-        l.sort(function (x, y) { return x.n < y.n ? -1 : (x.n > y.n ? 1 : 0); });
-        S.areas = l;
+  function vcLoadAreas(cb) {   // area registry first (has icons), then the names-only template; a failure is retried on the next open
+    if (S.areas) { cb(); return; }
+    S.areasErr = '';
+    function store(list) {
+      list.sort(function (x, y) { return x.n < y.n ? -1 : (x.n > y.n ? 1 : 0); });
+      S.areas = list; cb();
+    }
+    wsOneShot({ type: 'config/area_registry/list' }, function (result, registryError) {
+      if (result && result.length !== undefined) {
+        store(result.map(function (area) { return { id: area.area_id, n: area.name || area.area_id, ic: area.icon || '' }; }));
+        return;
       }
-      cb();
-    }, AREAS_TPL);
+      integRender(function (txt) {
+        if (txt === null) { S.areasErr = registryError || 'Home Assistant refused the request.'; cb(); return; }
+        var list = [];
+        txt.split(';;').forEach(function (part) { var bits = part.split('|'); if (bits.length >= 2 && bits[0]) { list.push({ id: bits[0], n: bits[1], ic: '' }); } });
+        store(list);
+      }, AREAS_TPL);
+    });
   }
   function openVc(id) {
     var s = S.states[id]; if (!s) { return; }
@@ -2078,7 +2119,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function vcDraw() {
     var V = S.vc, a = $('vc_a'), b = $('vc_b');
     a.innerHTML = ''; b.innerHTML = '';
-    if (!S.areas) { $('vc_s').textContent = 'This login cannot read the list of areas from Home Assistant.'; return; }
+    if (!S.areas) { $('vc_s').textContent = S.areasErr ? 'Couldn\u2019t load the areas from Home Assistant: ' + S.areasErr : 'Loading areas\u2026'; return; }
     if (!S.areas.length) { $('vc_s').textContent = 'Home Assistant has no areas set up.'; return; }
     var want = card(V.id).vcAreas, list = S.areas, fl;
     if (want && want.length) { fl = S.areas.filter(function (x) { return want.indexOf(x.id) > -1; }); if (fl.length) { list = fl; } }
@@ -3772,19 +3813,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('c_save').addEventListener('click', saveCard);
   $('c_cancel').addEventListener('click', function () { $('ced').style.display = 'none'; });
   $('c_reset').addEventListener('click', resetCard);
-  $('bkbtn').addEventListener('click', function () {
-    $('bk_t').value = JSON.stringify((function () {
-      var show = [], hide = [];
-      Object.keys(S.local).forEach(function (id) { (S.local[id] ? hide : show).push(id); });
-      return { layout: S.layout, cards: S.cards, order: S.order, show: show, hide: hide, groups: S.groups, gcfg: S.gcfg, stacks: S.stacks, scfg: S.scfg };
-    }()));
-    $('bk_err').textContent = ''; $('bk').style.display = 'block';
-  });
-  $('bk_close').addEventListener('click', function () { $('bk').style.display = 'none'; });
-  $('bk_apply').addEventListener('click', function () {
-    try {
-      var o = JSON.parse($('bk_t').value), k;
-      S.layout = defLayout();
+  function backupData() {   // everything a backup holds (never the login or server address)
+    var show = [], hide = [];
+    Object.keys(S.local).forEach(function (id) { (S.local[id] ? hide : show).push(id); });
+    return { layout: S.layout, cards: S.cards, order: S.order, show: show, hide: hide, groups: S.groups, gcfg: S.gcfg, stacks: S.stacks, scfg: S.scfg };
+  }
+  function applyBackup(o) {   // replaces this device's layout; throws if o is not a backup
+    var k;
+    if (!o || typeof o !== 'object') { throw new Error('not a backup'); }
+    S.layout = defLayout();
       for (k in (o.layout || {})) { S.layout[k] = o.layout[k]; }
       S.cards = o.cards || {}; S.order = o.order || {}; S.groups = o.groups || []; S.gcfg = o.gcfg || {}; S.stacks = o.stacks || []; S.scfg = o.scfg || {}; ensureGroups();
       S.local = {};
@@ -3793,9 +3830,120 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (o.hidden && !o.show && !o.hide) {          // backup from an older build: it only listed hidden cards
         S.local = o.hidden; S.migrate = CONFIG.hideByDefault; migrateDefaults();
       }
-      saveAll(); applyLayout(); render(); $('bk').style.display = 'none';
-    } catch (e) { $('bk_err').textContent = 'That doesn\u2019t look like a valid backup.'; }
+    saveAll(); applyLayout(); render();
+  }
+  $('bkbtn').addEventListener('click', function () {
+    $('bk_t').value = JSON.stringify(backupData());
+    $('bk_err').textContent = ''; $('bk').style.display = 'block';
   });
+  $('bk_close').addEventListener('click', function () { $('bk').style.display = 'none'; });
+  $('bk_apply').addEventListener('click', function () {
+    try { applyBackup(JSON.parse($('bk_t').value)); $('bk').style.display = 'none'; }
+    catch (e) { $('bk_err').textContent = 'That doesn\u2019t look like a valid backup.'; }
+  });
+
+  /* ---------- layouts saved in Home Assistant (per-user storage: frontend/get_user_data, frontend/set_user_data; not admin only) ----------
+     One key holds every named layout: { configs: { name: { saved: ms, build: BUILD, data: backupData() } } }.
+     Every change re-reads the key first, so a layout another device saved meanwhile is kept. Load, overwrite and delete take two taps. */
+  var HCFG_KEY = 'ha_lite_dashboard';
+  function hcfgMsg(text, bad) { var m = $('hcfg_msg'); m.textContent = text; m.className = bad ? 'bad' : ''; }
+  function hcfgRead(cb) {   // cb(stored object or null, errorText)
+    wsOneShot({ type: 'frontend/get_user_data', key: HCFG_KEY }, function (result, errorText) {
+      if (!result) { cb(null, errorText); return; }
+      var stored = result.value && typeof result.value === 'object' ? result.value : {};
+      if (!stored.configs || typeof stored.configs !== 'object') { stored.configs = {}; }
+      cb(stored, '');
+    });
+  }
+  function hcfgWrite(stored, cb) {   // cb(errorText), '' when saved
+    wsOneShot({ type: 'frontend/set_user_data', key: HCFG_KEY, value: stored }, function (result, errorText) { cb(result === null ? errorText : ''); });
+  }
+  function hcfgArmed(kind, name, button, armedLabel) {   // first tap arms the button and returns false; the second tap (within 3.5 s) returns true
+    var A = S.hcfgArm;
+    if (A && A.kind === kind && A.name === name) { clearTimeout(A.timer); S.hcfgArm = null; return true; }
+    if (A) { clearTimeout(A.timer); A.button.textContent = A.label; }
+    S.hcfgArm = { kind: kind, name: name, button: button, label: button.textContent };
+    button.textContent = armedLabel;
+    S.hcfgArm.timer = setTimeout(function () { if (S.hcfgArm) { S.hcfgArm.button.textContent = S.hcfgArm.label; S.hcfgArm = null; } }, 3500);
+    return false;
+  }
+  function hcfgWhen(ms) { var d = new Date(ms); return isNaN(d.getTime()) ? '' : fmtDay(d) + ' ' + d.getFullYear() + ', ' + fmtTime(d); }
+  function hcfgDraw() {
+    var list = $('hcfg_list'), names = Object.keys((S.hcfg && S.hcfg.configs) || {}).sort(function (x, y) { return x.toLowerCase() < y.toLowerCase() ? -1 : 1; });
+    list.innerHTML = '';
+    if (!S.hcfg) { return; }
+    if (!names.length) { list.appendChild(el('div', 'hcfg_row', 'Nothing saved yet.')); return; }
+    names.forEach(function (name) {
+      var entry = S.hcfg.configs[name] || {}, row = el('div', 'hcfg_row'), info = el('div', 'hcfg_info'), load = el('button', 'btn', 'Load'), del = el('button', 'btn', 'Delete');
+      info.appendChild(el('div', '', name));
+      info.appendChild(el('small', '', 'Saved ' + hcfgWhen(entry.saved) + (entry.build ? ' \u00B7 build ' + entry.build : '')));
+      load.addEventListener('click', function () { hcfgLoad(name, load); });
+      del.addEventListener('click', function () { hcfgDelete(name, del); });
+      row.appendChild(info); row.appendChild(load); row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+  function hcfgRefresh() {
+    if (S.hcfgBusy) { return; }
+    S.hcfgBusy = true; hcfgMsg('Loading saved layouts\u2026');
+    hcfgRead(function (stored, errorText) {
+      S.hcfgBusy = false;
+      if (!stored) { hcfgMsg('Couldn\u2019t read the saved layouts: ' + errorText, true); return; }
+      S.hcfg = stored; hcfgDraw(); hcfgMsg('');
+    });
+  }
+  function hcfgChange(doneText, change) {   // re-read, change(stored) edits it (returns an error text to stop), write, redraw
+    S.hcfgBusy = true; hcfgMsg('Talking to Home Assistant\u2026');
+    hcfgRead(function (stored, errorText) {
+      if (!stored) { S.hcfgBusy = false; hcfgMsg('Couldn\u2019t read the saved layouts: ' + errorText, true); return; }
+      var stop = change(stored);
+      if (stop) { S.hcfgBusy = false; S.hcfg = stored; hcfgDraw(); hcfgMsg(stop, true); return; }
+      hcfgWrite(stored, function (writeError) {
+        S.hcfgBusy = false;
+        if (writeError) { hcfgMsg('Home Assistant didn\u2019t save it: ' + writeError, true); return; }
+        S.hcfg = stored; hcfgDraw(); hcfgMsg(doneText);
+      });
+    });
+  }
+  function hcfgSave() {
+    var name = $('hcfg_name').value.replace(/^\s+|\s+$/g, ''), button = $('hcfg_save'), confirmed = false;
+    if (S.hcfgBusy) { return; }
+    if (!name) { hcfgMsg('Type a name first.', true); return; }
+    if (S.hcfg && S.hcfg.configs[name]) {
+      if (!hcfgArmed('save', name, button, 'Tap again to overwrite')) { hcfgMsg('\u201C' + name + '\u201D already exists. Tap again to overwrite it.'); return; }
+      confirmed = true;
+    }
+    button.textContent = 'Save this layout';
+    hcfgChange('Saved \u201C' + name + '\u201D.', function (stored) {
+      if (stored.configs[name] && !confirmed) {   // another device saved this name since the list was read
+        hcfgArmed('save', name, button, 'Tap again to overwrite');
+        return '\u201C' + name + '\u201D already exists. Tap again to overwrite it.';
+      }
+      stored.configs[name] = { saved: Date.now(), build: BUILD, data: JSON.parse(JSON.stringify(backupData())) };
+    });
+  }
+  function hcfgLoad(name, button) {
+    if (S.hcfgBusy) { return; }
+    if (!hcfgArmed('load', name, button, 'Tap again')) { hcfgMsg('Loading replaces this device\u2019s layout. Tap again to load \u201C' + name + '\u201D.'); return; }
+    S.hcfgBusy = true; hcfgMsg('Loading \u201C' + name + '\u201D\u2026');
+    hcfgRead(function (stored, errorText) {   // fresh copy, in case another device saved over it
+      S.hcfgBusy = false;
+      if (!stored) { hcfgMsg('Couldn\u2019t read the saved layouts: ' + errorText, true); return; }
+      S.hcfg = stored; hcfgDraw();
+      var entry = stored.configs[name];
+      if (!entry || !entry.data) { hcfgMsg('\u201C' + name + '\u201D is no longer saved in Home Assistant.', true); return; }
+      try { applyBackup(entry.data); hcfgMsg('Loaded \u201C' + name + '\u201D.'); }
+      catch (e) { hcfgMsg('\u201C' + name + '\u201D could not be loaded.', true); }
+    });
+  }
+  function hcfgDelete(name, button) {
+    if (S.hcfgBusy) { return; }
+    if (!hcfgArmed('delete', name, button, 'Tap again')) { hcfgMsg('Tap again to delete \u201C' + name + '\u201D from Home Assistant.'); return; }
+    hcfgChange('Deleted \u201C' + name + '\u201D.', function (stored) { delete stored.configs[name]; });
+  }
+  $('hcfg_save').addEventListener('click', hcfgSave);
+  $('hcfg_name').addEventListener('input', function () { if (S.hcfgArm && S.hcfgArm.kind === 'save') { clearTimeout(S.hcfgArm.timer); S.hcfgArm = null; $('hcfg_save').textContent = 'Save this layout'; } });
+  $('sec_backup').addEventListener('toggle', function () { if (this.open) { hcfgRefresh(); } }, false);
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.drag) { render(); } if (S.layout.calmode === 'head') { renderCal(); } }, 250); });
   $('c_icon').addEventListener('input', function () { iconSearch('c_icon', 'ic_res'); });
   $('c_icon2').addEventListener('input', function () { iconSearch('c_icon2', 'ic_res2'); });
