@@ -749,7 +749,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-04b';
+  var BUILD = '2026-12-04c';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1306,6 +1306,22 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     };
     ws.onerror = function () { fin(null); };
     ws.onclose = function () { fin(null); };
+  }
+  function wsOneShot(message, cb) {   // send one WebSocket command and close; cb(result, errorText), result is null on failure
+    var ws, done = false, timer, request = { id: 1 }, key;
+    for (key in message) { request[key] = message[key]; }
+    function finish(result, errorText) { if (done) { return; } done = true; clearTimeout(timer); try { ws.close(); } catch (e) {} cb(result, errorText); }
+    try { ws = new WebSocket(wsUrl()); } catch (e) { cb(null, 'Couldn\u2019t connect to Home Assistant.'); return; }
+    timer = setTimeout(function () { finish(null, 'Home Assistant did not answer.'); }, 10000);
+    ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (x) { return; }
+      if (m.type === 'auth_required') { ws.send(JSON.stringify({ type: 'auth', access_token: S.token })); }
+      else if (m.type === 'auth_ok') { ws.send(JSON.stringify(request)); }
+      else if (m.type === 'auth_invalid') { finish(null, 'Home Assistant refused the login.'); }
+      else if (m.type === 'result' && m.id === 1) { if (m.success) { finish(m.result, ''); } else { finish(null, (m.error && m.error.message) || 'Home Assistant refused the request.'); } }
+    };
+    ws.onerror = function () { finish(null, 'Couldn\u2019t connect to Home Assistant.'); };
+    ws.onclose = function () { finish(null, 'Couldn\u2019t connect to Home Assistant.'); };
   }
   function loadInteg(cb) {
     if (S.integ || S.integFail) { cb(); return; }
@@ -1940,10 +1956,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   /* ---------- robot vacuum: Start / Pause / Dock on the card, and a "Clean areas" pop-up (vacuum.clean_area) ----------
-     The area list comes from one template call (areas()), cached per page load. Which areas are mapped to the vacuum
+     The area list comes from the area registry (WebSocket config/area_registry/list, not admin only, includes icons),
+     or the names-only template if that fails; cached per page load. Templates have no area_icon(). Which areas are mapped to the vacuum
      is stored in the entity registry (admin only), so every area is offered; Home Assistant refuses the unmapped ones. */
   var VF = { pause: 4, home: 16, start: 8192, area: 16384 };
-  var AREAS_TPL = "{% set ns = namespace(l=[]) %}{% for a in areas() %}{% set ns.l = ns.l + [a ~ '|' ~ area_name(a) ~ '|' ~ (area_icon(a) or '')] %}{% endfor %}{{ ns.l | join(';;') }}";
+  var AREAS_TPL = "{% set ns = namespace(l=[]) %}{% for a in areas() %}{% set ns.l = ns.l + [a ~ '|' ~ area_name(a)] %}{% endfor %}{{ ns.l | join(';;') }}";
   // what the vacuum can do right now: main (start / resume / pause), dock, areas, map
   function vacActions(s) {
     var a = s.attributes || {}, f = a.supported_features, st = s.state, out = [], fm;
@@ -2042,23 +2059,30 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function vcaDraw() {
     var w = $('c_vca'); w.innerHTML = '';
-    if (!S.areas) { w.appendChild(el('div', 'evl', S.areasFail ? 'Area list not available to this login' : 'Loading areas\u2026')); return; }
+    if (!S.areas) { w.appendChild(el('div', 'evl', S.areasErr ? 'Couldn\u2019t load the areas: ' + S.areasErr : 'Loading areas\u2026')); return; }
     S.areas.forEach(function (ar) {
       w.appendChild(areaChip(ar, S.vcaTmp[ar.id], function (c) { S.vcaTmp[ar.id] = !S.vcaTmp[ar.id]; c.className = S.vcaTmp[ar.id] ? 'ach cur' : 'ach'; }));
     });
   }
-  function vcLoadAreas(cb) {
-    if (S.areas || S.areasFail) { cb(); return; }
-    integRender(function (txt) {
-      if (txt === null) { S.areasFail = true; }
-      else {
-        var l = [];
-        txt.split(';;').forEach(function (p) { var q = p.split('|'); if (q.length >= 2 && q[0]) { l.push({ id: q[0], n: q[1], ic: q[2] || '' }); } });
-        l.sort(function (x, y) { return x.n < y.n ? -1 : (x.n > y.n ? 1 : 0); });
-        S.areas = l;
+  function vcLoadAreas(cb) {   // area registry first (has icons), then the names-only template; a failure is retried on the next open
+    if (S.areas) { cb(); return; }
+    S.areasErr = '';
+    function store(list) {
+      list.sort(function (x, y) { return x.n < y.n ? -1 : (x.n > y.n ? 1 : 0); });
+      S.areas = list; cb();
+    }
+    wsOneShot({ type: 'config/area_registry/list' }, function (result, registryError) {
+      if (result && result.length !== undefined) {
+        store(result.map(function (area) { return { id: area.area_id, n: area.name || area.area_id, ic: area.icon || '' }; }));
+        return;
       }
-      cb();
-    }, AREAS_TPL);
+      integRender(function (txt) {
+        if (txt === null) { S.areasErr = registryError || 'Home Assistant refused the request.'; cb(); return; }
+        var list = [];
+        txt.split(';;').forEach(function (part) { var bits = part.split('|'); if (bits.length >= 2 && bits[0]) { list.push({ id: bits[0], n: bits[1], ic: '' }); } });
+        store(list);
+      }, AREAS_TPL);
+    });
   }
   function openVc(id) {
     var s = S.states[id]; if (!s) { return; }
@@ -2078,7 +2102,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function vcDraw() {
     var V = S.vc, a = $('vc_a'), b = $('vc_b');
     a.innerHTML = ''; b.innerHTML = '';
-    if (!S.areas) { $('vc_s').textContent = 'This login cannot read the list of areas from Home Assistant.'; return; }
+    if (!S.areas) { $('vc_s').textContent = S.areasErr ? 'Couldn\u2019t load the areas from Home Assistant: ' + S.areasErr : 'Loading areas\u2026'; return; }
     if (!S.areas.length) { $('vc_s').textContent = 'Home Assistant has no areas set up.'; return; }
     var want = card(V.id).vcAreas, list = S.areas, fl;
     if (want && want.length) { fl = S.areas.filter(function (x) { return want.indexOf(x.id) > -1; }); if (fl.length) { list = fl; } }

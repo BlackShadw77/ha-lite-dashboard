@@ -5,7 +5,7 @@ Needs:  pip install playwright pillow mkdocs-material   and   playwright install
  that the dashboard normally loads from a CDN.)
 
 Nothing here talks to a real Home Assistant. The page is served from the repo root, REST calls are answered
-from the lists below, and the WebSocket is a small stub that answers auth and render_template.
+from the lists below, and the WebSocket is a small stub that answers auth, render_template and the area registry.
 """
 import base64, json, os, re, datetime, functools, http.server, threading, subprocess
 from playwright.sync_api import sync_playwright   # noqa: F401  (re-exported for the tests)
@@ -70,6 +70,17 @@ def mkstates(vac='docked'):
 ]
 
 AREAS = "living_room|Living room|mdi:sofa;;kitchen|Kitchen|mdi:silverware;;bedroom|Bedroom|mdi:bed;;bathroom|Bathroom|mdi:shower-head;;office|Office|mdi:desk;;garage|Garage|mdi:garage;;laundry|Laundry|"
+AREA_REGISTRY = [{"area_id": a.split('|')[0], "name": a.split('|')[1], "icon": a.split('|')[2] or None} for a in AREAS.split(';;')]
+AREAS_NAMES_ONLY = ';;'.join('|'.join(a.split('|')[:2]) for a in AREAS.split(';;'))
+AREA_REGISTRY_WORKS = True     # tests may set False to check the template fallback
+
+# Functions Home Assistant templates really have (a subset: what the page uses). Anything else is refused,
+# like the real server does: build 04w once called area_icon(), which does not exist, and the mock never noticed.
+TEMPLATE_FUNCTIONS = {'namespace', 'areas', 'area_id', 'area_name', 'area_entities', 'area_devices', 'config_entry_id', 'config_entry_attr', 'join'}
+def template_error(tpl):
+    for name in re.findall(r'([A-Za-z_]\w*)\(', tpl):
+        if name not in TEMPLATE_FUNCTIONS: return "UndefinedError: '%s' is undefined" % name
+    return None
 
 def events():
     t = datetime.date(2026, 12, 4); out = []
@@ -108,7 +119,7 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
         elif u.endswith('/api/states'): route.fulfill(status=200, content_type='application/json', body=json.dumps(st))
         elif '/api/calendars/' in u: route.fulfill(status=200, content_type='application/json', body=json.dumps(events()))
         elif u.endswith('/api/calendars'): route.fulfill(status=200, content_type='application/json', body=json.dumps([{"entity_id": "calendar.family", "name": "Family"}]))
-        elif '/api/template' in u: route.fulfill(status=200, body=AREAS)
+        elif '/api/template' in u: route.fulfill(status=401, body='{"message": "Unauthorized"}')   # admin only in real HA
         elif '/api/image_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_map_png())
         else:
             ex = EXTRA(u, r.post_data) if (EXTRA and '/api/services/' in u) else None
@@ -122,8 +133,14 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
             try: j = json.loads(m)
             except Exception: return
             if j.get('type') == 'auth': ws.send(json.dumps({"type": "auth_ok", "ha_version": "2026.12.0"}))
+            elif j.get('type') == 'config/area_registry/list':
+                if AREA_REGISTRY_WORKS: ws.send(json.dumps({"id": j['id'], "type": "result", "success": True, "result": AREA_REGISTRY}))
+                else: ws.send(json.dumps({"id": j['id'], "type": "result", "success": False, "error": {"code": "unknown_command", "message": "Unknown command."}}))
             elif j.get('type') == 'render_template':
-                txt = AREAS if 'area_name' in j['template'] else ''
+                err = template_error(j['template'])
+                if err:
+                    ws.send(json.dumps({"id": j['id'], "type": "result", "success": False, "error": {"code": "template_error", "message": err}})); return
+                txt = AREAS_NAMES_ONLY if 'area_name' in j['template'] else ''
                 ws.send(json.dumps({"id": j['id'], "type": "result", "success": True, "result": None}))
                 ws.send(json.dumps({"id": j['id'], "type": "event", "event": {"result": txt, "listeners": {}}}))
         ws.on_message(on_message)
