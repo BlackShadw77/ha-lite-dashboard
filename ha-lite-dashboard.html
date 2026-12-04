@@ -293,12 +293,14 @@ html.sf .gh{font-style:normal}
 #cln_hw{margin-bottom:10px}
 #mb,#sl,#vc,#vm{z-index:10}
 #vm_i{display:block;width:100%;min-height:120px;border-radius:10px;background:var(--panel2)}
-#c_vca span{cursor:pointer}
 .vcr{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:8px}
 .vcr .mpbtn{display:block;width:auto;margin:0 6px 0 0;-webkit-box-flex:1;-webkit-flex:1;flex:1}
 .vcr .mpbtn:last-child{margin-right:0}
-#vc_a{margin:10px 0 4px}
-#vc_a span{padding:10px 14px;margin:0 8px 8px 0;font-size:15px;cursor:pointer}
+.vcr .mpbtn{padding-left:4px;padding-right:4px;white-space:nowrap}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));grid-gap:8px;margin:10px 0 4px}
+.ach{background:var(--panel2);border-radius:12px;padding:10px 6px;text-align:center;font-size:14px;line-height:1.2;cursor:pointer}
+.ach .ic{font-size:26px;line-height:1;margin-bottom:6px}
+.ach.cur{background:var(--text);color:var(--bg)}
 #vc_b .btn{margin:8px 8px 0 0}
 #vc_b .btn[disabled]{opacity:.4}
 #sl_v{font-size:54px;font-weight:200;text-align:center;margin:14px 0 4px}
@@ -505,7 +507,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <select id="c_sl"><option value="0">No (tap switches it)</option><option value="1">Yes</option></select>
   <div id="c_vcw" style="display:none">
     <label>Areas the Clean areas pop-up offers (none picked = every area)</label>
-    <div id="c_vca" class="chips"></div>
+    <div id="c_vca" class="agrid"></div>
     <label for="c_vmop">Mop intensity control</label>
     <select id="c_vmop"></select>
     <label for="c_vmap">Map picture</label>
@@ -612,7 +614,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 <div id="vc" class="modal"><div class="box">
   <div class="ch"><b id="vc_t"></b><button class="btn" id="vc_map" style="display:none">Map</button><button class="btn go" id="vc_close">Close</button></div>
   <p class="evl" id="vc_s"></p>
-  <div id="vc_a" class="chips"></div>
+  <div id="vc_a" class="agrid"></div>
   <div id="vc_b"></div>
   <p class="evl" id="vc_m"></p>
 </div></div>
@@ -643,7 +645,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-11-04v';
+  var BUILD = '2026-11-04w';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1822,7 +1824,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
      The area list comes from one template call (areas()), cached per page load. Which areas are mapped to the vacuum
      is stored in the entity registry (admin only), so every area is offered; Home Assistant refuses the unmapped ones. */
   var VF = { pause: 4, home: 16, start: 8192, area: 16384 };
-  var AREAS_TPL = "{% set ns = namespace(l=[]) %}{% for a in areas() %}{% set ns.l = ns.l + [a ~ '|' ~ area_name(a)] %}{% endfor %}{{ ns.l | join(';;') }}";
+  var AREAS_TPL = "{% set ns = namespace(l=[]) %}{% for a in areas() %}{% set ns.l = ns.l + [a ~ '|' ~ area_name(a) ~ '|' ~ (area_icon(a) or '')] %}{% endfor %}{{ ns.l | join(';;') }}";
   function vacControls(s) {
     var a = s.attributes || {}, f = a.supported_features, st = s.state, out = [], row = el('div', 'vcr');
     function has(bit) { return f === undefined || f === null || (f & bit) !== 0; }
@@ -1863,13 +1865,19 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     return r;
   }
+  // one tappable area: its Home Assistant icon (when the mdi font is loaded) above its name
+  function areaChip(ar, on, fn) {
+    var c = el('div', on ? 'ach cur' : 'ach');
+    if (S.mdiOk) { c.appendChild(iconNode(ar.ic.indexOf('mdi:') === 0 ? ar.ic : 'mdi:floor-plan')); }
+    c.appendChild(el('div', '', ar.n));
+    c.addEventListener('click', function () { fn(c); });
+    return c;
+  }
   function vcaDraw() {
     var w = $('c_vca'); w.innerHTML = '';
-    if (!S.areas) { w.appendChild(el('span', '', S.areasFail ? 'Area list not available to this login' : 'Loading areas\u2026')); return; }
+    if (!S.areas) { w.appendChild(el('div', 'evl', S.areasFail ? 'Area list not available to this login' : 'Loading areas\u2026')); return; }
     S.areas.forEach(function (ar) {
-      var c = el('span', S.vcaTmp[ar.id] ? 'cur' : '', ar.n);
-      c.addEventListener('click', function () { S.vcaTmp[ar.id] = !S.vcaTmp[ar.id]; c.className = S.vcaTmp[ar.id] ? 'cur' : ''; });
-      w.appendChild(c);
+      w.appendChild(areaChip(ar, S.vcaTmp[ar.id], function (c) { S.vcaTmp[ar.id] = !S.vcaTmp[ar.id]; c.className = S.vcaTmp[ar.id] ? 'ach cur' : 'ach'; }));
     });
   }
   function vcLoadAreas(cb) {
@@ -1878,7 +1886,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (txt === null) { S.areasFail = true; }
       else {
         var l = [];
-        txt.split(';;').forEach(function (p) { var i = p.indexOf('|'); if (i > 0) { l.push({ id: p.slice(0, i), n: p.slice(i + 1) }); } });
+        txt.split(';;').forEach(function (p) { var q = p.split('|'); if (q.length >= 2 && q[0]) { l.push({ id: q[0], n: q[1], ic: q[2] || '' }); } });
         l.sort(function (x, y) { return x.n < y.n ? -1 : (x.n > y.n ? 1 : 0); });
         S.areas = l;
       }
@@ -1909,9 +1917,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (want && want.length) { fl = S.areas.filter(function (x) { return want.indexOf(x.id) > -1; }); if (fl.length) { list = fl; } }
     $('vc_s').textContent = list === S.areas ? 'Pick the areas to clean, then start. Only areas mapped to this vacuum in Home Assistant will work. (Choose which areas are listed in the card editor.)' : 'Pick the areas to clean, then start.';
     list.forEach(function (ar) {
-      var c = el('span', '', ar.n);
-      c.addEventListener('click', function () { V.sel[ar.id] = !V.sel[ar.id]; c.className = V.sel[ar.id] ? 'cur' : ''; vcUpd(); });
-      a.appendChild(c);
+      a.appendChild(areaChip(ar, false, function (c) { V.sel[ar.id] = !V.sel[ar.id]; c.className = V.sel[ar.id] ? 'ach cur' : 'ach'; vcUpd(); }));
     });
     V.go = el('button', 'btn go', ''); V.go.addEventListener('click', vcSend); b.appendChild(V.go);
     vcUpd();

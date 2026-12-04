@@ -1,98 +1,149 @@
 # HA Lite Dashboard
 
-AI Built (claude)
+A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), built for **old tablets**. It was made for an iPad mini 2 running iOS 12 Safari, where the standard Home Assistant dashboard no longer works. It is one HTML file with no libraries and no build step, written in plain ES5 so it runs on old browsers. It also works fine in any modern browser.
 
-A lightweight, standalone HTML dashboard for Home Assistant.
+![Overview in the standard card style](docs/img/overview-standard.png)
 
-Designed to provide a simple interface for monitoring and controlling Home Assistant devices, with support for older browsers and devices, including iOS 12.
+> The screenshots in this guide use made-up demo entities, not a real home.
 
-## Requirements
+## What it does
 
-- Home Assistant
-- Access to the Home Assistant `/config/www/` directory
-- A dedicated Home Assistant user account
-- A Long-Lived Access Token
+- **Tiles** for lights, switches, covers, locks, climate, media players, **robot vacuums**, scenes, scripts, buttons, sensors and more.
+- **Hide by default:** nothing appears until you choose it in Edit mode, so the screen only shows what you want.
+- **Two card styles:** *Standard* (full controls) and *Glance* (big icon or value, tap to act, press and hold for details). The style can be overridden **per card**.
+- **Groups and stacks** to arrange cards, with drag and drop.
+- **Calendar** (including beside the clock), with weather forecast and an hourly strip in the day view.
+- **Cameras** with refreshing snapshots, live view (with sound), and auto-open on doorbell or motion.
+- **Media players** with a library browser.
+- **Robot vacuum** card with suction, mop intensity, a map pop-up and clean-by-area.
+- **Night dimming**, four **themes**, backup and restore, and a self-update button.
 
-## Installation
+## Install
 
-### 1. Create a Home Assistant user
+1. Download `ha-lite-dashboard.html` from this repository.
+2. Copy it to the `www` folder of your Home Assistant configuration (`/config/www/`). You can rename it, for example `ha-dashboard.html`.
+3. Open `http://<your-home-assistant>:8123/local/ha-dashboard.html` on the tablet.
 
-Create a dedicated Home Assistant user for the dashboard.
+Because the page is served by Home Assistant itself, there is no cross-origin setup to do.
 
-1. Navigate to **Settings → People**.
-2. Select **Add Person**.
-3. Create a user named `Dashboard` (or similar).
-4. Ensure the account is a **non-administrator**.
+Optional: put `lite-dash.ico` (favicon) and `lite-dash.png` (180×180 home screen icon) next to the file. On an iPad, use **Share → Add to Home Screen** to open it full screen.
 
-Using a separate account limits the impact of a compromised access token.
+### Connect it
 
-### 2. Generate an access token
+On first load you are asked for an address and a token.
 
-1. Log in using the new dashboard account.
-2. Open your user profile.
-3. Navigate to **Security → Long-Lived Access Tokens**.
-4. Select **Create Token**.
-5. Enter a name, such as `HA Lite Dashboard`.
-6. Copy and securely store the generated token.
+![Connect screen](docs/img/login.png)
 
-**Important:** The token is only displayed once. Do not share it or publish it.
+1. In Home Assistant open your **profile → Security** and create a **long-lived access token**.
+2. Paste the token. Leave **Address** blank if the page is served from Home Assistant, otherwise enter the full address.
+3. Press **Save**.
 
-### 3. Download the dashboard
+**Tip:** create a separate, **non-admin** Home Assistant user for the tablet and make the token from that user. The token is stored in the tablet's browser, so a restricted user limits what a lost tablet could do. The dashboard is built to work with a non-admin user.
 
-Download the latest HTML file and icons (only need icons once) from GitHub:
+All settings are stored **on that device** (browser local storage). Use **Edit → Backup and reset** to copy a layout from one device to another.
 
-[Download ha-lite-dashboard.html](https://raw.githubusercontent.com/BlackShadw77/ha-lite-dashboard/main/ha-lite-dashboard.html)
+## Using it
 
-### 4. Upload to Home Assistant
+### Edit mode
 
-Copy the downloaded file and icons into your Home Assistant `www` directory.
+Open the menu (three lines, top right) and choose **Edit**. In Edit mode every card is listed, with a **Shown / Hidden** badge.
 
-`/config/www/ha-lite-dashboard.html`
+![Edit mode](docs/img/edit-mode.png)
 
-If the `www` directory doesn't exist, create it.
+- Tap a card to open its settings (name, icon, size, style, group, visibility and more).
+- Use the search box, **Show all** and **Hide all** to choose what appears.
+- **Add group** makes a titled box (or a single tile that opens a pop-up). **Add stack** makes a column that holds groups and cards.
+- Drag a card or a group heading to move it.
+- Collapsible sections hold the global settings: **Look**, **Calendar**, **Cameras**, **Night dimming**, **Backup and reset**.
+- Press **Done** when finished.
 
-### 5. Open the dashboard
+### Card styles
 
-Access the dashboard using:
+**Standard** shows each card's controls. **Glance** shows a big icon or value, colours the card for its status, and has no controls: a tap acts, and pressing and holding opens a details pop-up.
 
-`http://HOMEASSISTANT:8123/local/ha-lite-dashboard.html`
+![Glance style](docs/img/overview-glance.png)
 
-Replace `HOMEASSISTANT` with your Home Assistant hostname or IP address.
+The style is set for the whole dashboard in **Edit → Look → Card style**. Any single card can override it: open the card and set **Card style** to *Standard* or *Glance*. This is useful for cards that need more controls, such as a vacuum or an air conditioner, in an otherwise Glance dashboard (the vacuum and the air conditioner above are set to Standard).
 
-For example:
+### Themes
 
-`http://homeassistant.local:8123/local/ha-lite-dashboard.html`
+**Edit → Look → Theme** offers Dark, Light, Parchment (old map) and Whiteboard (sticky notes). Parchment and Whiteboard also have a **Font** setting.
 
-On first launch, enter your Home Assistant address and Long-Lived Access Token in the dashboard settings.
+| Light | Parchment | Whiteboard |
+|---|---|---|
+| ![Light](docs/img/theme-light.png) | ![Parchment](docs/img/theme-parchment.png) | ![Whiteboard](docs/img/theme-whiteboard.png) |
 
-If accessing the dashboard directly through Home Assistant, the address can be left blank to use the current connection.
+### Calendar
+
+Choose calendar entities in **Edit → Calendar**. Layouts are Full, Compact, Today only and **Beside the clock**. A month pop-up with a day view shows a weather summary and an hourly strip when a weather entity is set.
+
+### Cameras
+
+Cameras show refreshing snapshots, and tapping one opens a live view with a **Sound** button. Live view modes are WebRTC (sound, low delay), HLS and MJPEG, with automatic fallback. A camera can open by itself when a chosen doorbell or motion entity fires, and the live view can carry buttons for locks, scripts, switches and covers. Set these up in **Edit → Cameras** and in each camera card.
+
+### Night dimming
+
+A dark overlay can come on by schedule or when an entity is on. Tap the screen to wake it, or wake it on motion. Redraws and camera refresh pause while it is dimmed. (A web page cannot turn the tablet's screen off; for that use the tablet's own Auto-Lock or Guided Access.)
+
+## Robot vacuum
+
+A vacuum card shows its state and has **Start / Resume / Pause** and **Dock** buttons, a **Suction** dropdown, and (when the vacuum supports them) **Mop intensity**, **Clean areas…** and **Map**.
+
+### Clean by area
+
+**Clean areas…** opens a grid of your Home Assistant areas, each with its Home Assistant icon. Tap the areas to clean, then press **Clean N areas**. This calls Home Assistant's `vacuum.clean_area` action, the same one behind the *Clean by area* button on the vacuum card in Home Assistant.
+
+![Clean areas pop-up](docs/img/vacuum-areas.png)
+
+Requirements:
+
+- Home Assistant **2026.3 or newer**.
+- A vacuum integration that supports area cleaning.
+- The vacuum's rooms mapped to Home Assistant areas (in the vacuum's entity settings in Home Assistant).
+
+**Choosing which areas are listed.** The dashboard cannot read which areas are mapped to the vacuum (that information is only available to admin users). By default the pop-up lists every area, and Home Assistant refuses any that are not mapped, with its message shown in the pop-up. To list only the mapped rooms, open the vacuum card in Edit mode and tap the areas to offer.
+
+![Vacuum card settings](docs/img/card-editor-vacuum.png)
+
+### Mop intensity and map
+
+The dashboard looks for a mop intensity `select` entity and a map `image` (or `camera`) entity that belong to the vacuum, by matching its name (for example `vacuum.s7` with `select.s7_mop_intensity` and `image.s7_map`). The card editor shows what it found under **Mop intensity control** and **Map picture**, and you can pick another entity there if the automatic choice is wrong.
+
+The **Map** button opens the map picture, which refreshes every 10 seconds while it is open.
+
+![Map pop-up](docs/img/vacuum-map.png)
+
+(The map above is a made-up example.)
 
 ## Updating
 
-Updates are installed manually.
+- **Reload latest version** (on the connect and settings screen) re-fetches the file from Home Assistant, so after you copy a new version into `/config/www/` the tablet picks it up.
+- Optionally the dashboard can tell you when a newer build exists on GitHub (an *Update available* pill). It never installs anything by itself. The addresses are set in `CONFIG` at the top of the file (`updateUrl`, `repoUrl`).
 
-1. Download the latest `ha-lite-dashboard.html` from [GitHub](https://github.com/BlackShadw77/ha-lite-dashboard).
-2. Replace the existing file in `/config/www/`.
-3. Refresh the dashboard.
+## Configuration
 
-Keep the filename unchanged to preserve your existing dashboard URL.
+The top of the HTML file has a `CONFIG` block with defaults, including:
 
-The dashboard can check GitHub for newer versions and notify you when an update is available.
+| Setting | What it does |
+|---|---|
+| `hideByDefault` | Cards stay hidden until chosen in Edit mode. |
+| `allTabExclude` | Domains to leave out of the **All** tab. |
+| `mdiCss` | Where the Material Design Icons font loads from. It loads from a CDN by default; to work offline, self-host `@mdi/font` and point this at your copy. Without the font, emoji icons are used. |
+| `updateUrl`, `repoUrl` | The GitHub update check. |
 
-**Note:** Update notifications do not automatically install updates. The *Reload latest version* option reloads the file already hosted on your Home Assistant server.
+## Limits and known gaps
 
-### Backup and Restore
+- Settings are per device (browser local storage). Use Backup and reset to move them.
+- Writing for old Safari means no modern JavaScript or CSS features. Contributions should follow the same rule: `var` and `function`, no arrow functions, `let`/`const`, template strings or optional chaining.
+- Sound in live view needs a tap first (an iOS rule).
+- The vacuum's mapped areas cannot be detected automatically (see above).
+- Not yet built: media search and queue view, vacuum spot clean and locate, and a push-to-talk voice button.
+- Real-device testing has been on one iPad mini 2. Other devices and other vacuum, camera and media integrations may behave differently, so please open an issue if something does not work.
 
-Use the **Backup / Restore** option in Edit Mode to export or import dashboard layouts.
+## Troubleshooting
 
-This is useful when moving to another device or browser.
-
-## Security
-
-- Use a dedicated non-administrator account.
-- Never publish or share your access token.
-- The access token is stored in browser local storage.
-- Use HTTPS when accessing Home Assistant remotely.
-- Revoke compromised tokens from your Home Assistant profile.
-
-**Remember:** A non-administrator account is recommended, but its API access should still be tested against the devices and actions you intend to use.
+- **"Couldn't check GitHub for updates"** is harmless: the tablet could not reach GitHub.
+- **The area list says it is not available to this login.** The dashboard reads areas with a Home Assistant template call, which the token's user could not run.
+- **Clean areas says an area is not mapped.** Map that room to the area in the vacuum's settings in Home Assistant, or untick it in the card editor's area list.
+- **No icons, only emoji.** The icon font did not load (no internet to the CDN). Self-host it with `mdiCss`.
+- **A card is missing.** Everything is hidden by default; open Edit mode and show it.
