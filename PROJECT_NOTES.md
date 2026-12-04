@@ -1,6 +1,6 @@
 # HA Lite Dashboard: project notes
 
-Read this at the start of every session, together with `CLAUDE.md`. The page is `ha-lite-dashboard.html`. Current build: **2026-12-04c**.
+Read this at the start of every session, together with `CLAUDE.md`. The page is `ha-lite-dashboard.html`. Current build: **2026-12-04d**.
 
 ## What it is
 - A single-file HTML dashboard for Home Assistant, built for **iPad mini 2 / iOS 12.5.7 Safari** (A7 chip, 1 GB RAM). About 3,800 lines, 249 KB.
@@ -121,3 +121,4 @@ The rules for working on this repo are in `CLAUDE.md`. Extra notes not covered t
 - Voice satellite tile; hvac mode icons for more modes; theme-specific tuning of the bar and bubbles (checked in dark only).
 - 2026-12-04b: cleanup of leftovers from the old chat workflow. Notes point to `CLAUDE.md` for the rules; every mention of `ha-dashboard.html` now says `ha-lite-dashboard.html` (notes, README, the config comments in the page); stray `docs/img/test` removed. In Claude's cloud sessions, the Python Playwright version must match the preinstalled browser (`pip install playwright==1.63.0`, no `playwright install`).
 - 2026-12-04c: **vacuum areas fixed.** Since 04w the Clean areas pop-up and the card editor said the area list was not available to this login: the template called `area_icon()`, which Home Assistant does not have. Areas now come from `config/area_registry/list` over the WebSocket (icons included), with the names-only template as a fallback; the real error is shown and a failure is retried on the next open. New `wsOneShot(message, cb)` sends one WebSocket command. Smoke test checks icons and the fallback; the mock refuses unknown template functions.
+- 2026-12-04d: **layouts saved in Home Assistant** (Edit > Backup and reset > Saved in Home Assistant). Named layouts in HA's per-user storage (WebSocket `frontend/get_user_data` / `frontend/set_user_data`, not admin only), key `ha_lite_dashboard` = `{ configs: { name: { saved, build, data } } }`, `data` = `backupData()`. Save, overwrite (two taps), Load (two taps; `applyBackup()`), Delete (two taps); every change re-reads the key first. Shared by every device using the same HA user. Code: `hcfg*` functions, `S.hcfg`, `S.hcfgArm`; the Backup pop-up now uses `backupData()` / `applyBackup()`. Smoke test covers save, overwrite, load and delete against a mock store.

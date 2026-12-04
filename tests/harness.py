@@ -5,7 +5,7 @@ Needs:  pip install playwright pillow mkdocs-material   and   playwright install
  that the dashboard normally loads from a CDN.)
 
 Nothing here talks to a real Home Assistant. The page is served from the repo root, REST calls are answered
-from the lists below, and the WebSocket is a small stub that answers auth, render_template and the area registry.
+from the lists below, and the WebSocket is a small stub that answers auth, render_template, the area registry and per-user storage.
 """
 import base64, json, os, re, datetime, functools, http.server, threading, subprocess
 from playwright.sync_api import sync_playwright   # noqa: F401  (re-exported for the tests)
@@ -72,7 +72,8 @@ def mkstates(vac='docked'):
 AREAS = "living_room|Living room|mdi:sofa;;kitchen|Kitchen|mdi:silverware;;bedroom|Bedroom|mdi:bed;;bathroom|Bathroom|mdi:shower-head;;office|Office|mdi:desk;;garage|Garage|mdi:garage;;laundry|Laundry|"
 AREA_REGISTRY = [{"area_id": a.split('|')[0], "name": a.split('|')[1], "icon": a.split('|')[2] or None} for a in AREAS.split(';;')]
 AREAS_NAMES_ONLY = ';;'.join('|'.join(a.split('|')[:2]) for a in AREAS.split(';;'))
-AREA_REGISTRY_WORKS = True     # tests may set False to check the template fallback
+AREA_REGISTRY_WORKS = True
+USER_DATA = {}                 # Home Assistant per-user storage (frontend/get_user_data, frontend/set_user_data)     # tests may set False to check the template fallback
 
 # Functions Home Assistant templates really have (a subset: what the page uses). Anything else is refused,
 # like the real server does: build 04w once called area_icon(), which does not exist, and the mock never noticed.
@@ -133,6 +134,12 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
             try: j = json.loads(m)
             except Exception: return
             if j.get('type') == 'auth': ws.send(json.dumps({"type": "auth_ok", "ha_version": "2026.12.0"}))
+            elif j.get('type') == 'frontend/get_user_data':
+                value = USER_DATA.get(j['key']) if 'key' in j else USER_DATA
+                ws.send(json.dumps({"id": j['id'], "type": "result", "success": True, "result": {"value": value}}))
+            elif j.get('type') == 'frontend/set_user_data':
+                USER_DATA[j['key']] = j['value']
+                ws.send(json.dumps({"id": j['id'], "type": "result", "success": True, "result": None}))
             elif j.get('type') == 'config/area_registry/list':
                 if AREA_REGISTRY_WORKS: ws.send(json.dumps({"id": j['id'], "type": "result", "success": True, "result": AREA_REGISTRY}))
                 else: ws.send(json.dumps({"id": j['id'], "type": "result", "success": False, "error": {"code": "unknown_command", "message": "Unknown command."}}))
