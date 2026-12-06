@@ -372,6 +372,13 @@ body.hasbar{padding-bottom:104px}
 .mpx-more .btn{margin:0 8px 8px 0}
 .mpx-more select{width:auto;margin:0 8px 8px 0}
 #mpl .mqn{margin:10px 0 0}
+/* Music Assistant search */
+#ms{z-index:11}
+#ms .msr{display:-webkit-box;display:-webkit-flex;display:flex;margin:4px 0 8px}
+#ms .msr input{-webkit-box-flex:1;-webkit-flex:1;flex:1;width:auto;margin-right:8px}
+#ms .tab{display:inline-block;margin:0 6px 6px 0}
+#ms h4{margin:14px 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+#ms .mbn small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:600px){.mpx{display:block;text-align:center}.mpx-art{margin:0 auto;width:200px;height:200px;line-height:200px}.mpx-info{margin:16px 0 0}.mpx-more{-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}}
 .mqn{margin:0 0 14px;padding:0 4px;font-size:13px;color:var(--muted)}
 .mqn button{margin-left:8px;border:0;border-radius:12px;padding:4px 10px;font-size:13px;background:var(--panel2);color:var(--text);-webkit-appearance:none}
@@ -804,6 +811,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div class="ch"><div id="mpl_tabs" class="mpx-tabs"></div><button class="btn go" id="mpl_close">Close</button></div>
   <div id="mpl_b"></div>
 </div></div>
+<div id="ms" class="modal"><div class="box wide">
+  <div class="ch"><b id="ms_t">Search</b><button class="btn go" id="ms_close">Close</button></div>
+  <div class="msr"><input id="ms_q" type="search" placeholder="Song, artist, album or playlist" autocapitalize="off" autocorrect="off"><button class="btn go" id="ms_go">Search</button></div>
+  <div id="ms_types"></div>
+  <p class="evl" id="ms_m"></p>
+  <div id="ms_l"></div>
+</div></div>
 <div id="mq" class="modal"><div class="box">
   <div class="ch"><b id="mq_t">Queue</b><button class="btn go" id="mq_close">Close</button></div>
   <p class="evl" id="mq_m"></p>
@@ -836,7 +850,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-06d';
+  var BUILD = '2026-12-06e';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -2369,7 +2383,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function mplSig() {
     var cur = S.mplCur && S.states[S.mplCur], a = cur ? cur.attributes || {} : {};
     return mplOrder().join(',') + '|' + S.mplCur + '|' + (cur ? cur.state : '') + '|' + [a.media_title, a.media_artist, a.media_album_name, a.app_name, a.entity_picture, a.volume_level, a.is_volume_muted,
-      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.mplTint || '') + '|' + (useMdi() ? 1 : 0);
+      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.mplTint || '') + '|' + (S.maEntry[S.mplCur] || '') + '|' + (useMdi() ? 1 : 0);
   }
   function openMpl(id) {
     var ids = mplOrder();
@@ -2486,7 +2500,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       r.addEventListener('change', function () { S.drag = false; svc('volume_set', { volume_level: parseInt(r.value, 10) / 100 }); });
       vol.appendChild(r); info.appendChild(vol);
     }
-    var more = el('div', 'mpx-more');
+    var more = el('div', 'mpx-more'), entry = maEntryFor(s.entity_id);
+    if (entry) { var sb = el('button', 'btn', 'Search'); sb.addEventListener('click', function () { openMs(s.entity_id); }); more.appendChild(sb); }
     if (featHas(f, MP.browse) && f !== undefined && f !== null) { var bb = el('button', 'btn', 'Browse'); bb.addEventListener('click', function () { mbOpen(s.entity_id); }); more.appendChild(bb); }
     if (has(MPX.source) && a.source_list && a.source_list.length) {
       var sel = document.createElement('select'), none = document.createElement('option');
@@ -2502,6 +2517,85 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!off) { info.appendChild(mqNode(s.entity_id)); }
     wrap.appendChild(info); b.appendChild(wrap);
     mplProgress();
+  }
+
+  /* ---------- Music Assistant search: music_assistant.search with library_only off, so it looks through Spotify and the
+     other music services too, not just the library. It needs the player's Music Assistant config entry, read once per player
+     with a template (config_entry_id); players from other integrations get no Search button. ---------- */
+  S.maEntry = {};
+  function maEntryFor(id) {
+    if (S.maEntry.hasOwnProperty(id)) { return S.maEntry[id]; }
+    S.maEntry[id] = '';
+    var tpl = "{% set e = config_entry_id('" + id + "') %}{{ e if e and config_entry_attr(e, 'domain') == 'music_assistant' else '' }}";
+    integRender(function (txt) {
+      S.maEntry[id] = txt ? String(txt).replace(/\s+/g, '') : '';
+      if (S.maEntry[id] && S.mpl) { mplDraw(false); }
+    }, tpl);
+    return '';
+  }
+  // a service call that reports Home Assistant's own error text; resolves with the service response, if any
+  function haPost(service, data, wantResponse) {
+    return fetch(S.url + '/api/services/' + service + (wantResponse ? '?return_response' : ''), { method: 'POST', headers: { 'Authorization': 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) {
+        if (r.ok) { return r.json().then(function (j) { return j && j.service_response; }, function () { return null; }); }
+        return r.text().then(function (x) { var m = ''; try { m = JSON.parse(x).message || ''; } catch (e) {} throw new Error(m || ('HTTP ' + r.status)); });
+      });
+  }
+  var MS_TYPES = [{ k: '', n: 'All' }, { k: 'track', n: 'Songs', g: 'tracks' }, { k: 'artist', n: 'Artists', g: 'artists' }, { k: 'album', n: 'Albums', g: 'albums' }, { k: 'playlist', n: 'Playlists', g: 'playlists' }];
+  function openMs(id) {
+    S.ms = { id: id, type: S.ms ? S.ms.type : '', gen: 0 };
+    $('ms_t').textContent = 'Search · ' + nameOf(S.states[id]); $('ms_m').textContent = ''; $('ms_l').innerHTML = '';
+    msTypes(); $('ms').style.display = 'block';
+    if ($('ms_q').value) { msSearch(); } else { try { $('ms_q').focus(); } catch (e) {} }
+  }
+  function closeMs() { S.ms = null; $('ms').style.display = 'none'; $('ms_l').innerHTML = ''; }
+  function msTypes() {
+    var box = $('ms_types'); box.innerHTML = '';
+    MS_TYPES.forEach(function (t) {
+      var x = el('span', 'tab' + (S.ms.type === t.k ? ' sel' : ''), t.n);
+      x.addEventListener('click', function () { S.ms.type = t.k; msTypes(); if ($('ms_q').value) { msSearch(); } });
+      box.appendChild(x);
+    });
+  }
+  function msSearch() {
+    var M = S.ms, q = $('ms_q').value.replace(/^\s+|\s+$/g, ''), data, gen;
+    if (!M || !q) { return; }
+    try { $('ms_q').blur(); } catch (e) {}
+    data = { config_entry_id: S.maEntry[M.id], name: q, limit: 8, library_only: false };
+    if (M.type) { data.media_type = [M.type]; }
+    gen = ++M.gen; $('ms_m').textContent = 'Searching\u2026'; $('ms_l').innerHTML = '';
+    haPost('music_assistant/search', data, true).then(function (res) {
+      if (S.ms !== M || M.gen !== gen) { return; }
+      var L = $('ms_l'), count = 0;
+      $('ms_m').textContent = '';
+      MS_TYPES.forEach(function (t) {
+        var items = t.g && res && res[t.g];
+        if (!items || !items.length || (M.type && M.type !== t.k)) { return; }
+        if (!M.type) { L.appendChild(el('h4', '', t.n)); }
+        items.forEach(function (it) { L.appendChild(msRow(M, it, t.k)); count++; });
+      });
+      if (!count) { $('ms_m').textContent = 'Nothing found for \u201C' + q + '\u201D.'; }
+    }).catch(function (e) { if (S.ms === M && M.gen === gen) { $('ms_m').textContent = 'Home Assistant said: ' + e.message; } });
+  }
+  function msRow(M, it, type) {
+    var row = el('div', 'mbr'), thumb = el('div', 'mbt'), name = el('div', 'mbn', it.name || '?'), who = '';
+    var pic = it.image && (typeof it.image === 'string' ? it.image : it.image.path || it.image.url);
+    if (pic && /^https?:/.test(pic)) { var im = document.createElement('img'); im.alt = ''; im.src = pic; thumb.appendChild(im); } else { thumb.textContent = type === 'artist' ? '\u263A' : '\u266A'; }
+    if (it.artists && it.artists.length) { who = it.artists.map(function (x) { return x.name; }).join(', '); }
+    if (it.album && it.album.name && type === 'track') { who += (who ? ' \u00B7 ' : '') + it.album.name; }
+    if (who) { name.appendChild(el('small', '', who)); }
+    row.appendChild(thumb); row.appendChild(name);
+    function send(enqueue, doneText) {
+      $('ms_m').textContent = 'Sending\u2026';
+      haPost('music_assistant/play_media', { entity_id: M.id, media_id: it.uri, media_type: it.media_type || type, enqueue: enqueue }, false)
+        .then(function () { if (S.ms === M) { $('ms_m').textContent = doneText + ': ' + (it.name || ''); } setTimeout(poll, 800); S.mq = {}; })
+        .catch(function (e) { if (S.ms === M) { $('ms_m').textContent = 'Home Assistant said: ' + e.message; } });
+    }
+    var play = el('button', 'mbp go', 'Play'), add = el('button', 'mbp', '+ Queue');
+    play.addEventListener('click', function () { send('play', 'Playing'); });
+    add.addEventListener('click', function () { send('add', 'Added to the queue'); });
+    row.appendChild(play); row.appendChild(add);
+    return row;
   }
 
   // Music Assistant queue: "up next" under a player, and the whole queue in a pop-up when the server gives it.
@@ -2876,7 +2970,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     r.addEventListener('change', function () { S.slDrag = false; S.drag = false; slSend(r.value); });
     $('sl_close').addEventListener('click', closeSl);
     $('vc_close').addEventListener('click', closeVc);
-    $('td_close').addEventListener('click', closeTd); $('mpl_close').addEventListener('click', closeMpl); $('mq_close').addEventListener('click', closeMq);
+    $('td_close').addEventListener('click', closeTd); $('mpl_close').addEventListener('click', closeMpl);
+    $('ms_close').addEventListener('click', closeMs); $('ms_go').addEventListener('click', msSearch);
+    $('ms_q').addEventListener('keydown', function (e) { if (e.keyCode === 13) { msSearch(); } }); $('mq_close').addEventListener('click', closeMq);
     $('td_addb').addEventListener('click', tdAdd);
     $('td_in').addEventListener('keydown', function (e) { if (e.keyCode === 13) { tdAdd(); } });
     $('c_styling').addEventListener('change', updCust); $('c_style').addEventListener('change', updCust);

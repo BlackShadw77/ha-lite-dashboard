@@ -120,6 +120,17 @@ with sync_playwright() as p:
     check('shuffle button sends shuffle_set', any(c[0] == 'media_player/shuffle_set' and json.loads(c[1]).get('shuffle') is True for c in harness.calls), harness.calls)
     pg.locator('#mpl [aria-label="Repeat: off"]').click(); pg.wait_for_timeout(300)
     check('repeat button sends repeat_set all', any(c[0] == 'media_player/repeat_set' and json.loads(c[1]).get('repeat') == 'all' for c in harness.calls), harness.calls)
+    pg.wait_for_timeout(500)
+    check('Music Assistant player gets a Search button', pg.locator('#mpl .mpx-more .btn:has-text("Search")').count() == 1)
+    pg.locator('#mpl .mpx-more .btn:has-text("Search")').click(); pg.fill('#ms_q', 'kacey'); pg.locator('#ms_go').click(); pg.wait_for_timeout(500)
+    sent = [json.loads(c[1]) for c in harness.calls if c[0].startswith('music_assistant/search')]
+    check('search asks Music Assistant beyond the library', sent and sent[0].get('library_only') is False and sent[0].get('config_entry_id') == 'mass_entry_1', sent)
+    check('search lists songs and artists', pg.locator('#ms_l .mbr').count() == 3, pg.locator('#ms_l').text_content())
+    pg.locator('#ms_l .mbr').nth(0).locator('.mbp.go').click(); pg.wait_for_timeout(300)
+    sent = [json.loads(c[1]) for c in harness.calls if c[0] == 'music_assistant/play_media']
+    check('Play sends music_assistant.play_media', sent and sent[0].get('media_id') == 'spotify://track/1' and sent[0].get('enqueue') == 'play', sent)
+    pg.locator('#ms_close').click(); pg.locator('#mpl_tabs .tab').nth(1).click(); pg.wait_for_timeout(500)
+    check('other players get no Search button', pg.locator('#mpl .mpx-more .btn:has-text("Search")').count() == 0)
     check('no script errors in the media pop-up', not errs, errs)
     b.close()
 print('\n%d failed' % len(failures) if failures else '\nall passed')

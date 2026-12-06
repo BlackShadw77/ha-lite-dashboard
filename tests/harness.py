@@ -142,6 +142,13 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
         else:
             ex = EXTRA(u, r.post_data) if (EXTRA and '/api/services/' in u) else None
             if ex is not None: route.fulfill(status=ex[0], content_type='application/json', body=ex[1])
+            elif '/api/services/music_assistant/search' in u:
+                calls.append((u.split('/api/services/')[1], r.post_data))
+                art = [{"name": "Kacey Musgraves"}]
+                res = {"tracks": [{"media_type": "track", "uri": "spotify://track/1", "name": "Slow Burn", "artists": art, "album": {"name": "Golden Hour"}},
+                                  {"media_type": "track", "uri": "spotify://track/2", "name": "Butterflies", "artists": art}],
+                       "artists": [{"media_type": "artist", "uri": "spotify://artist/1", "name": "Kacey Musgraves"}], "albums": [], "playlists": []}
+                route.fulfill(status=200, content_type='application/json', body=json.dumps({"changed_states": [], "service_response": res}))
             elif '/api/services/' in u: calls.append((u.split('/api/services/')[1], r.post_data)); route.fulfill(status=200, content_type='application/json', body='[]')
             else: route.fulfill(status=200, content_type='application/json', body='[]')
     pg.route('**/*', lambda route: handle(route) if ('/api/' in route.request.url or 'cdn.jsdelivr' in route.request.url or 'fonts.g' in route.request.url) else route.continue_())
@@ -165,6 +172,7 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
                 if err:
                     ws.send(json.dumps({"id": j['id'], "type": "result", "success": False, "error": {"code": "template_error", "message": err}})); return
                 txt = AREAS_NAMES_ONLY if 'area_name' in j['template'] else ''
+                if "config_entry_id('media_player.lounge')" in j['template']: txt = 'mass_entry_1'   # the Lounge speaker is a Music Assistant player
                 ws.send(json.dumps({"id": j['id'], "type": "result", "success": True, "result": None}))
                 ws.send(json.dumps({"id": j['id'], "type": "event", "event": {"result": txt, "listeners": {}}}))
         ws.on_message(on_message)
