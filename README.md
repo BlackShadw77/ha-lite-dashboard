@@ -94,15 +94,23 @@ Air conditioner modes show icons when you use Buttons (the chosen mode also show
 
 ### Themes
 
-**Edit → Look → Theme** offers Dark, Light, Parchment (old map) and Whiteboard (sticky notes). Parchment and Whiteboard also have a **Font** setting.
+**Edit → Look → Theme** offers Dark, Light, Parchment (old map), Whiteboard (sticky notes) and Christmas. Parchment and Whiteboard also have a **Font** setting.
 
 | Light | Parchment | Whiteboard |
 |---|---|---|
 | ![Light](docs/img/theme-light.png) | ![Parchment](docs/img/theme-parchment.png) | ![Whiteboard](docs/img/theme-whiteboard.png) |
 
+**Christmas** is white with red accents, pastel baubles in the background and a string of lights under the clock. While it is on, the clock line counts down to Christmas, shows *Merry Christmas!* on the day, then nothing. In December the dashboard asks once whether to switch it on, and in January it asks once whether to switch it off (going back to the theme you had). Each device asks for itself, and the answers are not part of the layout.
+
+![Christmas theme](docs/img/theme-christmas.png)
+
 ### Calendar
 
 Choose calendar entities in **Edit → Calendar**. Layouts are Full, Compact, Today only and **Beside the clock**. A month pop-up with a day view shows a weather summary and an hourly strip when a weather entity is set.
+
+**+ Add event** in the month pop-up adds an event to any calendar that accepts new events (Google Calendar included, which passes it on to Google): title, calendar, date, all day or start and end times, and optional location and notes. A **calendar bubble** opens the month pop-up too (it is hidden when the calendar is).
+
+![Add event](docs/img/calendar-add-event.png)
 
 ### Cameras
 
@@ -131,19 +139,29 @@ Set these up in **Edit → Media bar and bubbles**: choose which media players a
 
 ### Media bar
 
-While any chosen player is playing, a bar slides up from the bottom with the cover art, title, artist and play/pause and next buttons. Tap the art or title to open that player's details pop-up. The cross hides the bar until that player next starts playing, and the bar goes away by itself when nothing is playing. If more than one chosen player is playing, a small **1/2** button switches between them.
+While any chosen player is playing, a bar slides up from the bottom with the cover art, title, artist and play/pause and next buttons. Tap the art or title to open that player in the media pop-up. The cross hides the bar until that player next starts playing, and the bar goes away by itself when nothing is playing. If more than one chosen player is playing, a small **1/2** button switches between them.
 
 ![Media bar and bubbles](docs/img/media-bar.png)
 
 ### Bubbles
 
-The round buttons at the corner open the **media pop-up** (every chosen player as a full card, playing ones first) and your **to-do lists** (with a count of items still to do). The media bubble turns to the accent colour while something is playing.
+The round buttons at the corner open the **media pop-up**, your **to-do lists** (with a count of items still to do) and the **calendar**. The media bubble turns to the accent colour while something is playing.
+
+### Media pop-up
+
+One player at a time, with a tab for each chosen player (the playing one first). It shows the cover art, title, artist and album, a progress bar, and large previous / play-pause / next buttons with **Shuffle** and **Repeat** (off, all, one) beside them when the player supports them. Below are mute and volume, **Browse**, the source, and turn off. The background takes a soft tint from the cover art.
 
 ![Media pop-up](docs/img/media-popup.png)
 
+### Search (Music Assistant)
+
+Music Assistant players get a **Search** button. It searches your music services (Spotify included), not just your library, for songs, artists, albums or playlists. **Play** plays a result now and **+ Queue** adds it to the end of the queue.
+
+![Search](docs/img/media-search.png)
+
 ### Queue (Music Assistant)
 
-Under a Music Assistant player in the media pop-up and the details pop-up, an **Up next** line shows the next track, and **Queue** opens the whole queue where your Home Assistant supports it (the Music Assistant *Get queue details* action with its `limit` option). On older versions only the current and next tracks are shown. Players with no queue to read, such as Chromecast and Google TV, show nothing.
+Under a Music Assistant player in the media pop-up, an **Up next** line shows the next track, and **Queue** opens the whole queue where your Home Assistant supports it (the Music Assistant *Get queue details* action with its `limit` option). On older versions only the current and next tracks are shown. Players with no queue to read, such as Chromecast and Google TV, show nothing.
 
 ![Queue pop-up](docs/img/media-queue.png)
 
@@ -155,7 +173,9 @@ A to-do list opens from the to-do bubble or from its own card (to-do entities ap
 
 ## Robot vacuum
 
-A vacuum card shows its state and has **Start / Resume / Pause** and **Dock** buttons, a **Suction** selector, and (when the vacuum supports them) **Mop intensity**, **Areas** (clean by area) and **Map**. In the Modern style these are round icon buttons in the card header.
+A vacuum card shows its state and has **Start / Resume / Pause** and **Dock** buttons, a **Suction** selector, and (when the vacuum supports them) **Mop intensity**, **Areas** (clean by area) and **Map**. In the Modern style these are round icon buttons in the card header. Under the name the card shows the **battery** level and the **current room** when they can be found, for example *Docked · 🔋 85% · Kitchen*.
+
+The battery comes from a sensor named after the vacuum (for example `sensor.s7_battery`) or the vacuum's own battery level. The room comes from `sensor.s7_current_room` (Roborock's name) or another sensor of the vacuum with "room" in its name that is not a number. Pick other sensors in the card editor under **Battery sensor** and **Current room sensor**.
 
 ### Clean by area
 
@@ -205,7 +225,8 @@ The top of the HTML file has a `CONFIG` block with defaults, including:
 - Writing for old Safari means no modern JavaScript or CSS features. Contributions should follow the same rule: `var` and `function`, no arrow functions, `let`/`const`, template strings or optional chaining.
 - Sound in live view needs a tap first (an iOS rule).
 - The vacuum's mapped areas cannot be detected automatically (see above).
-- Not yet built: media search, vacuum spot clean and locate, and a push-to-talk voice button.
+- Not yet built: vacuum spot clean and locate, and a push-to-talk voice button. New to-do lists cannot be created from the dashboard (Home Assistant only makes them by adding an integration, which needs an admin); add them in Home Assistant and they appear in the to-do list picker.
+- The Music Assistant queue shows the current and next track only, unless your Home Assistant gives the whole queue.
 - Real-device testing has been on one iPad mini 2. Other devices and other vacuum, camera and media integrations may behave differently, so please open an issue if something does not work.
 
 ## Troubleshooting
