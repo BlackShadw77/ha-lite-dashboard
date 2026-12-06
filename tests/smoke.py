@@ -35,12 +35,18 @@ with sync_playwright() as p:
             check('[%s] clean_area sent with a cleaning_area_id' % style, any(c[0] == 'vacuum/clean_area' and 'cleaning_area_id' in c[1] for c in harness.calls), harness.calls)
         b.close()
     # Christmas: asked once on 1 December, theme switches on, countdown on the clock line; asked to switch off in January
-    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'theme': 'light'}, 'ha_xmas': {}}
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': True, 'theme': 'light'}, 'ha_xmas': {}}
     b, pg, errs = page(p, ls); pg.clock.install(time='2026-12-01T09:00:00'); open_dashboard(pg); pg.wait_for_timeout(500)
     check('December asks about the Christmas theme', pg.locator('#xm').is_visible())
     pg.locator('#xm_yes').click(); pg.wait_for_timeout(300)
     check('Switch on applies the Christmas theme', 'xmas' in (pg.evaluate('document.documentElement.className')), pg.evaluate('document.documentElement.className'))
-    check('countdown shows on the clock line', '24 days to Christmas' in pg.locator('#date').text_content(), pg.locator('#date').text_content())
+    check('countdown tile replaces the calendar bubble', pg.locator('#bub .xflip').count() == 1 and '24' in pg.locator('#bub .xflip').text_content() and pg.locator('#bub .bb[aria-label="Calendar"]').count() == 0, pg.locator('#bub').inner_html())
+    check('no countdown on the clock line while bubbles show', 'Christmas' not in pg.locator('#date').text_content(), pg.locator('#date').text_content())
+    pg.locator('#bub .xflip').click(); pg.wait_for_timeout(300)
+    check('countdown tile opens the calendar', pg.locator('#calm').is_visible()); pg.locator('#calm_close').click()
+    pg.evaluate("var L = JSON.parse(localStorage.getItem('ha_layout')); L.bside = 'off'; localStorage.setItem('ha_layout', JSON.stringify(L));"); pg.reload(); open_dashboard(pg); pg.wait_for_timeout(500)
+    check('with bubbles hidden the countdown is a line under the date', "24 days \u2019til Christmas" in pg.locator('#date').text_content(), pg.locator('#date').text_content())
+    check('no countdown tile when bubbles are hidden', pg.locator('#bub .xflip').count() == 0)
     pg.reload(); open_dashboard(pg); pg.wait_for_timeout(500)
     check('December question asked only once', not pg.locator('#xm').is_visible())
     pg.clock.set_system_time('2027-01-01T09:00:00'); pg.reload(); open_dashboard(pg); pg.wait_for_timeout(500)

@@ -100,7 +100,7 @@ Air conditioner modes show icons when you use Buttons (the chosen mode also show
 |---|---|---|
 | ![Light](docs/img/theme-light.png) | ![Parchment](docs/img/theme-parchment.png) | ![Whiteboard](docs/img/theme-whiteboard.png) |
 
-**Christmas** is white with red accents, pastel baubles in the background and a string of lights under the clock. While it is on, the clock line counts down to Christmas, shows *Merry Christmas!* on the day, then nothing. In December the dashboard asks once whether to switch it on, and in January it asks once whether to switch it off (going back to the theme you had). Each device asks for itself, and the answers are not part of the layout.
+**Christmas** is white with red accents, pastel baubles in the background and a string of lights under the clock. While it is on, a flip-calendar tile at the bottom of the bubbles counts the days to Christmas (in place of the calendar bubble; tap it to open the calendar), shows a tree and *Merry Christmas* on the day, then goes. With the bubbles hidden, the countdown is a line of text under the date instead. In December the dashboard asks once whether to switch it on, and in January it asks once whether to switch it off (going back to the theme you had). Each device asks for itself, and the answers are not part of the layout.
 
 ![Christmas theme](docs/img/theme-christmas.png)
 
