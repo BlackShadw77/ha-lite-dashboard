@@ -18,6 +18,8 @@ with sync_playwright() as p:
         b, pg, errs = page(p, ls); open_dashboard(pg)
         check('[%s] page loads and draws tiles' % style, pg.locator('.tile').count() >= 5, pg.locator('.tile').count())
         check('[%s] no script errors' % style, not errs, errs)
+        robo_text = pg.locator('.tile:has-text("Robo")').first.text_content()
+        if style != 'glance': check('[%s] vacuum shows battery and current room' % style, '85%' in robo_text and 'Kitchen' in robo_text, robo_text)
         if style != 'glance':
             vac = pg.locator('.tile:has-text("Robo")').first
             if style == 'std': vac.get_by_role('button', name='Start').click()
@@ -32,6 +34,39 @@ with sync_playwright() as p:
             pg.locator('.ach').nth(0).click(); pg.locator('#vc_b .btn').click(); pg.wait_for_timeout(500)
             check('[%s] clean_area sent with a cleaning_area_id' % style, any(c[0] == 'vacuum/clean_area' and 'cleaning_area_id' in c[1] for c in harness.calls), harness.calls)
         b.close()
+    # Christmas: asked once on 1 December, theme switches on, countdown on the clock line; asked to switch off in January
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'theme': 'light'}, 'ha_xmas': {}}
+    b, pg, errs = page(p, ls); pg.clock.install(time='2026-12-01T09:00:00'); open_dashboard(pg); pg.wait_for_timeout(500)
+    check('December asks about the Christmas theme', pg.locator('#xm').is_visible())
+    pg.locator('#xm_yes').click(); pg.wait_for_timeout(300)
+    check('Switch on applies the Christmas theme', 'xmas' in (pg.evaluate('document.documentElement.className')), pg.evaluate('document.documentElement.className'))
+    check('countdown shows on the clock line', '24 days to Christmas' in pg.locator('#date').text_content(), pg.locator('#date').text_content())
+    pg.reload(); open_dashboard(pg); pg.wait_for_timeout(500)
+    check('December question asked only once', not pg.locator('#xm').is_visible())
+    pg.clock.set_system_time('2027-01-01T09:00:00'); pg.reload(); open_dashboard(pg); pg.wait_for_timeout(500)
+    check('January asks to switch the theme off', pg.locator('#xm').is_visible())
+    pg.locator('#xm_yes').click(); pg.wait_for_timeout(300)
+    check('Switch off goes back to the previous theme', pg.evaluate('document.documentElement.className').split(' ')[0] == 'light', pg.evaluate('document.documentElement.className'))
+    check('no script errors with the Christmas theme', not errs, errs)
+    b.close()
+    # calendar bubble opens the month; Add event sends calendar.create_event
+    harness.calls.clear()
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': True}}
+    b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(800)
+    pg.locator('#bub .bb[aria-label="Calendar"]').click(); pg.wait_for_timeout(300)
+    check('calendar bubble opens the month pop-up', pg.locator('#calm').is_visible())
+    pg.locator('#calm_add').click()
+    pg.locator('#cae_save').click()
+    check('Add event asks for a title', 'title' in pg.locator('#cae_msg').text_content())
+    pg.fill('#cae_title', 'Dentist'); pg.fill('#cae_start', '10:00'); pg.fill('#cae_end', '11:00'); pg.locator('#cae_save').click(); pg.wait_for_timeout(500)
+    sent = [(c[0], json.loads(c[1])) for c in harness.calls if c[0] == 'calendar/create_event']
+    check('Add event sends calendar.create_event', sent and sent[0][1].get('summary') == 'Dentist' and sent[0][1].get('start_date_time', '').endswith('10:00:00'), harness.calls)
+    check('Add event pop-up closes after saving', not pg.locator('#cae').is_visible())
+    pg.locator('#calm_add').click(); pg.fill('#cae_title', 'Holiday'); pg.select_option('#cae_allday', '1'); pg.locator('#cae_save').click(); pg.wait_for_timeout(500)
+    sent = [(c[0], json.loads(c[1])) for c in harness.calls if c[0] == 'calendar/create_event']
+    check('all-day event ends the next day', len(sent) == 2 and sent[1][1].get('start_date') and sent[1][1].get('end_date') > sent[1][1].get('start_date'), sent)
+    check('no script errors with Add event', not errs, errs)
+    b.close()
     # area registry refused: the names-only template still fills the Clean areas pop-up
     harness.AREA_REGISTRY_WORKS = False
     ls = {'ha_defhid': '1', 'ha_hidden': {'vacuum.robo': False}, 'ha_cards': {'vacuum.robo': {'size': 'wide'}}, 'ha_layout': {'style': 'std', 'cal': False}}
@@ -71,6 +106,32 @@ with sync_playwright() as p:
     ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
     check('media player card has transport buttons', pg.locator('.tile:has-text("Lounge speaker") button').count() >= 2, pg.locator('.tile button').count())
+    b.close()
+    # media pop-up: opened from the bubble, cover art, progress, shuffle and repeat
+    harness.calls.clear()
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge', 'media_player.tv']}}
+    b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(500)
+    pg.locator('#bub .bb[aria-label="Media"]').click(); pg.wait_for_timeout(800)
+    check('media pop-up shows the playing player with cover art', pg.locator('#mpl .mpx-art img').count() == 1 and 'Golden Hour' in pg.locator('#mpl .mpx-title').text_content())
+    check('media pop-up has a tab per player', pg.locator('#mpl_tabs .tab').count() == 2, pg.locator('#mpl_tabs').text_content())
+    check('progress bar is filled', pg.locator('#mpx_fill').evaluate('n => parseFloat(n.style.width)') > 0)
+    check('cover art tints the pop-up', 'rgba' in pg.locator('#mpl_box').evaluate('n => n.style.background'), pg.locator('#mpl_box').evaluate('n => n.style.background'))
+    pg.locator('#mpl [aria-label="Shuffle is off"]').click(); pg.wait_for_timeout(300)
+    check('shuffle button sends shuffle_set', any(c[0] == 'media_player/shuffle_set' and json.loads(c[1]).get('shuffle') is True for c in harness.calls), harness.calls)
+    pg.locator('#mpl [aria-label="Repeat: off"]').click(); pg.wait_for_timeout(300)
+    check('repeat button sends repeat_set all', any(c[0] == 'media_player/repeat_set' and json.loads(c[1]).get('repeat') == 'all' for c in harness.calls), harness.calls)
+    pg.wait_for_timeout(500)
+    check('Music Assistant player gets a Search button', pg.locator('#mpl .mpx-more .btn:has-text("Search")').count() == 1)
+    pg.locator('#mpl .mpx-more .btn:has-text("Search")').click(); pg.fill('#ms_q', 'kacey'); pg.locator('#ms_go').click(); pg.wait_for_timeout(500)
+    sent = [json.loads(c[1]) for c in harness.calls if c[0].startswith('music_assistant/search')]
+    check('search asks Music Assistant beyond the library', sent and sent[0].get('library_only') is False and sent[0].get('config_entry_id') == 'mass_entry_1', sent)
+    check('search lists songs and artists', pg.locator('#ms_l .mbr').count() == 3, pg.locator('#ms_l').text_content())
+    pg.locator('#ms_l .mbr').nth(0).locator('.mbp.go').click(); pg.wait_for_timeout(300)
+    sent = [json.loads(c[1]) for c in harness.calls if c[0] == 'music_assistant/play_media']
+    check('Play sends music_assistant.play_media', sent and sent[0].get('media_id') == 'spotify://track/1' and sent[0].get('enqueue') == 'play', sent)
+    pg.locator('#ms_close').click(); pg.locator('#mpl_tabs .tab').nth(1).click(); pg.wait_for_timeout(500)
+    check('other players get no Search button', pg.locator('#mpl .mpx-more .btn:has-text("Search")').count() == 0)
+    check('no script errors in the media pop-up', not errs, errs)
     b.close()
 print('\n%d failed' % len(failures) if failures else '\nall passed')
 sys.exit(1 if failures else 0)

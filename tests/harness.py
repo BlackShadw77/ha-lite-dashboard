@@ -40,6 +40,15 @@ def icon_css(fname):
     return _icon_css_cache[fname]
 
 # ---------- a picture for the vacuum map / media art ----------
+def _cover_png():
+    """A stand-in album cover: an orange sunset with a dark band."""
+    p = os.path.join(HERE, '_cover.png')
+    if not os.path.exists(p):
+        im = Image.new('RGB', (300, 300), (235, 140, 60)); d = ImageDraw.Draw(im)
+        d.ellipse((90, 60, 210, 180), fill=(250, 210, 90)); d.rectangle((0, 200, 300, 300), fill=(60, 40, 70))
+        im.save(p)
+    return open(p, 'rb').read()
+
 def _map_png():
     p = os.path.join(HERE, '_map.png')
     if not os.path.exists(p):
@@ -60,13 +69,18 @@ def mkstates(vac='docked'):
  {"entity_id": "cover.blinds", "state": "open", "attributes": {"friendly_name": "Lounge blinds", "current_position": 70, "supported_features": 15}},
  {"entity_id": "lock.front", "state": "locked", "attributes": {"friendly_name": "Front door"}},
  {"entity_id": "climate.ac", "state": "cool", "attributes": {"friendly_name": "Lounge AC", "temperature": 22, "current_temperature": 24, "hvac_action": "cooling", "hvac_modes": ["off", "cool", "heat", "fan_only"], "fan_mode": "auto", "fan_modes": ["auto", "low", "medium", "high"], "min_temp": 16, "max_temp": 30, "target_temp_step": 1, "supported_features": 393}},
- {"entity_id": "media_player.lounge", "state": "playing", "attributes": {"friendly_name": "Lounge speaker", "media_title": "Golden Hour", "media_artist": "Kacey Musgraves", "volume_level": 0.35, "supported_features": 152461, "source_list": ["Spotify", "Radio"], "source": "Spotify"}},
+ {"entity_id": "media_player.lounge", "state": "playing", "attributes": {"friendly_name": "Lounge speaker", "media_title": "Golden Hour", "media_artist": "Kacey Musgraves", "media_album_name": "Golden Hour", "volume_level": 0.35, "is_volume_muted": False, "supported_features": 152461 + 48 + 32768 + 262144,
+     "media_duration": 200, "media_position": 50, "media_position_updated_at": "2026-12-06T09:00:00.123456+00:00", "shuffle": False, "repeat": "off", "entity_picture": "/api/media_player_proxy/media_player.lounge?token=abc", "source_list": ["Spotify", "Radio"], "source": "Spotify"}},
+ {"entity_id": "media_player.tv", "state": "off", "attributes": {"friendly_name": "Living room TV", "supported_features": 21437}},
  {"entity_id": "vacuum.robo", "state": vac, "attributes": {"friendly_name": "Robo", "supported_features": 12348 + 16384 + 512, "fan_speed": "balanced", "fan_speed_list": ["quiet", "balanced", "turbo", "max"]}},
  {"entity_id": "select.robo_mop_intensity", "state": "medium", "attributes": {"friendly_name": "Robo mop intensity", "options": ["off", "low", "medium", "high"]}},
+ {"entity_id": "sensor.robo_battery", "state": "85", "attributes": {"friendly_name": "Robo battery", "unit_of_measurement": "%", "device_class": "battery"}},
+ {"entity_id": "sensor.robo_current_room", "state": "Kitchen", "attributes": {"friendly_name": "Robo current room"}},
+ {"entity_id": "sensor.robo_rooms_cleaned", "state": "3", "attributes": {"friendly_name": "Robo rooms cleaned"}},
  {"entity_id": "image.robo_map", "state": "2026-12-03T10:00:00", "attributes": {"friendly_name": "Robo map", "entity_picture": "/api/image_proxy/image.robo_map?token=abc"}},
  {"entity_id": "sensor.temp", "state": "23.4", "attributes": {"friendly_name": "Lounge temperature", "unit_of_measurement": "°C", "device_class": "temperature"}},
  {"entity_id": "scene.movie", "state": "scening", "attributes": {"friendly_name": "Movie night"}},
- {"entity_id": "calendar.family", "state": "on", "attributes": {"friendly_name": "Family"}},
+ {"entity_id": "calendar.family", "state": "on", "attributes": {"friendly_name": "Family", "supported_features": 7}},
 ]
 
 AREAS = "living_room|Living room|mdi:sofa;;kitchen|Kitchen|mdi:silverware;;bedroom|Bedroom|mdi:bed;;bathroom|Bathroom|mdi:shower-head;;office|Office|mdi:desk;;garage|Garage|mdi:garage;;laundry|Laundry|"
@@ -109,6 +123,8 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
     pg.on('pageerror', lambda e: errs.append(str(e)))
     st = states if states is not None else mkstates()
     if seed and ls is not None:
+        ls = dict(ls)
+        ls.setdefault('ha_xmas', {'on': 9999, 'off': 9999})   # the yearly Christmas question would cover the page in December/January
         init = "if(!localStorage.getItem('ha_url')){localStorage.setItem('ha_url',location.origin);localStorage.setItem('ha_token','x');" + ''.join(
             "localStorage.setItem(%s,%s);" % (json.dumps(k), json.dumps(v if isinstance(v, str) else json.dumps(v))) for k, v in ls.items()) + "}"
         pg.add_init_script(init)
@@ -121,10 +137,18 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
         elif '/api/calendars/' in u: route.fulfill(status=200, content_type='application/json', body=json.dumps(events()))
         elif u.endswith('/api/calendars'): route.fulfill(status=200, content_type='application/json', body=json.dumps([{"entity_id": "calendar.family", "name": "Family"}]))
         elif '/api/template' in u: route.fulfill(status=401, body='{"message": "Unauthorized"}')   # admin only in real HA
+        elif '/api/media_player_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_cover_png())
         elif '/api/image_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_map_png())
         else:
             ex = EXTRA(u, r.post_data) if (EXTRA and '/api/services/' in u) else None
             if ex is not None: route.fulfill(status=ex[0], content_type='application/json', body=ex[1])
+            elif '/api/services/music_assistant/search' in u:
+                calls.append((u.split('/api/services/')[1], r.post_data))
+                art = [{"name": "Kacey Musgraves"}]
+                res = {"tracks": [{"media_type": "track", "uri": "spotify://track/1", "name": "Slow Burn", "artists": art, "album": {"name": "Golden Hour"}},
+                                  {"media_type": "track", "uri": "spotify://track/2", "name": "Butterflies", "artists": art}],
+                       "artists": [{"media_type": "artist", "uri": "spotify://artist/1", "name": "Kacey Musgraves"}], "albums": [], "playlists": []}
+                route.fulfill(status=200, content_type='application/json', body=json.dumps({"changed_states": [], "service_response": res}))
             elif '/api/services/' in u: calls.append((u.split('/api/services/')[1], r.post_data)); route.fulfill(status=200, content_type='application/json', body='[]')
             else: route.fulfill(status=200, content_type='application/json', body='[]')
     pg.route('**/*', lambda route: handle(route) if ('/api/' in route.request.url or 'cdn.jsdelivr' in route.request.url or 'fonts.g' in route.request.url) else route.continue_())
@@ -148,6 +172,7 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
                 if err:
                     ws.send(json.dumps({"id": j['id'], "type": "result", "success": False, "error": {"code": "template_error", "message": err}})); return
                 txt = AREAS_NAMES_ONLY if 'area_name' in j['template'] else ''
+                if "config_entry_id('media_player.lounge')" in j['template']: txt = 'mass_entry_1'   # the Lounge speaker is a Music Assistant player
                 ws.send(json.dumps({"id": j['id'], "type": "result", "success": True, "result": None}))
                 ws.send(json.dumps({"id": j['id'], "type": "event", "event": {"result": txt, "listeners": {}}}))
         ws.on_message(on_message)

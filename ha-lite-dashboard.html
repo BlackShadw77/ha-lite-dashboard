@@ -168,6 +168,15 @@ html.board .modal .box,html.board #mnu{background:#fff;border:2.5px solid var(--
 html.board select,html.board #editbar input,html.board .modal input,html.board .modal textarea,html.board #mb_f{border:2px solid #9aa6b8}
 html.board #sl_r::-webkit-slider-thumb,html.board .gsl input::-webkit-slider-thumb{border:3px solid var(--ink)}
 /* Font setting "Standard": keep the normal font whatever the theme (must stay after the theme blocks) */
+/* Christmas theme: the Light theme in white and red, with pastel baubles and a string of fairy lights. Static CSS only. */
+html.xmas{--bg:#fbf8f6;--panel:#fff;--panel2:#f3e3e3;--text:#2b1b1e;--muted:#8b6b70;--on:#c8102e;--ink:#fff;--bad:#c8102e}
+html.xmas body{min-height:100vh;background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><g fill-opacity='.22'><circle cx='40' cy='50' r='18' fill='%23f4a6b8'/><circle cx='190' cy='30' r='12' fill='%239fd8c4'/><circle cx='250' cy='150' r='22' fill='%23a9c8f0'/><circle cx='110' cy='190' r='15' fill='%23e8c66a'/><circle cx='30' cy='260' r='11' fill='%23c9b3ea'/><circle cx='210' cy='265' r='16' fill='%23f4a6b8'/></g><g fill='%23ffffff' fill-opacity='.55'><circle cx='34' cy='44' r='5'/><circle cx='186' cy='26' r='3.5'/><circle cx='243' cy='143' r='6'/><circle cx='105' cy='185' r='4'/><circle cx='27' cy='257' r='3'/><circle cx='205' cy='260' r='4.5'/></g></svg>"),
+    var(--bg)}
+html.xmas header{padding-bottom:16px;margin-bottom:8px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='14'><path d='M0 3 Q24 10 48 3 T96 3' fill='none' stroke='%232f6b3a' stroke-width='1.5'/><circle cx='12' cy='9' r='3' fill='%23c8102e'/><circle cx='36' cy='9' r='3' fill='%23e8b13a'/><circle cx='60' cy='9' r='3' fill='%232f8f5a'/><circle cx='84' cy='9' r='3' fill='%233f7fd0'/></svg>") repeat-x left bottom}
+html.xmas .tile{box-shadow:0 1px 4px rgba(120,20,30,.12);border-top:3px solid rgba(200,16,46,.55)}
+html.xmas .gbox{background:rgba(200,16,46,.03);border-color:#f0d6d6}
+html.xmas .xmc{color:#c8102e}
 html.sf body,html.sf .clock,html.sf .modal h2,html.sf .ch b{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
 html.sf .clock{font-weight:200;letter-spacing:-1px}
 html.sf .gh{font-style:normal}
@@ -226,6 +235,11 @@ html.sf .gh{font-style:normal}
 .wxd .hc{display:inline-block;width:calc(58px*var(--cs));margin:0 2px;padding:5px 0;border-radius:8px;background:var(--panel2);text-align:center;font-size:calc(12px*var(--cs));line-height:1.4}
 .wxd .hc .wxi{font-size:calc(16px*var(--cs))}
 .wxd .hc .rp{color:var(--muted);font-size:calc(11px*var(--cs))}
+#cae{z-index:11}
+#cae .two{display:-webkit-box;display:-webkit-flex;display:flex}
+#cae .two>div{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+#cae .two>div+div{margin-left:10px}
+#cae textarea{height:70px;font:inherit;font-size:16px}
 #calm .box{font-size:calc(16px*var(--cs))}
 #mg .mh{font-size:calc(12px*var(--cs));color:var(--muted);text-align:center;padding:2px 0}
 .mday{background:var(--panel2);border-radius:8px;min-height:calc(54px*var(--cs));padding:5px 2px;text-align:center;font-size:calc(14px*var(--cs))}
@@ -331,6 +345,41 @@ body.hasbar{padding-bottom:104px}
 #td_in{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
 #td h4,#mq h4{margin:14px 0 4px;font-size:13px;color:var(--muted);font-weight:600}
 .mplt{margin-bottom:6px}
+/* media pop-up: one player at a time, cover art, progress, big transport buttons. The tint comes from the cover art (set in script). */
+.mpx-tabs{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+.mpx-tabs .tab{display:inline-block;margin:0 6px 0 0}
+.mpx{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:10px 0 4px}
+.mpx-art{width:240px;height:240px;border-radius:14px;overflow:hidden;background:var(--panel2);font-size:90px;line-height:240px;text-align:center;color:var(--muted);box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-flex:none;flex:none}
+.mpx-art img{display:block;width:100%;height:100%;object-fit:cover}
+.mpx-info{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;margin-left:22px}
+.mpx-title{font-size:24px;font-weight:600;line-height:1.2}
+.mpx-artist{font-size:17px;margin-top:4px}
+.mpx-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.mpx-prog{margin-top:16px}
+.mpx-track{height:6px;border-radius:3px;background:rgba(127,127,127,.3);overflow:hidden}
+.mpx-fill{height:100%;width:0;background:var(--text);border-radius:3px}
+.mpx-times{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.mpx-ctl{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;margin-top:14px}
+.mpx-ctl .rb{width:48px;height:48px;border-radius:24px;font-size:24px;margin:0 6px}
+.mpx-ctl .rb.pri{width:66px;height:66px;border-radius:33px;font-size:32px}
+.mpx-ctl .rb.lit{background:var(--on);color:var(--ink)}
+.mpx-ctl .rb.off{opacity:.55}
+.mpx-vol{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:14px}
+.mpx-vol .rb{margin:0 10px 0 0}
+.mpx-vol input{-webkit-box-flex:1;-webkit-flex:1;flex:1;-webkit-appearance:none;height:6px;padding:0;border:0;border-radius:3px;background:rgba(127,127,127,.3)}
+.mpx-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:12px;background:var(--text)}
+.mpx-more{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:14px}
+.mpx-more .btn{margin:0 8px 8px 0}
+.mpx-more select{width:auto;margin:0 8px 8px 0}
+#mpl .mqn{margin:10px 0 0}
+/* Music Assistant search */
+#ms{z-index:11}
+#ms .msr{display:-webkit-box;display:-webkit-flex;display:flex;margin:4px 0 8px}
+#ms .msr input{-webkit-box-flex:1;-webkit-flex:1;flex:1;width:auto;margin-right:8px}
+#ms .tab{display:inline-block;margin:0 6px 6px 0}
+#ms h4{margin:14px 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+#ms .mbn small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.mpx{display:block;text-align:center}.mpx-art{margin:0 auto;width:200px;height:200px;line-height:200px}.mpx-info{margin:16px 0 0}.mpx-more{-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}}
 .mqn{margin:0 0 14px;padding:0 4px;font-size:13px;color:var(--muted)}
 .mqn button{margin-left:8px;border:0;border-radius:12px;padding:4px 10px;font-size:13px;background:var(--panel2);color:var(--text);-webkit-appearance:none}
 .mqi{padding:8px 0;border-bottom:1px solid var(--panel2)}
@@ -339,6 +388,8 @@ body.hasbar{padding-bottom:104px}
 /* compact header (vacuum, climate), button row, selector grid */
 .hd{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
 .hd .grow{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+/* the vacuum's state line (state, battery, room) wraps instead of being cut off */
+.hd .st.vst{white-space:normal}
 .hd .ic{font-size:26px;margin-right:10px}
 .hd .nm{margin-top:0}
 .btns{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:10px}
@@ -487,7 +538,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <details class="sec">
     <summary>Look <small>theme, size, icons</small></summary>
     <div class="lay">
-      <label>Theme<select id="l_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="map">Parchment (old map)</option><option value="board">Whiteboard (sticky notes)</option></select></label>
+      <label>Theme<select id="l_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="map">Parchment (old map)</option><option value="board">Whiteboard (sticky notes)</option><option value="xmas">Christmas</option></select></label>
       <label>Font<select id="l_font"><option value="theme">The theme’s own</option><option value="system">Standard (always)</option></select></label>
       <label>Accent<select id="l_accent"><option value="amber">Amber</option><option value="teal">Teal</option><option value="blue">Blue</option><option value="rose">Rose</option><option value="green">Green</option></select></label>
       <label>Card size<select id="l_size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
@@ -617,6 +668,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <select id="c_vmop"></select>
     <label for="c_vmap">Map picture</label>
     <select id="c_vmap"></select>
+    <label for="c_vbat">Battery sensor</label>
+    <select id="c_vbat"></select>
+    <label for="c_vroom">Current room sensor</label>
+    <select id="c_vroom"></select>
   </div>
   <label for="c_vis">Visibility</label>
   <select id="c_vis"><option value="0">Shown</option><option value="1">Hidden</option></select>
@@ -626,13 +681,35 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div class="ch"><button class="btn" id="calm_prev">&lsaquo;</button><b id="calm_t" style="text-align:center"></b><button class="btn" id="calm_next">&rsaquo;</button></div>
   <div id="mg"></div>
   <div id="calm_list"></div>
-  <div class="row"><button class="btn" id="calm_today">Today</button><button class="btn go" id="calm_close">Close</button></div>
+  <div class="row"><button class="btn" id="calm_today">Today</button><button class="btn" id="calm_add" style="display:none">+ Add event</button><button class="btn go" id="calm_close">Close</button></div>
+</div></div>
+<div id="cae" class="modal"><div class="box">
+  <h2>Add event</h2>
+  <label for="cae_title">Title</label>
+  <input id="cae_title" type="text" autocomplete="off">
+  <label for="cae_cal">Calendar</label>
+  <select id="cae_cal"></select>
+  <div class="two"><div><label for="cae_date">Date</label><input id="cae_date" type="date"></div>
+    <div><label for="cae_allday">All day</label><select id="cae_allday"><option value="0">No</option><option value="1">Yes</option></select></div></div>
+  <div class="two" id="cae_times"><div><label for="cae_start">Starts</label><input id="cae_start" type="time"></div>
+    <div><label for="cae_end">Ends</label><input id="cae_end" type="time"></div></div>
+  <label for="cae_loc">Location (optional)</label>
+  <input id="cae_loc" type="text" autocomplete="off">
+  <label for="cae_notes">Notes (optional)</label>
+  <textarea id="cae_notes"></textarea>
+  <p id="cae_msg" class="evl"></p>
+  <div class="row"><button class="btn" id="cae_cancel">Cancel</button><button class="btn go" id="cae_save">Add event</button></div>
 </div></div>
 <div id="calsel" class="modal"><div class="box">
   <h2>Calendars</h2>
   <p>Choose which calendars appear on the dashboard.</p>
   <div id="calsel_l"></div>
   <div class="row"><button class="btn go" id="calsel_done">Done</button></div>
+</div></div>
+<div id="xm" class="modal"><div class="box">
+  <h2 id="xm_t"></h2>
+  <p id="xm_p"></p>
+  <div class="row"><button class="btn" id="xm_no"></button><button class="btn go" id="xm_yes"></button></div>
 </div></div>
 <div id="bk" class="modal"><div class="box">
   <h2>Backup / restore</h2>
@@ -730,9 +807,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="td_list"></div>
   <p class="evl" id="td_m"></p>
 </div></div>
-<div id="mpl" class="modal"><div class="box wide">
-  <div class="ch"><b>Media</b><button class="btn go" id="mpl_close">Close</button></div>
+<div id="mpl" class="modal"><div class="box wide" id="mpl_box">
+  <div class="ch"><div id="mpl_tabs" class="mpx-tabs"></div><button class="btn go" id="mpl_close">Close</button></div>
   <div id="mpl_b"></div>
+</div></div>
+<div id="ms" class="modal"><div class="box wide">
+  <div class="ch"><b id="ms_t">Search</b><button class="btn go" id="ms_close">Close</button></div>
+  <div class="msr"><input id="ms_q" type="search" placeholder="Song, artist, album or playlist" autocapitalize="off" autocorrect="off"><button class="btn go" id="ms_go">Search</button></div>
+  <div id="ms_types"></div>
+  <p class="evl" id="ms_m"></p>
+  <div id="ms_l"></div>
 </div></div>
 <div id="mq" class="modal"><div class="box">
   <div class="ch"><b id="mq_t">Queue</b><button class="btn go" id="mq_close">Close</button></div>
@@ -766,7 +850,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-04d';
+  var BUILD = '2026-12-06e';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -850,10 +934,42 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
     var mons = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     $('date').textContent = days[d.getDay()] + ' ' + d.getDate() + ' ' + mons[d.getMonth()];
+    var countdown = xmasCountdown(d);
+    if (countdown) { $('date').appendChild(document.createTextNode(' \u00B7 ')); $('date').appendChild(el('span', 'xmc', countdown)); }
     var mk = h + ':' + m;
     if (S.lastMin !== mk) {
-      S.lastMin = mk;
+      S.lastMin = mk; xmasAsk(d);
       if (S.cals.length) { if (S.calDay && S.calDay !== dkey(sod(d))) { refreshMain(); } else if (!S.dimOn) { renderCal(); } }
+    }
+  }
+
+  /* ---------- Christmas theme: countdown on the clock line, and a yearly question to switch the theme on (December) and off (January) ----------
+     Each question is asked once a year on each device. The answers are kept only on this device (ha_xmas), not in the layout or saved layouts. */
+  function xmasCountdown(d) {
+    if (!S.layout || S.layout.theme !== 'xmas') { return ''; }
+    var daysLeft = Math.round((new Date(d.getFullYear(), 11, 25) - sod(d)) / 86400000);
+    if (daysLeft === 0) { return '\uD83C\uDF84 Merry Christmas!'; }
+    if (daysLeft < 0) { return ''; }
+    return '\uD83C\uDF84 ' + daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' to Christmas';
+  }
+  function xmasAsk(d) {
+    if (!S.token || !S.layout || S.edit || $('xm').style.display === 'block') { return; }
+    var asked = {}, year = d.getFullYear(), month = d.getMonth(), isOn = S.layout.theme === 'xmas';
+    try { asked = JSON.parse(store('ha_xmas') || '{}') || {}; } catch (e) {}
+    function answer(key, newTheme) {
+      asked[key] = year; store('ha_xmas', JSON.stringify(asked)); $('xm').style.display = 'none';
+      if (newTheme) { S.layout.theme = newTheme; saveAll(); applyLayout(); render(); tick(); }
+    }
+    function show(title, text, noText, yesText, key, newTheme) {
+      $('xm_t').textContent = title; $('xm_p').textContent = text; $('xm_no').textContent = noText; $('xm_yes').textContent = yesText;
+      $('xm_no').onclick = function () { answer(key, null); };
+      $('xm_yes').onclick = function () { if (key === 'on') { asked.prev = S.layout.theme; } answer(key, newTheme); };
+      $('xm').style.display = 'block';
+    }
+    if (month === 11 && d.getDate() <= 25 && !isOn && !(asked.on >= year)) {
+      show('\uD83C\uDF84 It\'s December!', 'Switch to the Christmas theme? You can change it any time in Edit, under Look.', 'Not now', 'Switch on', 'on', 'xmas');
+    } else if (month === 0 && isOn && !(asked.off >= year)) {
+      show('Happy New Year!', 'Switch the Christmas theme off?', 'Keep it', 'Switch off', 'off', asked.prev && asked.prev !== 'xmas' ? asked.prev : 'dark');
     }
   }
 
@@ -920,6 +1036,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     if (d === 'scene' || d === 'script' || d === 'button') { return 'Tap to run'; }
     if (d === 'todo') { return s.state + ' to do'; }
+    if (d === 'vacuum') { return [s.state.charAt(0).toUpperCase() + s.state.slice(1).replace(/_/g, ' ')].concat(vacStatus(s)).join(' \u00B7 '); }
     return s.state.charAt(0).toUpperCase() + s.state.slice(1).replace(/_/g, ' ');
   }
   function isOn(s) {
@@ -1107,6 +1224,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (!DOM[dom(id)] || isHidden(id)) { continue; }
       a = prev[id]; b = cur[id];
       if (!a || a.state !== b.state || a.last_updated !== b.last_updated) { return true; }
+      if (dom(id) === 'vacuum') {
+        var linked = vacLinked(id), j;
+        for (j = 0; j < linked.length; j++) { a = prev[linked[j]]; b = cur[linked[j]]; if (!a || !b || a.state !== b.state) { return true; } }
+      }
     }
     ids = Object.keys(prev);
     for (i = 0; i < ids.length; i++) { id = ids[i]; if (DOM[dom(id)] && !isHidden(id) && !cur[id]) { return true; } }
@@ -1209,14 +1330,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var L = S.layout;
     vis('camhold', L.camauto);
     vis('calmode', L.cal); vis('caltext', L.cal); vis('wk', L.cal); vis('wx', L.cal);
-    vis('glname', L.style === 'glance'); vis('accent', L.theme !== 'map' && L.theme !== 'board'); vis('font', L.theme === 'map' || L.theme === 'board');
+    vis('glname', L.style === 'glance'); vis('accent', L.theme !== 'map' && L.theme !== 'board' && L.theme !== 'xmas'); vis('font', L.theme === 'map' || L.theme === 'board');
     ['dimlvl', 'dimfrom', 'dimto', 'dimwake', 'dimEnt', 'wakeEnt'].forEach(function (k) { vis(k, L.dim); });
   }
   function applyLayout() {
     var L = S.layout, r = document.documentElement, a = ACC[L.accent] || ACC.amber, g = $('grid');
     r.style.setProperty('--cs', String(CAL_SCALE[L.caltext] || 1));
-    r.className = (L.theme === 'light' ? 'light' : (L.theme === 'map' ? 'map' : (L.theme === 'board' ? 'board' : ''))) + (L.font === 'system' ? ' sf' : '');
-    if (L.theme === 'map' || L.theme === 'board') { r.style.removeProperty('--on'); r.style.removeProperty('--ink'); }      // these themes have their own colours
+    r.className = (L.theme === 'light' ? 'light' : (L.theme === 'map' ? 'map' : (L.theme === 'board' ? 'board' : (L.theme === 'xmas' ? 'light xmas' : '')))) + (L.font === 'system' ? ' sf' : '');   // Christmas builds on Light
+    if (L.theme === 'map' || L.theme === 'board' || L.theme === 'xmas') { r.style.removeProperty('--on'); r.style.removeProperty('--ink'); }      // these themes have their own colours
     else { r.style.setProperty('--on', a[0]); r.style.setProperty('--ink', a[1]); }
     g.style.gridTemplateColumns = 'repeat(auto-fill,minmax(' + SIZES[L.size] + 'px,1fr))';
     g.style.fontSize = TEXT[L.text] + 'px';
@@ -1390,6 +1511,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       vcLoadAreas(function () { if (S.editId === id) { vcaDraw(); } });
       fillEnts($('c_vmop'), c.vcMop, ['select', 'input_select'], null, 'Automatic: ' + (fv.mop && !c.vcMop ? nameOf(S.states[fv.mop]) : (c.vcMop ? 'found none' : 'none found')));
       fillEnts($('c_vmap'), c.vcMap, ['image', 'camera'], null, 'Automatic: ' + (fv.map && !c.vcMap ? nameOf(S.states[fv.map]) : (c.vcMap ? 'found none' : 'none found')));
+      fillEnts($('c_vbat'), c.vcBattery, ['sensor'], ['battery'], 'Automatic: ' + (fv.battery && !c.vcBattery ? nameOf(S.states[fv.battery]) : (c.vcBattery ? 'found none' : 'the vacuum\'s own level, if it has one')));
+      fillEnts($('c_vroom'), c.vcRoom, ['sensor'], null, 'Automatic: ' + (fv.room && !c.vcRoom ? nameOf(S.states[fv.room]) : (c.vcRoom ? 'found none' : 'none found')));
     }
     var sf = STATEFUL.indexOf(d) > -1;
     $('c_icon2').value = c.iconOff || ''; $('ic_res2').innerHTML = '';
@@ -1430,6 +1553,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (vk.length) { c.vcAreas = vk; }
       if ($('c_vmop').value) { c.vcMop = $('c_vmop').value; }
       if ($('c_vmap').value) { c.vcMap = $('c_vmap').value; }
+      if ($('c_vbat').value) { c.vcBattery = $('c_vbat').value; }
+      if ($('c_vroom').value) { c.vcRoom = $('c_vroom').value; }
     }
     var tr = $('c_trig').value;
     if (tr && dom(id) === 'camera') { c.trig = tr; }
@@ -2029,7 +2154,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       else { sub = stateText(s); }
       g.appendChild(el('div', 'tgt', sub));
       h.appendChild(g);
-    } else { g.appendChild(el('div', 'nm', nameOf(s))); g.appendChild(el('div', 'st', stateText(s))); h.appendChild(g); }
+    } else { g.appendChild(el('div', 'nm', nameOf(s))); g.appendChild(el('div', d === 'vacuum' ? 'st vst' : 'st', stateText(s))); h.appendChild(g); }
     if (!ok) { return h; }
     if (d === 'vacuum' && mod) {
       var acts = vacActions(s), main = null;
@@ -2055,17 +2180,38 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // the mop intensity select and the map picture belong to the same device, so they share the vacuum's name: vacuum.s7 -> select.s7_mop_intensity, image.s7_map.
   // A choice made in the card editor wins.
   function vcFind(id) {
-    var c = card(id), pre = id.split('.')[1], r = { mop: null, map: null }, ids = Object.keys(S.states), i, x, d, o;
+    var c = card(id), pre = id.split('.')[1], r = { mop: null, map: null, battery: null, room: null }, ids = Object.keys(S.states), i, x, d, o, st;
     if (c.vcMop && S.states[c.vcMop]) { r.mop = c.vcMop; }
     if (c.vcMap && S.states[c.vcMap]) { r.map = c.vcMap; }
+    if (c.vcBattery && S.states[c.vcBattery]) { r.battery = c.vcBattery; }
+    if (c.vcRoom && S.states[c.vcRoom]) { r.room = c.vcRoom; }
+    if (!r.room && S.states['sensor.' + pre + '_current_room']) { r.room = 'sensor.' + pre + '_current_room'; }   // Roborock's name
     for (i = 0; i < ids.length; i++) {
       x = ids[i]; d = dom(x); o = x.split('.')[1];
       if (o !== pre && o.indexOf(pre + '_') !== 0) { continue; }
       if (!r.mop && d === 'select' && /mop.*(intens|water|humid|wet|level)|water.*(flow|level|volume)/.test(o)) { r.mop = x; }
       if (!r.map && (d === 'image' || d === 'camera') && o.indexOf('map') > -1) { r.map = x; }
+      if (d !== 'sensor') { continue; }
+      st = S.states[x];
+      if (!r.battery && o.indexOf('battery') > -1 && isFinite(parseFloat(st.state))) { r.battery = x; }
+      // a loose match for other brands; a number (e.g. "rooms cleaned") is never a room
+      if (!r.room && o.indexOf('room') > -1 && !isFinite(parseFloat(st.state))) { r.room = x; }
     }
     return r;
   }
+  // battery and current room for the vacuum's state line, e.g. ["\uD83D\uDD0B 85%", "Kitchen"]; missing ones are left out
+  function vacStatus(s) {
+    var f = vcFind(s.entity_id), out = [], level = null, bs, rs;
+    bs = f.battery && S.states[f.battery];
+    if (bs && isFinite(parseFloat(bs.state))) { level = Math.round(parseFloat(bs.state)); }
+    else if ((s.attributes || {}).battery_level !== undefined && s.attributes.battery_level !== null) { level = Math.round(s.attributes.battery_level); }
+    if (level !== null) { out.push('\uD83D\uDD0B\u00A0' + level + '%'); }
+    rs = f.room && S.states[f.room];
+    if (rs && rs.state && rs.state !== 'unknown' && rs.state !== 'unavailable' && !isFinite(parseFloat(rs.state))) { out.push(rs.state); }
+    return out;
+  }
+  // the entities a vacuum's state line reads, so a change in them redraws the card even when they are hidden
+  function vacLinked(id) { var f = vcFind(id); return [f.battery, f.room].filter(function (x) { return x; }); }
   // one tappable area: its Home Assistant icon (when the mdi font is loaded) above its name
   function areaChip(ar, on, fn) {
     var c = el('div', on ? 'ach cur' : 'ach');
@@ -2187,7 +2333,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (a.entity_picture) { var im = document.createElement('img'); im.alt = ''; im.src = (a.entity_picture.charAt(0) === '/' ? S.url : '') + a.entity_picture; art.appendChild(im); } else { art.textContent = '\u266A'; }
       tx = el('div', 'tx'); tx.appendChild(el('b', '', a.media_title || nameOf(s))); tx.appendChild(el('span', '', (a.media_artist ? a.media_artist + ' \u00B7 ' : '') + nameOf(s)));
       bar.appendChild(art); bar.appendChild(tx);
-      var open = function () { openDet(cur); }; art.addEventListener('click', open); tx.addEventListener('click', open);
+      var open = function () { openMpl(cur); }; art.addEventListener('click', open); tx.addEventListener('click', open);
       if (vis.length > 1) {
         sw = el('button', 'rb sm sw', (vis.indexOf(cur) + 1) + '/' + vis.length); sw.setAttribute('aria-label', 'Next player');
         sw.addEventListener('click', function (e) { e.stopPropagation(); S.barCur = vis[(vis.indexOf(cur) + 1) % vis.length]; barUpdate(); });
@@ -2206,6 +2352,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (side !== 'off' && !S.edit) {
       if (mp.length) { list.push('mb'); }
       if (tl.length) { list.push('td'); }
+      if (S.layout.cal && S.cals.length) { list.push('cal'); }
     }
     if (!list.length) { b.style.display = 'none'; document.body.classList.remove('hasbub'); return; }
     for (i = 0; i < tl.length; i++) { cnt += parseInt(S.states[tl[i]].state, 10) || 0; }
@@ -2215,31 +2362,240 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       b.setAttribute('data-sig', sig); b.innerHTML = ''; b.className = side;
       list.forEach(function (k) {
         var x = el('button', 'bb' + (k === 'mb' && playing ? ' on' : ''));
-        x.setAttribute('aria-label', k === 'mb' ? 'Media' : 'To-do lists');
-        if (useMdi()) { x.appendChild(el('i', 'mdi mdi-' + (k === 'mb' ? 'music' : 'format-list-checks'))); } else { x.textContent = k === 'mb' ? '\u266A' : '\u2611'; }
+        var look = { mb: ['Media', 'music', '\u266A'], td: ['To-do lists', 'format-list-checks', '\u2611'], cal: ['Calendar', 'calendar-month', '\uD83D\uDCC5'] }[k];
+        x.setAttribute('aria-label', look[0]);
+        if (useMdi()) { x.appendChild(el('i', 'mdi mdi-' + look[1])); } else { x.textContent = look[2]; }
         if (k === 'td' && cnt) { x.appendChild(el('b', '', String(cnt))); }
-        x.addEventListener('click', function () { if (k === 'mb') { openMpl(); } else { openTd(tdIds()); } });
+        x.addEventListener('click', function () { if (k === 'mb') { openMpl(); } else if (k === 'td') { openTd(tdIds()); } else { openMonth(new Date()); } });
         b.appendChild(x);
       });
     }
     b.style.display = '-webkit-flex'; b.style.display = 'flex'; document.body.classList.add('hasbub');
   }
 
-  // media pop-up: every chosen player as a card, playing ones first
-  function mplSig() {
-    return mbIds().map(function (id) { var s = S.states[id], a = s.attributes || {}; return [id, s.state, a.media_title, a.media_artist, a.volume_level, a.is_volume_muted, a.source, a.shuffle, a.repeat].join('~'); }).join('|');
+  /* ---------- media pop-up: one player at a time (tabs to switch), cover art, progress, shuffle / repeat ----------
+     Redrawn only when something shown changes (mplSig). While open and playing, a one-second timer moves only the progress bar.
+     The tint is the cover art's average colour, worked out once per picture from an 8 x 8 copy; when the picture cannot be read there is no tint. */
+  var MPX = { shuffle: 32768, repeat: 262144, mute: 8, source: 2048 };   // more supported_features bits
+  function mplOrder() {
+    return mbIds().sort(function (x, y) { return (S.states[x].state === 'playing' ? 0 : 1) - (S.states[y].state === 'playing' ? 0 : 1) || byName(x, y); });
   }
-  function openMpl() { S.mpl = true; S.mplSig = ''; $('mpl').style.display = 'block'; mplDraw(true); }
-  function closeMpl() { S.mpl = false; $('mpl').style.display = 'none'; $('mpl_b').innerHTML = ''; }
+  function mplSig() {
+    var cur = S.mplCur && S.states[S.mplCur], a = cur ? cur.attributes || {} : {};
+    return mplOrder().join(',') + '|' + S.mplCur + '|' + (cur ? cur.state : '') + '|' + [a.media_title, a.media_artist, a.media_album_name, a.app_name, a.entity_picture, a.volume_level, a.is_volume_muted,
+      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.mplTint || '') + '|' + (S.maEntry[S.mplCur] || '') + '|' + (useMdi() ? 1 : 0);
+  }
+  function openMpl(id) {
+    var ids = mplOrder();
+    S.mplCur = id && ids.indexOf(id) > -1 ? id : ids[0];
+    S.mpl = true; S.mplSig = ''; $('mpl').style.display = 'block'; mplDraw(true);
+    clearInterval(S.mplTimer); S.mplTimer = setInterval(mplProgress, 1000);
+  }
+  function closeMpl() { S.mpl = false; clearInterval(S.mplTimer); S.mplTimer = 0; $('mpl').style.display = 'none'; $('mpl_b').innerHTML = ''; }
+  // where the track is now: HA gives the position at a moment in time, so add the time since then while playing
+  function mplPosition(s) {
+    var a = s.attributes || {}, pos = a.media_position, at;
+    if (typeof pos !== 'number') { return null; }
+    if (s.state === 'playing' && a.media_position_updated_at) {
+      at = Date.parse(String(a.media_position_updated_at).replace(/(\.\d{3})\d+/, '$1'));   // iOS 12 cannot read six decimal places
+      if (isFinite(at)) { pos += (new Date().getTime() - at) / 1000; }
+    }
+    return a.media_duration ? Math.min(pos, a.media_duration) : pos;
+  }
+  function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + two(t % 60); }
+  function mplProgress() {
+    var s = S.mplCur && S.states[S.mplCur], fill = $('mpx_fill'), dur, pos;
+    if (!s || !fill || document.hidden) { return; }
+    dur = (s.attributes || {}).media_duration; pos = mplPosition(s);
+    if (pos === null || !dur) { return; }
+    fill.style.width = Math.round(pos / dur * 1000) / 10 + '%';
+    $('mpx_pos').textContent = mmss(pos); $('mpx_dur').textContent = mmss(dur);
+  }
+  function mplPicUrl(a) { return a.entity_picture ? (a.entity_picture.charAt(0) === '/' ? S.url : '') + a.entity_picture : ''; }
+  // average colour of the cover art, worked out once per picture (null when it cannot be read)
+  S.mplTints = {};
+  function mplTintFor(url) {
+    if (!url || S.mplTints.hasOwnProperty(url)) { return S.mplTints[url] || null; }
+    S.mplTints[url] = null;
+    var headers = url.indexOf(S.url) === 0 ? { 'Authorization': 'Bearer ' + S.token } : {};
+    fetch(url, { headers: headers }).then(function (r) { if (!r.ok) { throw new Error('http'); } return r.blob(); }).then(function (blob) {
+      var img = new Image(), blobUrl = URL.createObjectURL(blob);
+      img.onload = function () {
+        try {
+          var c = document.createElement('canvas'), ctx, px, i, rgb = [0, 0, 0];
+          c.width = 8; c.height = 8; ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 8, 8);
+          px = ctx.getImageData(0, 0, 8, 8).data;
+          for (i = 0; i < px.length; i += 4) { rgb[0] += px[i]; rgb[1] += px[i + 1]; rgb[2] += px[i + 2]; }
+          S.mplTints[url] = Math.round(rgb[0] / 64) + ',' + Math.round(rgb[1] / 64) + ',' + Math.round(rgb[2] / 64);
+        } catch (e) {}
+        URL.revokeObjectURL(blobUrl);
+        if (S.mpl) { mplDraw(false); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(blobUrl); };
+      img.src = blobUrl;
+    }).catch(function () {});
+    return null;
+  }
   function mplDraw(force) {
-    var b = $('mpl_b'), ids = mbIds(), sig = mplSig(), prev = S.curCols;
+    var b = $('mpl_b'), ids = mplOrder(), box = $('mpl_box'), tabs = $('mpl_tabs'), sig, s, a, f, st, k;
+    if (S.drag) { return; }                                                  // never redraw under a finger on the volume slider
+    if (ids.indexOf(S.mplCur) < 0) { S.mplCur = ids[0]; }
+    s = S.mplCur && S.states[S.mplCur]; a = s ? s.attributes || {} : {};
+    S.mplTint = mplTintFor(mplPicUrl(a));
+    sig = mplSig();
     if (!force && sig === S.mplSig) { return; }
-    S.mplSig = sig; b.innerHTML = '';
-    if (!ids.length) { b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit, under Media bar and bubbles.')); return; }
-    ids.sort(function (x, y) { return (S.states[x].state === 'playing' ? 0 : 1) - (S.states[y].state === 'playing' ? 0 : 1) || byName(x, y); });
-    S.curCols = 1;
-    ids.forEach(function (id) { var t = makeTile(S.states[id], true); t.className += ' mplt'; b.appendChild(t); b.appendChild(mqNode(id)); });
-    S.curCols = prev;
+    S.mplSig = sig; b.innerHTML = ''; tabs.innerHTML = '';
+    box.style.background = S.mplTint ? 'linear-gradient(to bottom,rgba(' + S.mplTint + ',.45),rgba(' + S.mplTint + ',.08) 70%),var(--panel)' : '';
+    if (!s) { tabs.appendChild(el('b', '', 'Media')); b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit, under Media bar and bubbles.')); return; }
+    if (ids.length > 1) {
+      ids.forEach(function (id) {
+        var t = el('span', 'tab' + (id === S.mplCur ? ' sel' : ''), nameOf(S.states[id]) + (S.states[id].state === 'playing' ? ' ♪' : ''));
+        t.addEventListener('click', function () { S.mplCur = id; mplDraw(true); });
+        tabs.appendChild(t);
+      });
+    } else { tabs.appendChild(el('b', '', nameOf(s))); }
+    f = a.supported_features; st = s.state;
+    function has(bit) { return featHas(f, bit); }
+    function svc(name, data) { var d = { entity_id: s.entity_id }; for (k in (data || {})) { d[k] = data[k]; } call('media_player/' + name, d); }
+    var active = st === 'playing' || st === 'paused' || st === 'buffering', off = st === 'off' || st === 'standby' || st === 'unavailable';
+    var wrap = el('div', 'mpx'), art = el('div', 'mpx-art'), info = el('div', 'mpx-info'), url = mplPicUrl(a);
+    if (url) { var im = document.createElement('img'); im.alt = ''; im.src = url; art.appendChild(im); } else { art.textContent = '♪'; }
+    wrap.appendChild(art);
+    info.appendChild(el('div', 'mpx-title', off ? nameOf(s) : (a.media_title || (active ? nameOf(s) : 'Nothing playing'))));
+    if (a.media_artist || a.media_series_title) { info.appendChild(el('div', 'mpx-artist', a.media_artist || a.media_series_title)); }
+    var sub = [a.media_album_name, a.app_name || a.source, off ? 'Off' : (st === 'paused' ? 'Paused' : '')].filter(function (x) { return x; });
+    if (sub.length) { info.appendChild(el('div', 'mpx-sub', sub.join(' · '))); }
+    if (active && a.media_duration) {
+      var prog = el('div', 'mpx-prog'), track = el('div', 'mpx-track'), fill = el('div', 'mpx-fill'), times = el('div', 'mpx-times');
+      fill.id = 'mpx_fill'; track.appendChild(fill); prog.appendChild(track);
+      var t1 = el('span', '', ''), t2 = el('span', '', ''); t1.id = 'mpx_pos'; t2.id = 'mpx_dur'; times.appendChild(t1); times.appendChild(t2); prog.appendChild(times);
+      info.appendChild(prog);
+    }
+    if (active) {
+      var ctl = el('div', 'mpx-ctl'), btn;
+      if (has(MPX.shuffle) && a.shuffle !== undefined) {
+        btn = rbtn(a.shuffle ? 'lit' : 'off', a.shuffle ? 'shuffle-variant' : 'shuffle-disabled', '⇄', a.shuffle ? 'Shuffle is on' : 'Shuffle is off', function () { svc('shuffle_set', { shuffle: !a.shuffle }); });
+        ctl.appendChild(btn);
+      }
+      if (has(MP.prev)) { ctl.appendChild(rbtn('', 'skip-previous', '⏮', 'Previous', function () { svc('media_previous_track'); })); }
+      if (st === 'playing' && has(MP.pause)) { ctl.appendChild(rbtn('pri', 'pause', '❚❚', 'Pause', function () { svc('media_pause'); })); }
+      else if (has(MP.play)) { ctl.appendChild(rbtn('pri', 'play', '▶', 'Play', function () { svc('media_play'); })); }
+      if (has(MP.next)) { ctl.appendChild(rbtn('', 'skip-next', '⏭', 'Next', function () { svc('media_next_track'); })); }
+      if (has(MPX.repeat) && a.repeat !== undefined) {
+        var nextRepeat = { off: 'all', all: 'one', one: 'off' }[a.repeat] || 'off';
+        btn = rbtn(a.repeat === 'off' ? 'off' : 'lit', a.repeat === 'one' ? 'repeat-once' : (a.repeat === 'off' ? 'repeat-off' : 'repeat'), a.repeat === 'one' ? '↻1' : '↻',
+          'Repeat: ' + a.repeat, function () { svc('repeat_set', { repeat: nextRepeat }); });
+        ctl.appendChild(btn);
+      }
+      info.appendChild(ctl);
+    }
+    if (!off && has(MP.vol) && typeof a.volume_level === 'number') {
+      var vol = el('div', 'mpx-vol'), r = document.createElement('input');
+      if (has(MPX.mute) && a.is_volume_muted !== undefined) {
+        vol.appendChild(rbtn('sm', a.is_volume_muted ? 'volume-off' : 'volume-high', a.is_volume_muted ? '🔇' : '🔊', a.is_volume_muted ? 'Unmute' : 'Mute', function () { svc('volume_mute', { is_volume_muted: !a.is_volume_muted }); }));
+      }
+      r.type = 'range'; r.min = 0; r.max = 100; r.value = Math.round(a.volume_level * 100);
+      r.addEventListener('touchstart', function () { S.drag = true; });
+      r.addEventListener('touchend', function () { S.drag = false; });
+      r.addEventListener('change', function () { S.drag = false; svc('volume_set', { volume_level: parseInt(r.value, 10) / 100 }); });
+      vol.appendChild(r); info.appendChild(vol);
+    }
+    var more = el('div', 'mpx-more'), entry = maEntryFor(s.entity_id);
+    if (entry) { var sb = el('button', 'btn', 'Search'); sb.addEventListener('click', function () { openMs(s.entity_id); }); more.appendChild(sb); }
+    if (featHas(f, MP.browse) && f !== undefined && f !== null) { var bb = el('button', 'btn', 'Browse'); bb.addEventListener('click', function () { mbOpen(s.entity_id); }); more.appendChild(bb); }
+    if (has(MPX.source) && a.source_list && a.source_list.length) {
+      var sel = document.createElement('select'), none = document.createElement('option');
+      none.value = ''; none.textContent = 'Source'; sel.appendChild(none);
+      a.source_list.forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = x; sel.appendChild(o); });
+      sel.value = a.source || '';
+      sel.addEventListener('change', function () { if (sel.value) { svc('select_source', { source: sel.value }); } });
+      more.appendChild(sel);
+    }
+    if (off && has(MP.on)) { var on = el('button', 'btn go', 'Turn on'); on.addEventListener('click', function () { svc('turn_on'); }); more.appendChild(on); }
+    if (!off && (active || a.app_name) && has(MP.off)) { var tf = el('button', 'btn', a.app_name !== undefined ? 'Stop casting' : 'Turn off'); tf.addEventListener('click', function () { svc('turn_off'); }); more.appendChild(tf); }
+    if (more.childNodes.length) { info.appendChild(more); }
+    if (!off) { info.appendChild(mqNode(s.entity_id)); }
+    wrap.appendChild(info); b.appendChild(wrap);
+    mplProgress();
+  }
+
+  /* ---------- Music Assistant search: music_assistant.search with library_only off, so it looks through Spotify and the
+     other music services too, not just the library. It needs the player's Music Assistant config entry, read once per player
+     with a template (config_entry_id); players from other integrations get no Search button. ---------- */
+  S.maEntry = {};
+  function maEntryFor(id) {
+    if (S.maEntry.hasOwnProperty(id)) { return S.maEntry[id]; }
+    S.maEntry[id] = '';
+    var tpl = "{% set e = config_entry_id('" + id + "') %}{{ e if e and config_entry_attr(e, 'domain') == 'music_assistant' else '' }}";
+    integRender(function (txt) {
+      S.maEntry[id] = txt ? String(txt).replace(/\s+/g, '') : '';
+      if (S.maEntry[id] && S.mpl) { mplDraw(false); }
+    }, tpl);
+    return '';
+  }
+  // a service call that reports Home Assistant's own error text; resolves with the service response, if any
+  function haPost(service, data, wantResponse) {
+    return fetch(S.url + '/api/services/' + service + (wantResponse ? '?return_response' : ''), { method: 'POST', headers: { 'Authorization': 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) {
+        if (r.ok) { return r.json().then(function (j) { return j && j.service_response; }, function () { return null; }); }
+        return r.text().then(function (x) { var m = ''; try { m = JSON.parse(x).message || ''; } catch (e) {} throw new Error(m || ('HTTP ' + r.status)); });
+      });
+  }
+  var MS_TYPES = [{ k: '', n: 'All' }, { k: 'track', n: 'Songs', g: 'tracks' }, { k: 'artist', n: 'Artists', g: 'artists' }, { k: 'album', n: 'Albums', g: 'albums' }, { k: 'playlist', n: 'Playlists', g: 'playlists' }];
+  function openMs(id) {
+    S.ms = { id: id, type: S.ms ? S.ms.type : '', gen: 0 };
+    $('ms_t').textContent = 'Search · ' + nameOf(S.states[id]); $('ms_m').textContent = ''; $('ms_l').innerHTML = '';
+    msTypes(); $('ms').style.display = 'block';
+    if ($('ms_q').value) { msSearch(); } else { try { $('ms_q').focus(); } catch (e) {} }
+  }
+  function closeMs() { S.ms = null; $('ms').style.display = 'none'; $('ms_l').innerHTML = ''; }
+  function msTypes() {
+    var box = $('ms_types'); box.innerHTML = '';
+    MS_TYPES.forEach(function (t) {
+      var x = el('span', 'tab' + (S.ms.type === t.k ? ' sel' : ''), t.n);
+      x.addEventListener('click', function () { S.ms.type = t.k; msTypes(); if ($('ms_q').value) { msSearch(); } });
+      box.appendChild(x);
+    });
+  }
+  function msSearch() {
+    var M = S.ms, q = $('ms_q').value.replace(/^\s+|\s+$/g, ''), data, gen;
+    if (!M || !q) { return; }
+    try { $('ms_q').blur(); } catch (e) {}
+    data = { config_entry_id: S.maEntry[M.id], name: q, limit: 8, library_only: false };
+    if (M.type) { data.media_type = [M.type]; }
+    gen = ++M.gen; $('ms_m').textContent = 'Searching\u2026'; $('ms_l').innerHTML = '';
+    haPost('music_assistant/search', data, true).then(function (res) {
+      if (S.ms !== M || M.gen !== gen) { return; }
+      var L = $('ms_l'), count = 0;
+      $('ms_m').textContent = '';
+      MS_TYPES.forEach(function (t) {
+        var items = t.g && res && res[t.g];
+        if (!items || !items.length || (M.type && M.type !== t.k)) { return; }
+        if (!M.type) { L.appendChild(el('h4', '', t.n)); }
+        items.forEach(function (it) { L.appendChild(msRow(M, it, t.k)); count++; });
+      });
+      if (!count) { $('ms_m').textContent = 'Nothing found for \u201C' + q + '\u201D.'; }
+    }).catch(function (e) { if (S.ms === M && M.gen === gen) { $('ms_m').textContent = 'Home Assistant said: ' + e.message; } });
+  }
+  function msRow(M, it, type) {
+    var row = el('div', 'mbr'), thumb = el('div', 'mbt'), name = el('div', 'mbn', it.name || '?'), who = '';
+    var pic = it.image && (typeof it.image === 'string' ? it.image : it.image.path || it.image.url);
+    if (pic && /^https?:/.test(pic)) { var im = document.createElement('img'); im.alt = ''; im.src = pic; thumb.appendChild(im); } else { thumb.textContent = type === 'artist' ? '\u263A' : '\u266A'; }
+    if (it.artists && it.artists.length) { who = it.artists.map(function (x) { return x.name; }).join(', '); }
+    if (it.album && it.album.name && type === 'track') { who += (who ? ' \u00B7 ' : '') + it.album.name; }
+    if (who) { name.appendChild(el('small', '', who)); }
+    row.appendChild(thumb); row.appendChild(name);
+    function send(enqueue, doneText) {
+      $('ms_m').textContent = 'Sending\u2026';
+      haPost('music_assistant/play_media', { entity_id: M.id, media_id: it.uri, media_type: it.media_type || type, enqueue: enqueue }, false)
+        .then(function () { if (S.ms === M) { $('ms_m').textContent = doneText + ': ' + (it.name || ''); } setTimeout(poll, 800); S.mq = {}; })
+        .catch(function (e) { if (S.ms === M) { $('ms_m').textContent = 'Home Assistant said: ' + e.message; } });
+    }
+    var play = el('button', 'mbp go', 'Play'), add = el('button', 'mbp', '+ Queue');
+    play.addEventListener('click', function () { send('play', 'Playing'); });
+    add.addEventListener('click', function () { send('add', 'Added to the queue'); });
+    row.appendChild(play); row.appendChild(add);
+    return row;
   }
 
   // Music Assistant queue: "up next" under a player, and the whole queue in a pop-up when the server gives it.
@@ -2614,7 +2970,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     r.addEventListener('change', function () { S.slDrag = false; S.drag = false; slSend(r.value); });
     $('sl_close').addEventListener('click', closeSl);
     $('vc_close').addEventListener('click', closeVc);
-    $('td_close').addEventListener('click', closeTd); $('mpl_close').addEventListener('click', closeMpl); $('mq_close').addEventListener('click', closeMq);
+    $('td_close').addEventListener('click', closeTd); $('mpl_close').addEventListener('click', closeMpl);
+    $('ms_close').addEventListener('click', closeMs); $('ms_go').addEventListener('click', msSearch);
+    $('ms_q').addEventListener('keydown', function (e) { if (e.keyCode === 13) { msSearch(); } }); $('mq_close').addEventListener('click', closeMq);
     $('td_addb').addEventListener('click', tdAdd);
     $('td_in').addEventListener('keydown', function (e) { if (e.keyCode === 13) { tdAdd(); } });
     $('c_styling').addEventListener('change', updCust); $('c_style').addEventListener('change', updCust);
@@ -3262,8 +3620,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function loadCals() {
     api('GET', '/api/calendars').then(function (list) {
       S.cals = list.map(function (c, i) { return { id: c.entity_id, name: c.name || c.entity_id, col: CAL_COL[i % CAL_COL.length] }; });
-      renderCal(); refreshMain();
-    }).catch(function () { S.cals = []; renderCal(); });
+      renderCal(); refreshMain(); bubUpdate();
+    }).catch(function () { S.cals = []; renderCal(); bubUpdate(); });
   }
   function refreshMain() {
     if (!S.cals.length) { return; }
@@ -3496,7 +3854,54 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function openMonth(day) {
     S.mSel = sod(day); S.mY = day.getFullYear(); S.mM = day.getMonth();
+    $('calm_add').style.display = writableCals().length ? '' : 'none';
     $('calm').style.display = 'block'; loadMonth();
+  }
+  /* ---------- add a calendar event (calendar.create_event; Google Calendar and others pass it on to their own calendar) ---------- */
+  // calendars that accept new events: feature bit CREATE_EVENT (1); shown calendars first
+  function writableCals() {
+    return S.cals.filter(function (c) { var st = S.states[c.id]; return st && ((st.attributes || {}).supported_features & 1); })
+      .sort(function (x, y) { return (S.calHidden[x.id] ? 1 : 0) - (S.calHidden[y.id] ? 1 : 0); });
+  }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function dateInputValue(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function openAddEvent() {
+    var sel = $('cae_cal'), cals = writableCals(), now = new Date(), startHour = Math.min(now.getHours() + 1, 22);
+    sel.innerHTML = '';
+    cals.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });
+    if (S.caeLast && cals.some(function (c) { return c.id === S.caeLast; })) { sel.value = S.caeLast; }
+    $('cae_title').value = ''; $('cae_loc').value = ''; $('cae_notes').value = ''; $('cae_msg').textContent = '';
+    $('cae_date').value = dateInputValue(S.mSel || now); $('cae_allday').value = '0'; $('cae_times').style.display = '';
+    $('cae_start').value = two(startHour) + ':00'; $('cae_end').value = two(startHour + 1) + ':00';
+    $('cae_save').disabled = false; $('cae').style.display = 'block';
+  }
+  function saveAddEvent() {
+    var title = $('cae_title').value.replace(/^\s+|\s+$/g, ''), date = $('cae_date').value, allDay = $('cae_allday').value === '1';
+    var start = $('cae_start').value, end = $('cae_end').value, data, parts, next;
+    if (!title) { $('cae_msg').textContent = 'Give the event a title.'; return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { $('cae_msg').textContent = 'Pick a date.'; return; }
+    data = { entity_id: $('cae_cal').value, summary: title };
+    if (allDay) {
+      parts = date.split('-'); next = new Date(+parts[0], +parts[1] - 1, +parts[2] + 1);
+      data.start_date = date; data.end_date = dateInputValue(next);           // Home Assistant's all-day end date is the day after
+    } else {
+      if (!/^\d{2}:\d{2}/.test(start) || !/^\d{2}:\d{2}/.test(end)) { $('cae_msg').textContent = 'Pick a start and end time.'; return; }
+      if (end <= start) { $('cae_msg').textContent = 'The end time must be after the start time.'; return; }
+      data.start_date_time = date + ' ' + start.slice(0, 5) + ':00'; data.end_date_time = date + ' ' + end.slice(0, 5) + ':00';
+    }
+    if ($('cae_loc').value.replace(/\s+/g, '')) { data.location = $('cae_loc').value; }
+    if ($('cae_notes').value.replace(/\s+/g, '')) { data.description = $('cae_notes').value; }
+    $('cae_save').disabled = true; $('cae_msg').textContent = 'Adding\u2026';
+    fetch(S.url + '/api/services/calendar/create_event', { method: 'POST', headers: { 'Authorization': 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) {
+        if (r.ok) { return null; }
+        return r.text().then(function (x) { var m = ''; try { m = JSON.parse(x).message || ''; } catch (e) {} throw new Error(m || ('HTTP ' + r.status)); });
+      })
+      .then(function () {
+        S.caeLast = data.entity_id; $('cae').style.display = 'none';
+        S.evMonth = {}; refreshMain(); if ($('calm').style.display === 'block') { loadMonth(); }
+      })
+      .catch(function (e) { $('cae_save').disabled = false; $('cae_msg').textContent = 'Home Assistant said: ' + e.message; });
   }
   function loadMonth() {
     var key = S.mY + '-' + S.mM, c = S.evMonth[key], r = monthRange(), now = new Date().getTime();
@@ -3701,6 +4106,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('calm_next').addEventListener('click', function () { stepMonth(1); });
   $('calm_today').addEventListener('click', function () { openMonth(new Date()); });
   $('calm_close').addEventListener('click', function () { $('calm').style.display = 'none'; });
+  $('calm_add').addEventListener('click', openAddEvent);
+  $('cae_cancel').addEventListener('click', function () { $('cae').style.display = 'none'; });
+  $('cae_save').addEventListener('click', saveAddEvent);
+  $('cae_allday').addEventListener('change', function () { $('cae_times').style.display = this.value === '1' ? 'none' : ''; });
   $('cev_close').addEventListener('click', function () { $('cev').style.display = 'none'; });
   $('calsel_done').addEventListener('click', function () { $('calsel').style.display = 'none'; S.evMonth = {}; S.evMain = null; renderCal(); refreshMain(); });
   setInterval(refreshMain, 5 * 60 * 1000);
@@ -3735,7 +4144,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var c = S.cards[id] || {}, nm = have[id] ? nameOf(have[id]) : id;
       if (!have[id]) { add(id, 'card settings'); return; }
       if (c.trig && !have[c.trig]) { add(c.trig, 'camera trigger on ' + nm); }
-      ['vcMop', 'vcMap'].forEach(function (k) { if (c[k] && !have[c[k]]) { add(c[k], 'vacuum setting on ' + nm); } });
+      ['vcMop', 'vcMap', 'vcBattery', 'vcRoom'].forEach(function (k) { if (c[k] && !have[c[k]]) { add(c[k], 'vacuum setting on ' + nm); } });
       (c.acts || []).forEach(function (a) { if (a && a.e && !have[a.e]) { add(a.e, 'live view button on ' + nm); } });
     });
     Object.keys(S.local).forEach(function (id) { if (!have[id]) { add(id, 'shown or hidden choice'); } });
@@ -3756,6 +4165,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         if (c.trig === id) { delete c.trig; }
         if (c.vcMop === id) { delete c.vcMop; }
         if (c.vcMap === id) { delete c.vcMap; }
+        if (c.vcBattery === id) { delete c.vcBattery; }
+        if (c.vcRoom === id) { delete c.vcRoom; }
         if (c.acts) { c.acts = c.acts.filter(function (a) { return !(a && a.e === id); }); if (!c.acts.length) { delete c.acts; } }
       });
       if (S.layout.dimEnt === id) { S.layout.dimEnt = ''; }
