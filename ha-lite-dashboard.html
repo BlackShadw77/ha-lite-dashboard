@@ -339,6 +339,8 @@ body.hasbar{padding-bottom:104px}
 /* compact header (vacuum, climate), button row, selector grid */
 .hd{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
 .hd .grow{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+/* the vacuum's state line (state, battery, room) wraps instead of being cut off */
+.hd .st.vst{white-space:normal}
 .hd .ic{font-size:26px;margin-right:10px}
 .hd .nm{margin-top:0}
 .btns{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:10px}
@@ -617,6 +619,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <select id="c_vmop"></select>
     <label for="c_vmap">Map picture</label>
     <select id="c_vmap"></select>
+    <label for="c_vbat">Battery sensor</label>
+    <select id="c_vbat"></select>
+    <label for="c_vroom">Current room sensor</label>
+    <select id="c_vroom"></select>
   </div>
   <label for="c_vis">Visibility</label>
   <select id="c_vis"><option value="0">Shown</option><option value="1">Hidden</option></select>
@@ -766,7 +772,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-04d';
+  var BUILD = '2026-12-06a';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -920,6 +926,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     if (d === 'scene' || d === 'script' || d === 'button') { return 'Tap to run'; }
     if (d === 'todo') { return s.state + ' to do'; }
+    if (d === 'vacuum') { return [s.state.charAt(0).toUpperCase() + s.state.slice(1).replace(/_/g, ' ')].concat(vacStatus(s)).join(' \u00B7 '); }
     return s.state.charAt(0).toUpperCase() + s.state.slice(1).replace(/_/g, ' ');
   }
   function isOn(s) {
@@ -1107,6 +1114,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (!DOM[dom(id)] || isHidden(id)) { continue; }
       a = prev[id]; b = cur[id];
       if (!a || a.state !== b.state || a.last_updated !== b.last_updated) { return true; }
+      if (dom(id) === 'vacuum') {
+        var linked = vacLinked(id), j;
+        for (j = 0; j < linked.length; j++) { a = prev[linked[j]]; b = cur[linked[j]]; if (!a || !b || a.state !== b.state) { return true; } }
+      }
     }
     ids = Object.keys(prev);
     for (i = 0; i < ids.length; i++) { id = ids[i]; if (DOM[dom(id)] && !isHidden(id) && !cur[id]) { return true; } }
@@ -1390,6 +1401,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       vcLoadAreas(function () { if (S.editId === id) { vcaDraw(); } });
       fillEnts($('c_vmop'), c.vcMop, ['select', 'input_select'], null, 'Automatic: ' + (fv.mop && !c.vcMop ? nameOf(S.states[fv.mop]) : (c.vcMop ? 'found none' : 'none found')));
       fillEnts($('c_vmap'), c.vcMap, ['image', 'camera'], null, 'Automatic: ' + (fv.map && !c.vcMap ? nameOf(S.states[fv.map]) : (c.vcMap ? 'found none' : 'none found')));
+      fillEnts($('c_vbat'), c.vcBattery, ['sensor'], ['battery'], 'Automatic: ' + (fv.battery && !c.vcBattery ? nameOf(S.states[fv.battery]) : (c.vcBattery ? 'found none' : 'the vacuum\'s own level, if it has one')));
+      fillEnts($('c_vroom'), c.vcRoom, ['sensor'], null, 'Automatic: ' + (fv.room && !c.vcRoom ? nameOf(S.states[fv.room]) : (c.vcRoom ? 'found none' : 'none found')));
     }
     var sf = STATEFUL.indexOf(d) > -1;
     $('c_icon2').value = c.iconOff || ''; $('ic_res2').innerHTML = '';
@@ -1430,6 +1443,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (vk.length) { c.vcAreas = vk; }
       if ($('c_vmop').value) { c.vcMop = $('c_vmop').value; }
       if ($('c_vmap').value) { c.vcMap = $('c_vmap').value; }
+      if ($('c_vbat').value) { c.vcBattery = $('c_vbat').value; }
+      if ($('c_vroom').value) { c.vcRoom = $('c_vroom').value; }
     }
     var tr = $('c_trig').value;
     if (tr && dom(id) === 'camera') { c.trig = tr; }
@@ -2029,7 +2044,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       else { sub = stateText(s); }
       g.appendChild(el('div', 'tgt', sub));
       h.appendChild(g);
-    } else { g.appendChild(el('div', 'nm', nameOf(s))); g.appendChild(el('div', 'st', stateText(s))); h.appendChild(g); }
+    } else { g.appendChild(el('div', 'nm', nameOf(s))); g.appendChild(el('div', d === 'vacuum' ? 'st vst' : 'st', stateText(s))); h.appendChild(g); }
     if (!ok) { return h; }
     if (d === 'vacuum' && mod) {
       var acts = vacActions(s), main = null;
@@ -2055,17 +2070,38 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // the mop intensity select and the map picture belong to the same device, so they share the vacuum's name: vacuum.s7 -> select.s7_mop_intensity, image.s7_map.
   // A choice made in the card editor wins.
   function vcFind(id) {
-    var c = card(id), pre = id.split('.')[1], r = { mop: null, map: null }, ids = Object.keys(S.states), i, x, d, o;
+    var c = card(id), pre = id.split('.')[1], r = { mop: null, map: null, battery: null, room: null }, ids = Object.keys(S.states), i, x, d, o, st;
     if (c.vcMop && S.states[c.vcMop]) { r.mop = c.vcMop; }
     if (c.vcMap && S.states[c.vcMap]) { r.map = c.vcMap; }
+    if (c.vcBattery && S.states[c.vcBattery]) { r.battery = c.vcBattery; }
+    if (c.vcRoom && S.states[c.vcRoom]) { r.room = c.vcRoom; }
+    if (!r.room && S.states['sensor.' + pre + '_current_room']) { r.room = 'sensor.' + pre + '_current_room'; }   // Roborock's name
     for (i = 0; i < ids.length; i++) {
       x = ids[i]; d = dom(x); o = x.split('.')[1];
       if (o !== pre && o.indexOf(pre + '_') !== 0) { continue; }
       if (!r.mop && d === 'select' && /mop.*(intens|water|humid|wet|level)|water.*(flow|level|volume)/.test(o)) { r.mop = x; }
       if (!r.map && (d === 'image' || d === 'camera') && o.indexOf('map') > -1) { r.map = x; }
+      if (d !== 'sensor') { continue; }
+      st = S.states[x];
+      if (!r.battery && o.indexOf('battery') > -1 && isFinite(parseFloat(st.state))) { r.battery = x; }
+      // a loose match for other brands; a number (e.g. "rooms cleaned") is never a room
+      if (!r.room && o.indexOf('room') > -1 && !isFinite(parseFloat(st.state))) { r.room = x; }
     }
     return r;
   }
+  // battery and current room for the vacuum's state line, e.g. ["\uD83D\uDD0B 85%", "Kitchen"]; missing ones are left out
+  function vacStatus(s) {
+    var f = vcFind(s.entity_id), out = [], level = null, bs, rs;
+    bs = f.battery && S.states[f.battery];
+    if (bs && isFinite(parseFloat(bs.state))) { level = Math.round(parseFloat(bs.state)); }
+    else if ((s.attributes || {}).battery_level !== undefined && s.attributes.battery_level !== null) { level = Math.round(s.attributes.battery_level); }
+    if (level !== null) { out.push('\uD83D\uDD0B\u00A0' + level + '%'); }
+    rs = f.room && S.states[f.room];
+    if (rs && rs.state && rs.state !== 'unknown' && rs.state !== 'unavailable' && !isFinite(parseFloat(rs.state))) { out.push(rs.state); }
+    return out;
+  }
+  // the entities a vacuum's state line reads, so a change in them redraws the card even when they are hidden
+  function vacLinked(id) { var f = vcFind(id); return [f.battery, f.room].filter(function (x) { return x; }); }
   // one tappable area: its Home Assistant icon (when the mdi font is loaded) above its name
   function areaChip(ar, on, fn) {
     var c = el('div', on ? 'ach cur' : 'ach');
@@ -3735,7 +3771,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var c = S.cards[id] || {}, nm = have[id] ? nameOf(have[id]) : id;
       if (!have[id]) { add(id, 'card settings'); return; }
       if (c.trig && !have[c.trig]) { add(c.trig, 'camera trigger on ' + nm); }
-      ['vcMop', 'vcMap'].forEach(function (k) { if (c[k] && !have[c[k]]) { add(c[k], 'vacuum setting on ' + nm); } });
+      ['vcMop', 'vcMap', 'vcBattery', 'vcRoom'].forEach(function (k) { if (c[k] && !have[c[k]]) { add(c[k], 'vacuum setting on ' + nm); } });
       (c.acts || []).forEach(function (a) { if (a && a.e && !have[a.e]) { add(a.e, 'live view button on ' + nm); } });
     });
     Object.keys(S.local).forEach(function (id) { if (!have[id]) { add(id, 'shown or hidden choice'); } });
@@ -3756,6 +3792,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         if (c.trig === id) { delete c.trig; }
         if (c.vcMop === id) { delete c.vcMop; }
         if (c.vcMap === id) { delete c.vcMap; }
+        if (c.vcBattery === id) { delete c.vcBattery; }
+        if (c.vcRoom === id) { delete c.vcRoom; }
         if (c.acts) { c.acts = c.acts.filter(function (a) { return !(a && a.e === id); }); if (!c.acts.length) { delete c.acts; } }
       });
       if (S.layout.dimEnt === id) { S.layout.dimEnt = ''; }

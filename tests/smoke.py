@@ -18,6 +18,8 @@ with sync_playwright() as p:
         b, pg, errs = page(p, ls); open_dashboard(pg)
         check('[%s] page loads and draws tiles' % style, pg.locator('.tile').count() >= 5, pg.locator('.tile').count())
         check('[%s] no script errors' % style, not errs, errs)
+        robo_text = pg.locator('.tile:has-text("Robo")').first.text_content()
+        if style != 'glance': check('[%s] vacuum shows battery and current room' % style, '85%' in robo_text and 'Kitchen' in robo_text, robo_text)
         if style != 'glance':
             vac = pg.locator('.tile:has-text("Robo")').first
             if style == 'std': vac.get_by_role('button', name='Start').click()
