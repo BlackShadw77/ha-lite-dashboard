@@ -40,6 +40,15 @@ def icon_css(fname):
     return _icon_css_cache[fname]
 
 # ---------- a picture for the vacuum map / media art ----------
+def _cover_png():
+    """A stand-in album cover: an orange sunset with a dark band."""
+    p = os.path.join(HERE, '_cover.png')
+    if not os.path.exists(p):
+        im = Image.new('RGB', (300, 300), (235, 140, 60)); d = ImageDraw.Draw(im)
+        d.ellipse((90, 60, 210, 180), fill=(250, 210, 90)); d.rectangle((0, 200, 300, 300), fill=(60, 40, 70))
+        im.save(p)
+    return open(p, 'rb').read()
+
 def _map_png():
     p = os.path.join(HERE, '_map.png')
     if not os.path.exists(p):
@@ -60,7 +69,9 @@ def mkstates(vac='docked'):
  {"entity_id": "cover.blinds", "state": "open", "attributes": {"friendly_name": "Lounge blinds", "current_position": 70, "supported_features": 15}},
  {"entity_id": "lock.front", "state": "locked", "attributes": {"friendly_name": "Front door"}},
  {"entity_id": "climate.ac", "state": "cool", "attributes": {"friendly_name": "Lounge AC", "temperature": 22, "current_temperature": 24, "hvac_action": "cooling", "hvac_modes": ["off", "cool", "heat", "fan_only"], "fan_mode": "auto", "fan_modes": ["auto", "low", "medium", "high"], "min_temp": 16, "max_temp": 30, "target_temp_step": 1, "supported_features": 393}},
- {"entity_id": "media_player.lounge", "state": "playing", "attributes": {"friendly_name": "Lounge speaker", "media_title": "Golden Hour", "media_artist": "Kacey Musgraves", "volume_level": 0.35, "supported_features": 152461, "source_list": ["Spotify", "Radio"], "source": "Spotify"}},
+ {"entity_id": "media_player.lounge", "state": "playing", "attributes": {"friendly_name": "Lounge speaker", "media_title": "Golden Hour", "media_artist": "Kacey Musgraves", "media_album_name": "Golden Hour", "volume_level": 0.35, "is_volume_muted": False, "supported_features": 152461 + 48 + 32768 + 262144,
+     "media_duration": 200, "media_position": 50, "media_position_updated_at": "2026-12-06T09:00:00.123456+00:00", "shuffle": False, "repeat": "off", "entity_picture": "/api/media_player_proxy/media_player.lounge?token=abc", "source_list": ["Spotify", "Radio"], "source": "Spotify"}},
+ {"entity_id": "media_player.tv", "state": "off", "attributes": {"friendly_name": "Living room TV", "supported_features": 21437}},
  {"entity_id": "vacuum.robo", "state": vac, "attributes": {"friendly_name": "Robo", "supported_features": 12348 + 16384 + 512, "fan_speed": "balanced", "fan_speed_list": ["quiet", "balanced", "turbo", "max"]}},
  {"entity_id": "select.robo_mop_intensity", "state": "medium", "attributes": {"friendly_name": "Robo mop intensity", "options": ["off", "low", "medium", "high"]}},
  {"entity_id": "sensor.robo_battery", "state": "85", "attributes": {"friendly_name": "Robo battery", "unit_of_measurement": "%", "device_class": "battery"}},
@@ -126,6 +137,7 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
         elif '/api/calendars/' in u: route.fulfill(status=200, content_type='application/json', body=json.dumps(events()))
         elif u.endswith('/api/calendars'): route.fulfill(status=200, content_type='application/json', body=json.dumps([{"entity_id": "calendar.family", "name": "Family"}]))
         elif '/api/template' in u: route.fulfill(status=401, body='{"message": "Unauthorized"}')   # admin only in real HA
+        elif '/api/media_player_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_cover_png())
         elif '/api/image_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_map_png())
         else:
             ex = EXTRA(u, r.post_data) if (EXTRA and '/api/services/' in u) else None

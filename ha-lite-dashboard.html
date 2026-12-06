@@ -345,6 +345,34 @@ body.hasbar{padding-bottom:104px}
 #td_in{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
 #td h4,#mq h4{margin:14px 0 4px;font-size:13px;color:var(--muted);font-weight:600}
 .mplt{margin-bottom:6px}
+/* media pop-up: one player at a time, cover art, progress, big transport buttons. The tint comes from the cover art (set in script). */
+.mpx-tabs{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+.mpx-tabs .tab{display:inline-block;margin:0 6px 0 0}
+.mpx{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:10px 0 4px}
+.mpx-art{width:240px;height:240px;border-radius:14px;overflow:hidden;background:var(--panel2);font-size:90px;line-height:240px;text-align:center;color:var(--muted);box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-flex:none;flex:none}
+.mpx-art img{display:block;width:100%;height:100%;object-fit:cover}
+.mpx-info{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;margin-left:22px}
+.mpx-title{font-size:24px;font-weight:600;line-height:1.2}
+.mpx-artist{font-size:17px;margin-top:4px}
+.mpx-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.mpx-prog{margin-top:16px}
+.mpx-track{height:6px;border-radius:3px;background:rgba(127,127,127,.3);overflow:hidden}
+.mpx-fill{height:100%;width:0;background:var(--text);border-radius:3px}
+.mpx-times{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.mpx-ctl{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;margin-top:14px}
+.mpx-ctl .rb{width:48px;height:48px;border-radius:24px;font-size:24px;margin:0 6px}
+.mpx-ctl .rb.pri{width:66px;height:66px;border-radius:33px;font-size:32px}
+.mpx-ctl .rb.lit{background:var(--on);color:var(--ink)}
+.mpx-ctl .rb.off{opacity:.55}
+.mpx-vol{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:14px}
+.mpx-vol .rb{margin:0 10px 0 0}
+.mpx-vol input{-webkit-box-flex:1;-webkit-flex:1;flex:1;-webkit-appearance:none;height:6px;padding:0;border:0;border-radius:3px;background:rgba(127,127,127,.3)}
+.mpx-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:12px;background:var(--text)}
+.mpx-more{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:14px}
+.mpx-more .btn{margin:0 8px 8px 0}
+.mpx-more select{width:auto;margin:0 8px 8px 0}
+#mpl .mqn{margin:10px 0 0}
+@media (max-width:600px){.mpx{display:block;text-align:center}.mpx-art{margin:0 auto;width:200px;height:200px;line-height:200px}.mpx-info{margin:16px 0 0}.mpx-more{-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}}
 .mqn{margin:0 0 14px;padding:0 4px;font-size:13px;color:var(--muted)}
 .mqn button{margin-left:8px;border:0;border-radius:12px;padding:4px 10px;font-size:13px;background:var(--panel2);color:var(--text);-webkit-appearance:none}
 .mqi{padding:8px 0;border-bottom:1px solid var(--panel2)}
@@ -772,8 +800,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="td_list"></div>
   <p class="evl" id="td_m"></p>
 </div></div>
-<div id="mpl" class="modal"><div class="box wide">
-  <div class="ch"><b>Media</b><button class="btn go" id="mpl_close">Close</button></div>
+<div id="mpl" class="modal"><div class="box wide" id="mpl_box">
+  <div class="ch"><div id="mpl_tabs" class="mpx-tabs"></div><button class="btn go" id="mpl_close">Close</button></div>
   <div id="mpl_b"></div>
 </div></div>
 <div id="mq" class="modal"><div class="box">
@@ -808,7 +836,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-06c';
+  var BUILD = '2026-12-06d';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -2291,7 +2319,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (a.entity_picture) { var im = document.createElement('img'); im.alt = ''; im.src = (a.entity_picture.charAt(0) === '/' ? S.url : '') + a.entity_picture; art.appendChild(im); } else { art.textContent = '\u266A'; }
       tx = el('div', 'tx'); tx.appendChild(el('b', '', a.media_title || nameOf(s))); tx.appendChild(el('span', '', (a.media_artist ? a.media_artist + ' \u00B7 ' : '') + nameOf(s)));
       bar.appendChild(art); bar.appendChild(tx);
-      var open = function () { openDet(cur); }; art.addEventListener('click', open); tx.addEventListener('click', open);
+      var open = function () { openMpl(cur); }; art.addEventListener('click', open); tx.addEventListener('click', open);
       if (vis.length > 1) {
         sw = el('button', 'rb sm sw', (vis.indexOf(cur) + 1) + '/' + vis.length); sw.setAttribute('aria-label', 'Next player');
         sw.addEventListener('click', function (e) { e.stopPropagation(); S.barCur = vis[(vis.indexOf(cur) + 1) % vis.length]; barUpdate(); });
@@ -2331,21 +2359,149 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     b.style.display = '-webkit-flex'; b.style.display = 'flex'; document.body.classList.add('hasbub');
   }
 
-  // media pop-up: every chosen player as a card, playing ones first
-  function mplSig() {
-    return mbIds().map(function (id) { var s = S.states[id], a = s.attributes || {}; return [id, s.state, a.media_title, a.media_artist, a.volume_level, a.is_volume_muted, a.source, a.shuffle, a.repeat].join('~'); }).join('|');
+  /* ---------- media pop-up: one player at a time (tabs to switch), cover art, progress, shuffle / repeat ----------
+     Redrawn only when something shown changes (mplSig). While open and playing, a one-second timer moves only the progress bar.
+     The tint is the cover art's average colour, worked out once per picture from an 8 x 8 copy; when the picture cannot be read there is no tint. */
+  var MPX = { shuffle: 32768, repeat: 262144, mute: 8, source: 2048 };   // more supported_features bits
+  function mplOrder() {
+    return mbIds().sort(function (x, y) { return (S.states[x].state === 'playing' ? 0 : 1) - (S.states[y].state === 'playing' ? 0 : 1) || byName(x, y); });
   }
-  function openMpl() { S.mpl = true; S.mplSig = ''; $('mpl').style.display = 'block'; mplDraw(true); }
-  function closeMpl() { S.mpl = false; $('mpl').style.display = 'none'; $('mpl_b').innerHTML = ''; }
+  function mplSig() {
+    var cur = S.mplCur && S.states[S.mplCur], a = cur ? cur.attributes || {} : {};
+    return mplOrder().join(',') + '|' + S.mplCur + '|' + (cur ? cur.state : '') + '|' + [a.media_title, a.media_artist, a.media_album_name, a.app_name, a.entity_picture, a.volume_level, a.is_volume_muted,
+      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.mplTint || '') + '|' + (useMdi() ? 1 : 0);
+  }
+  function openMpl(id) {
+    var ids = mplOrder();
+    S.mplCur = id && ids.indexOf(id) > -1 ? id : ids[0];
+    S.mpl = true; S.mplSig = ''; $('mpl').style.display = 'block'; mplDraw(true);
+    clearInterval(S.mplTimer); S.mplTimer = setInterval(mplProgress, 1000);
+  }
+  function closeMpl() { S.mpl = false; clearInterval(S.mplTimer); S.mplTimer = 0; $('mpl').style.display = 'none'; $('mpl_b').innerHTML = ''; }
+  // where the track is now: HA gives the position at a moment in time, so add the time since then while playing
+  function mplPosition(s) {
+    var a = s.attributes || {}, pos = a.media_position, at;
+    if (typeof pos !== 'number') { return null; }
+    if (s.state === 'playing' && a.media_position_updated_at) {
+      at = Date.parse(String(a.media_position_updated_at).replace(/(\.\d{3})\d+/, '$1'));   // iOS 12 cannot read six decimal places
+      if (isFinite(at)) { pos += (new Date().getTime() - at) / 1000; }
+    }
+    return a.media_duration ? Math.min(pos, a.media_duration) : pos;
+  }
+  function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + two(t % 60); }
+  function mplProgress() {
+    var s = S.mplCur && S.states[S.mplCur], fill = $('mpx_fill'), dur, pos;
+    if (!s || !fill || document.hidden) { return; }
+    dur = (s.attributes || {}).media_duration; pos = mplPosition(s);
+    if (pos === null || !dur) { return; }
+    fill.style.width = Math.round(pos / dur * 1000) / 10 + '%';
+    $('mpx_pos').textContent = mmss(pos); $('mpx_dur').textContent = mmss(dur);
+  }
+  function mplPicUrl(a) { return a.entity_picture ? (a.entity_picture.charAt(0) === '/' ? S.url : '') + a.entity_picture : ''; }
+  // average colour of the cover art, worked out once per picture (null when it cannot be read)
+  S.mplTints = {};
+  function mplTintFor(url) {
+    if (!url || S.mplTints.hasOwnProperty(url)) { return S.mplTints[url] || null; }
+    S.mplTints[url] = null;
+    var headers = url.indexOf(S.url) === 0 ? { 'Authorization': 'Bearer ' + S.token } : {};
+    fetch(url, { headers: headers }).then(function (r) { if (!r.ok) { throw new Error('http'); } return r.blob(); }).then(function (blob) {
+      var img = new Image(), blobUrl = URL.createObjectURL(blob);
+      img.onload = function () {
+        try {
+          var c = document.createElement('canvas'), ctx, px, i, rgb = [0, 0, 0];
+          c.width = 8; c.height = 8; ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 8, 8);
+          px = ctx.getImageData(0, 0, 8, 8).data;
+          for (i = 0; i < px.length; i += 4) { rgb[0] += px[i]; rgb[1] += px[i + 1]; rgb[2] += px[i + 2]; }
+          S.mplTints[url] = Math.round(rgb[0] / 64) + ',' + Math.round(rgb[1] / 64) + ',' + Math.round(rgb[2] / 64);
+        } catch (e) {}
+        URL.revokeObjectURL(blobUrl);
+        if (S.mpl) { mplDraw(false); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(blobUrl); };
+      img.src = blobUrl;
+    }).catch(function () {});
+    return null;
+  }
   function mplDraw(force) {
-    var b = $('mpl_b'), ids = mbIds(), sig = mplSig(), prev = S.curCols;
+    var b = $('mpl_b'), ids = mplOrder(), box = $('mpl_box'), tabs = $('mpl_tabs'), sig, s, a, f, st, k;
+    if (S.drag) { return; }                                                  // never redraw under a finger on the volume slider
+    if (ids.indexOf(S.mplCur) < 0) { S.mplCur = ids[0]; }
+    s = S.mplCur && S.states[S.mplCur]; a = s ? s.attributes || {} : {};
+    S.mplTint = mplTintFor(mplPicUrl(a));
+    sig = mplSig();
     if (!force && sig === S.mplSig) { return; }
-    S.mplSig = sig; b.innerHTML = '';
-    if (!ids.length) { b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit, under Media bar and bubbles.')); return; }
-    ids.sort(function (x, y) { return (S.states[x].state === 'playing' ? 0 : 1) - (S.states[y].state === 'playing' ? 0 : 1) || byName(x, y); });
-    S.curCols = 1;
-    ids.forEach(function (id) { var t = makeTile(S.states[id], true); t.className += ' mplt'; b.appendChild(t); b.appendChild(mqNode(id)); });
-    S.curCols = prev;
+    S.mplSig = sig; b.innerHTML = ''; tabs.innerHTML = '';
+    box.style.background = S.mplTint ? 'linear-gradient(to bottom,rgba(' + S.mplTint + ',.45),rgba(' + S.mplTint + ',.08) 70%),var(--panel)' : '';
+    if (!s) { tabs.appendChild(el('b', '', 'Media')); b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit, under Media bar and bubbles.')); return; }
+    if (ids.length > 1) {
+      ids.forEach(function (id) {
+        var t = el('span', 'tab' + (id === S.mplCur ? ' sel' : ''), nameOf(S.states[id]) + (S.states[id].state === 'playing' ? ' ♪' : ''));
+        t.addEventListener('click', function () { S.mplCur = id; mplDraw(true); });
+        tabs.appendChild(t);
+      });
+    } else { tabs.appendChild(el('b', '', nameOf(s))); }
+    f = a.supported_features; st = s.state;
+    function has(bit) { return featHas(f, bit); }
+    function svc(name, data) { var d = { entity_id: s.entity_id }; for (k in (data || {})) { d[k] = data[k]; } call('media_player/' + name, d); }
+    var active = st === 'playing' || st === 'paused' || st === 'buffering', off = st === 'off' || st === 'standby' || st === 'unavailable';
+    var wrap = el('div', 'mpx'), art = el('div', 'mpx-art'), info = el('div', 'mpx-info'), url = mplPicUrl(a);
+    if (url) { var im = document.createElement('img'); im.alt = ''; im.src = url; art.appendChild(im); } else { art.textContent = '♪'; }
+    wrap.appendChild(art);
+    info.appendChild(el('div', 'mpx-title', off ? nameOf(s) : (a.media_title || (active ? nameOf(s) : 'Nothing playing'))));
+    if (a.media_artist || a.media_series_title) { info.appendChild(el('div', 'mpx-artist', a.media_artist || a.media_series_title)); }
+    var sub = [a.media_album_name, a.app_name || a.source, off ? 'Off' : (st === 'paused' ? 'Paused' : '')].filter(function (x) { return x; });
+    if (sub.length) { info.appendChild(el('div', 'mpx-sub', sub.join(' · '))); }
+    if (active && a.media_duration) {
+      var prog = el('div', 'mpx-prog'), track = el('div', 'mpx-track'), fill = el('div', 'mpx-fill'), times = el('div', 'mpx-times');
+      fill.id = 'mpx_fill'; track.appendChild(fill); prog.appendChild(track);
+      var t1 = el('span', '', ''), t2 = el('span', '', ''); t1.id = 'mpx_pos'; t2.id = 'mpx_dur'; times.appendChild(t1); times.appendChild(t2); prog.appendChild(times);
+      info.appendChild(prog);
+    }
+    if (active) {
+      var ctl = el('div', 'mpx-ctl'), btn;
+      if (has(MPX.shuffle) && a.shuffle !== undefined) {
+        btn = rbtn(a.shuffle ? 'lit' : 'off', a.shuffle ? 'shuffle-variant' : 'shuffle-disabled', '⇄', a.shuffle ? 'Shuffle is on' : 'Shuffle is off', function () { svc('shuffle_set', { shuffle: !a.shuffle }); });
+        ctl.appendChild(btn);
+      }
+      if (has(MP.prev)) { ctl.appendChild(rbtn('', 'skip-previous', '⏮', 'Previous', function () { svc('media_previous_track'); })); }
+      if (st === 'playing' && has(MP.pause)) { ctl.appendChild(rbtn('pri', 'pause', '❚❚', 'Pause', function () { svc('media_pause'); })); }
+      else if (has(MP.play)) { ctl.appendChild(rbtn('pri', 'play', '▶', 'Play', function () { svc('media_play'); })); }
+      if (has(MP.next)) { ctl.appendChild(rbtn('', 'skip-next', '⏭', 'Next', function () { svc('media_next_track'); })); }
+      if (has(MPX.repeat) && a.repeat !== undefined) {
+        var nextRepeat = { off: 'all', all: 'one', one: 'off' }[a.repeat] || 'off';
+        btn = rbtn(a.repeat === 'off' ? 'off' : 'lit', a.repeat === 'one' ? 'repeat-once' : (a.repeat === 'off' ? 'repeat-off' : 'repeat'), a.repeat === 'one' ? '↻1' : '↻',
+          'Repeat: ' + a.repeat, function () { svc('repeat_set', { repeat: nextRepeat }); });
+        ctl.appendChild(btn);
+      }
+      info.appendChild(ctl);
+    }
+    if (!off && has(MP.vol) && typeof a.volume_level === 'number') {
+      var vol = el('div', 'mpx-vol'), r = document.createElement('input');
+      if (has(MPX.mute) && a.is_volume_muted !== undefined) {
+        vol.appendChild(rbtn('sm', a.is_volume_muted ? 'volume-off' : 'volume-high', a.is_volume_muted ? '🔇' : '🔊', a.is_volume_muted ? 'Unmute' : 'Mute', function () { svc('volume_mute', { is_volume_muted: !a.is_volume_muted }); }));
+      }
+      r.type = 'range'; r.min = 0; r.max = 100; r.value = Math.round(a.volume_level * 100);
+      r.addEventListener('touchstart', function () { S.drag = true; });
+      r.addEventListener('touchend', function () { S.drag = false; });
+      r.addEventListener('change', function () { S.drag = false; svc('volume_set', { volume_level: parseInt(r.value, 10) / 100 }); });
+      vol.appendChild(r); info.appendChild(vol);
+    }
+    var more = el('div', 'mpx-more');
+    if (featHas(f, MP.browse) && f !== undefined && f !== null) { var bb = el('button', 'btn', 'Browse'); bb.addEventListener('click', function () { mbOpen(s.entity_id); }); more.appendChild(bb); }
+    if (has(MPX.source) && a.source_list && a.source_list.length) {
+      var sel = document.createElement('select'), none = document.createElement('option');
+      none.value = ''; none.textContent = 'Source'; sel.appendChild(none);
+      a.source_list.forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = x; sel.appendChild(o); });
+      sel.value = a.source || '';
+      sel.addEventListener('change', function () { if (sel.value) { svc('select_source', { source: sel.value }); } });
+      more.appendChild(sel);
+    }
+    if (off && has(MP.on)) { var on = el('button', 'btn go', 'Turn on'); on.addEventListener('click', function () { svc('turn_on'); }); more.appendChild(on); }
+    if (!off && (active || a.app_name) && has(MP.off)) { var tf = el('button', 'btn', a.app_name !== undefined ? 'Stop casting' : 'Turn off'); tf.addEventListener('click', function () { svc('turn_off'); }); more.appendChild(tf); }
+    if (more.childNodes.length) { info.appendChild(more); }
+    if (!off) { info.appendChild(mqNode(s.entity_id)); }
+    wrap.appendChild(info); b.appendChild(wrap);
+    mplProgress();
   }
 
   // Music Assistant queue: "up next" under a player, and the whole queue in a pop-up when the server gives it.
