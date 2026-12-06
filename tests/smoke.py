@@ -49,6 +49,24 @@ with sync_playwright() as p:
     check('Switch off goes back to the previous theme', pg.evaluate('document.documentElement.className').split(' ')[0] == 'light', pg.evaluate('document.documentElement.className'))
     check('no script errors with the Christmas theme', not errs, errs)
     b.close()
+    # calendar bubble opens the month; Add event sends calendar.create_event
+    harness.calls.clear()
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': True}}
+    b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(800)
+    pg.locator('#bub .bb[aria-label="Calendar"]').click(); pg.wait_for_timeout(300)
+    check('calendar bubble opens the month pop-up', pg.locator('#calm').is_visible())
+    pg.locator('#calm_add').click()
+    pg.locator('#cae_save').click()
+    check('Add event asks for a title', 'title' in pg.locator('#cae_msg').text_content())
+    pg.fill('#cae_title', 'Dentist'); pg.fill('#cae_start', '10:00'); pg.fill('#cae_end', '11:00'); pg.locator('#cae_save').click(); pg.wait_for_timeout(500)
+    sent = [(c[0], json.loads(c[1])) for c in harness.calls if c[0] == 'calendar/create_event']
+    check('Add event sends calendar.create_event', sent and sent[0][1].get('summary') == 'Dentist' and sent[0][1].get('start_date_time', '').endswith('10:00:00'), harness.calls)
+    check('Add event pop-up closes after saving', not pg.locator('#cae').is_visible())
+    pg.locator('#calm_add').click(); pg.fill('#cae_title', 'Holiday'); pg.select_option('#cae_allday', '1'); pg.locator('#cae_save').click(); pg.wait_for_timeout(500)
+    sent = [(c[0], json.loads(c[1])) for c in harness.calls if c[0] == 'calendar/create_event']
+    check('all-day event ends the next day', len(sent) == 2 and sent[1][1].get('start_date') and sent[1][1].get('end_date') > sent[1][1].get('start_date'), sent)
+    check('no script errors with Add event', not errs, errs)
+    b.close()
     # area registry refused: the names-only template still fills the Clean areas pop-up
     harness.AREA_REGISTRY_WORKS = False
     ls = {'ha_defhid': '1', 'ha_hidden': {'vacuum.robo': False}, 'ha_cards': {'vacuum.robo': {'size': 'wide'}}, 'ha_layout': {'style': 'std', 'cal': False}}

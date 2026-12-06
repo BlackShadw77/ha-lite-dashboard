@@ -235,6 +235,11 @@ html.sf .gh{font-style:normal}
 .wxd .hc{display:inline-block;width:calc(58px*var(--cs));margin:0 2px;padding:5px 0;border-radius:8px;background:var(--panel2);text-align:center;font-size:calc(12px*var(--cs));line-height:1.4}
 .wxd .hc .wxi{font-size:calc(16px*var(--cs))}
 .wxd .hc .rp{color:var(--muted);font-size:calc(11px*var(--cs))}
+#cae{z-index:11}
+#cae .two{display:-webkit-box;display:-webkit-flex;display:flex}
+#cae .two>div{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+#cae .two>div+div{margin-left:10px}
+#cae textarea{height:70px;font:inherit;font-size:16px}
 #calm .box{font-size:calc(16px*var(--cs))}
 #mg .mh{font-size:calc(12px*var(--cs));color:var(--muted);text-align:center;padding:2px 0}
 .mday{background:var(--panel2);border-radius:8px;min-height:calc(54px*var(--cs));padding:5px 2px;text-align:center;font-size:calc(14px*var(--cs))}
@@ -641,7 +646,24 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div class="ch"><button class="btn" id="calm_prev">&lsaquo;</button><b id="calm_t" style="text-align:center"></b><button class="btn" id="calm_next">&rsaquo;</button></div>
   <div id="mg"></div>
   <div id="calm_list"></div>
-  <div class="row"><button class="btn" id="calm_today">Today</button><button class="btn go" id="calm_close">Close</button></div>
+  <div class="row"><button class="btn" id="calm_today">Today</button><button class="btn" id="calm_add" style="display:none">+ Add event</button><button class="btn go" id="calm_close">Close</button></div>
+</div></div>
+<div id="cae" class="modal"><div class="box">
+  <h2>Add event</h2>
+  <label for="cae_title">Title</label>
+  <input id="cae_title" type="text" autocomplete="off">
+  <label for="cae_cal">Calendar</label>
+  <select id="cae_cal"></select>
+  <div class="two"><div><label for="cae_date">Date</label><input id="cae_date" type="date"></div>
+    <div><label for="cae_allday">All day</label><select id="cae_allday"><option value="0">No</option><option value="1">Yes</option></select></div></div>
+  <div class="two" id="cae_times"><div><label for="cae_start">Starts</label><input id="cae_start" type="time"></div>
+    <div><label for="cae_end">Ends</label><input id="cae_end" type="time"></div></div>
+  <label for="cae_loc">Location (optional)</label>
+  <input id="cae_loc" type="text" autocomplete="off">
+  <label for="cae_notes">Notes (optional)</label>
+  <textarea id="cae_notes"></textarea>
+  <p id="cae_msg" class="evl"></p>
+  <div class="row"><button class="btn" id="cae_cancel">Cancel</button><button class="btn go" id="cae_save">Add event</button></div>
 </div></div>
 <div id="calsel" class="modal"><div class="box">
   <h2>Calendars</h2>
@@ -786,7 +808,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-06b';
+  var BUILD = '2026-12-06c';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -2288,6 +2310,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (side !== 'off' && !S.edit) {
       if (mp.length) { list.push('mb'); }
       if (tl.length) { list.push('td'); }
+      if (S.layout.cal && S.cals.length) { list.push('cal'); }
     }
     if (!list.length) { b.style.display = 'none'; document.body.classList.remove('hasbub'); return; }
     for (i = 0; i < tl.length; i++) { cnt += parseInt(S.states[tl[i]].state, 10) || 0; }
@@ -2297,10 +2320,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       b.setAttribute('data-sig', sig); b.innerHTML = ''; b.className = side;
       list.forEach(function (k) {
         var x = el('button', 'bb' + (k === 'mb' && playing ? ' on' : ''));
-        x.setAttribute('aria-label', k === 'mb' ? 'Media' : 'To-do lists');
-        if (useMdi()) { x.appendChild(el('i', 'mdi mdi-' + (k === 'mb' ? 'music' : 'format-list-checks'))); } else { x.textContent = k === 'mb' ? '\u266A' : '\u2611'; }
+        var look = { mb: ['Media', 'music', '\u266A'], td: ['To-do lists', 'format-list-checks', '\u2611'], cal: ['Calendar', 'calendar-month', '\uD83D\uDCC5'] }[k];
+        x.setAttribute('aria-label', look[0]);
+        if (useMdi()) { x.appendChild(el('i', 'mdi mdi-' + look[1])); } else { x.textContent = look[2]; }
         if (k === 'td' && cnt) { x.appendChild(el('b', '', String(cnt))); }
-        x.addEventListener('click', function () { if (k === 'mb') { openMpl(); } else { openTd(tdIds()); } });
+        x.addEventListener('click', function () { if (k === 'mb') { openMpl(); } else if (k === 'td') { openTd(tdIds()); } else { openMonth(new Date()); } });
         b.appendChild(x);
       });
     }
@@ -3344,8 +3368,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function loadCals() {
     api('GET', '/api/calendars').then(function (list) {
       S.cals = list.map(function (c, i) { return { id: c.entity_id, name: c.name || c.entity_id, col: CAL_COL[i % CAL_COL.length] }; });
-      renderCal(); refreshMain();
-    }).catch(function () { S.cals = []; renderCal(); });
+      renderCal(); refreshMain(); bubUpdate();
+    }).catch(function () { S.cals = []; renderCal(); bubUpdate(); });
   }
   function refreshMain() {
     if (!S.cals.length) { return; }
@@ -3578,7 +3602,54 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function openMonth(day) {
     S.mSel = sod(day); S.mY = day.getFullYear(); S.mM = day.getMonth();
+    $('calm_add').style.display = writableCals().length ? '' : 'none';
     $('calm').style.display = 'block'; loadMonth();
+  }
+  /* ---------- add a calendar event (calendar.create_event; Google Calendar and others pass it on to their own calendar) ---------- */
+  // calendars that accept new events: feature bit CREATE_EVENT (1); shown calendars first
+  function writableCals() {
+    return S.cals.filter(function (c) { var st = S.states[c.id]; return st && ((st.attributes || {}).supported_features & 1); })
+      .sort(function (x, y) { return (S.calHidden[x.id] ? 1 : 0) - (S.calHidden[y.id] ? 1 : 0); });
+  }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function dateInputValue(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function openAddEvent() {
+    var sel = $('cae_cal'), cals = writableCals(), now = new Date(), startHour = Math.min(now.getHours() + 1, 22);
+    sel.innerHTML = '';
+    cals.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });
+    if (S.caeLast && cals.some(function (c) { return c.id === S.caeLast; })) { sel.value = S.caeLast; }
+    $('cae_title').value = ''; $('cae_loc').value = ''; $('cae_notes').value = ''; $('cae_msg').textContent = '';
+    $('cae_date').value = dateInputValue(S.mSel || now); $('cae_allday').value = '0'; $('cae_times').style.display = '';
+    $('cae_start').value = two(startHour) + ':00'; $('cae_end').value = two(startHour + 1) + ':00';
+    $('cae_save').disabled = false; $('cae').style.display = 'block';
+  }
+  function saveAddEvent() {
+    var title = $('cae_title').value.replace(/^\s+|\s+$/g, ''), date = $('cae_date').value, allDay = $('cae_allday').value === '1';
+    var start = $('cae_start').value, end = $('cae_end').value, data, parts, next;
+    if (!title) { $('cae_msg').textContent = 'Give the event a title.'; return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { $('cae_msg').textContent = 'Pick a date.'; return; }
+    data = { entity_id: $('cae_cal').value, summary: title };
+    if (allDay) {
+      parts = date.split('-'); next = new Date(+parts[0], +parts[1] - 1, +parts[2] + 1);
+      data.start_date = date; data.end_date = dateInputValue(next);           // Home Assistant's all-day end date is the day after
+    } else {
+      if (!/^\d{2}:\d{2}/.test(start) || !/^\d{2}:\d{2}/.test(end)) { $('cae_msg').textContent = 'Pick a start and end time.'; return; }
+      if (end <= start) { $('cae_msg').textContent = 'The end time must be after the start time.'; return; }
+      data.start_date_time = date + ' ' + start.slice(0, 5) + ':00'; data.end_date_time = date + ' ' + end.slice(0, 5) + ':00';
+    }
+    if ($('cae_loc').value.replace(/\s+/g, '')) { data.location = $('cae_loc').value; }
+    if ($('cae_notes').value.replace(/\s+/g, '')) { data.description = $('cae_notes').value; }
+    $('cae_save').disabled = true; $('cae_msg').textContent = 'Adding\u2026';
+    fetch(S.url + '/api/services/calendar/create_event', { method: 'POST', headers: { 'Authorization': 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) {
+        if (r.ok) { return null; }
+        return r.text().then(function (x) { var m = ''; try { m = JSON.parse(x).message || ''; } catch (e) {} throw new Error(m || ('HTTP ' + r.status)); });
+      })
+      .then(function () {
+        S.caeLast = data.entity_id; $('cae').style.display = 'none';
+        S.evMonth = {}; refreshMain(); if ($('calm').style.display === 'block') { loadMonth(); }
+      })
+      .catch(function (e) { $('cae_save').disabled = false; $('cae_msg').textContent = 'Home Assistant said: ' + e.message; });
   }
   function loadMonth() {
     var key = S.mY + '-' + S.mM, c = S.evMonth[key], r = monthRange(), now = new Date().getTime();
@@ -3783,6 +3854,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('calm_next').addEventListener('click', function () { stepMonth(1); });
   $('calm_today').addEventListener('click', function () { openMonth(new Date()); });
   $('calm_close').addEventListener('click', function () { $('calm').style.display = 'none'; });
+  $('calm_add').addEventListener('click', openAddEvent);
+  $('cae_cancel').addEventListener('click', function () { $('cae').style.display = 'none'; });
+  $('cae_save').addEventListener('click', saveAddEvent);
+  $('cae_allday').addEventListener('change', function () { $('cae_times').style.display = this.value === '1' ? 'none' : ''; });
   $('cev_close').addEventListener('click', function () { $('cev').style.display = 'none'; });
   $('calsel_done').addEventListener('click', function () { $('calsel').style.display = 'none'; S.evMonth = {}; S.evMain = null; renderCal(); refreshMain(); });
   setInterval(refreshMain, 5 * 60 * 1000);

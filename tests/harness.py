@@ -69,7 +69,7 @@ def mkstates(vac='docked'):
  {"entity_id": "image.robo_map", "state": "2026-12-03T10:00:00", "attributes": {"friendly_name": "Robo map", "entity_picture": "/api/image_proxy/image.robo_map?token=abc"}},
  {"entity_id": "sensor.temp", "state": "23.4", "attributes": {"friendly_name": "Lounge temperature", "unit_of_measurement": "°C", "device_class": "temperature"}},
  {"entity_id": "scene.movie", "state": "scening", "attributes": {"friendly_name": "Movie night"}},
- {"entity_id": "calendar.family", "state": "on", "attributes": {"friendly_name": "Family"}},
+ {"entity_id": "calendar.family", "state": "on", "attributes": {"friendly_name": "Family", "supported_features": 7}},
 ]
 
 AREAS = "living_room|Living room|mdi:sofa;;kitchen|Kitchen|mdi:silverware;;bedroom|Bedroom|mdi:bed;;bathroom|Bathroom|mdi:shower-head;;office|Office|mdi:desk;;garage|Garage|mdi:garage;;laundry|Laundry|"
