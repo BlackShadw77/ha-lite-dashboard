@@ -176,7 +176,16 @@ html.xmas body{min-height:100vh;background:
 html.xmas header{padding-bottom:16px;margin-bottom:8px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='14'><path d='M0 3 Q24 10 48 3 T96 3' fill='none' stroke='%232f6b3a' stroke-width='1.5'/><circle cx='12' cy='9' r='3' fill='%23c8102e'/><circle cx='36' cy='9' r='3' fill='%23e8b13a'/><circle cx='60' cy='9' r='3' fill='%232f8f5a'/><circle cx='84' cy='9' r='3' fill='%233f7fd0'/></svg>") repeat-x left bottom}
 html.xmas .tile{box-shadow:0 1px 4px rgba(120,20,30,.12);border-top:3px solid rgba(200,16,46,.55)}
 html.xmas .gbox{background:rgba(200,16,46,.03);border-color:#f0d6d6}
-html.xmas .xmc{color:#c8102e}
+html.xmas .xmc{display:block;color:#c8102e}
+/* Christmas countdown: a flip-calendar tile at the bottom of the bubbles (in place of the calendar bubble) */
+#bub .xflip{position:relative;width:76px;margin-top:12px;padding:0;border:0;border-radius:12px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);overflow:hidden;text-align:center;color:#2b1b1e;font:inherit;-webkit-appearance:none}
+#bub .xflip .top{display:block;height:14px;background:#c8102e}
+#bub .xflip .top:before,#bub .xflip .top:after{content:'';position:absolute;top:4px;width:6px;height:6px;border-radius:3px;background:#fbf8f6}
+#bub .xflip .top:before{left:18px}
+#bub .xflip .top:after{right:18px}
+#bub .xflip .num{display:block;position:relative;font-size:40px;font-weight:700;line-height:46px;margin-top:2px}
+#bub .xflip .num:after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.18)}
+#bub .xflip .lbl{display:block;font-size:11px;line-height:13px;color:#8b6b70;padding:0 4px 8px}
 html.sf body,html.sf .clock,html.sf .modal h2,html.sf .ch b{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
 html.sf .clock{font-weight:200;letter-spacing:-1px}
 html.sf .gh{font-style:normal}
@@ -302,6 +311,7 @@ html.sf .gh{font-style:normal}
 .segs .bar i{display:block;height:5px;background:var(--on)}
 .tile.on .segs span{background:rgba(36,26,5,.25)}
 .tile.on .segs span.a,.tile.on .segs .bar i{background:var(--ink)}
+html.light .segs span:not(.a){background:rgba(0,0,0,.15)}   /* off dashes on white cards (Light and Christmas) */
 #mw{position:relative}
 #menu{padding:11px 12px}
 #menu i{display:block;width:20px;height:2px;margin:4px 0;border-radius:1px;background:var(--text)}
@@ -850,7 +860,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-06e';
+  var BUILD = '2026-12-07a';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -935,7 +945,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var mons = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     $('date').textContent = days[d.getDay()] + ' ' + d.getDate() + ' ' + mons[d.getMonth()];
     var countdown = xmasCountdown(d);
-    if (countdown) { $('date').appendChild(document.createTextNode(' \u00B7 ')); $('date').appendChild(el('span', 'xmc', countdown)); }
+    if (countdown) { $('date').appendChild(el('span', 'xmc', countdown)); }
     var mk = h + ':' + m;
     if (S.lastMin !== mk) {
       S.lastMin = mk; xmasAsk(d);
@@ -945,12 +955,28 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   /* ---------- Christmas theme: countdown on the clock line, and a yearly question to switch the theme on (December) and off (January) ----------
      Each question is asked once a year on each device. The answers are kept only on this device (ha_xmas), not in the layout or saved layouts. */
-  function xmasCountdown(d) {
-    if (!S.layout || S.layout.theme !== 'xmas') { return ''; }
+  // days until Christmas while the theme is on (0 on the day), or null (theme off, or after the 25th)
+  function xmasDaysLeft(d) {
+    if (!S.layout || S.layout.theme !== 'xmas') { return null; }
     var daysLeft = Math.round((new Date(d.getFullYear(), 11, 25) - sod(d)) / 86400000);
+    return daysLeft < 0 ? null : daysLeft;
+  }
+  // the countdown sits in the bubbles (xmasTile); only when the bubbles are hidden is it a line of text under the date
+  function xmasCountdown(d) {
+    var daysLeft = xmasDaysLeft(d);
+    if (daysLeft === null || S.layout.bside !== 'off') { return ''; }
     if (daysLeft === 0) { return '\uD83C\uDF84 Merry Christmas!'; }
-    if (daysLeft < 0) { return ''; }
-    return '\uD83C\uDF84 ' + daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' to Christmas';
+    return '\uD83C\uDF84 ' + daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' \u2019til Christmas';
+  }
+  function xmasTile(daysLeft) {
+    var t = el('button', 'xflip'), lbl = el('span', 'lbl');
+    t.setAttribute('aria-label', daysLeft === 0 ? 'Merry Christmas' : daysLeft + ' days until Christmas');
+    t.appendChild(el('span', 'top'));
+    t.appendChild(el('span', 'num', daysLeft === 0 ? '\uD83C\uDF84' : String(daysLeft)));
+    lbl.appendChild(document.createTextNode(daysLeft === 0 ? 'Merry' : 'Days \u2019til')); lbl.appendChild(el('br')); lbl.appendChild(document.createTextNode('Christmas'));
+    t.appendChild(lbl);
+    t.addEventListener('click', function () { openMonth(new Date()); });
+    return t;
   }
   function xmasAsk(d) {
     if (!S.token || !S.layout || S.edit || $('xm').style.display === 'block') { return; }
@@ -2348,19 +2374,22 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   // bubbles: a launcher for the media pop-up and the to-do lists
   function bubUpdate() {
-    var b = $('bub'), side = S.layout.bside === 'l' || S.layout.bside === 'off' ? S.layout.bside : 'r', list = [], cnt = 0, playing = false, mp = mbIds(), tl = tdIds(), i, sig;
+    var b = $('bub'), side = S.layout.bside === 'l' || S.layout.bside === 'off' ? S.layout.bside : 'r', list = [], cnt = 0, playing = false, mp = mbIds(), tl = tdIds(), i, sig, xmasLeft = null;
     if (side !== 'off' && !S.edit) {
       if (mp.length) { list.push('mb'); }
       if (tl.length) { list.push('td'); }
-      if (S.layout.cal && S.cals.length) { list.push('cal'); }
+      xmasLeft = xmasDaysLeft(new Date());
+      if (xmasLeft !== null) { list.push('xmas'); }                                 // the countdown takes the calendar bubble's place
+      else if (S.layout.cal && S.cals.length) { list.push('cal'); }
     }
     if (!list.length) { b.style.display = 'none'; document.body.classList.remove('hasbub'); return; }
     for (i = 0; i < tl.length; i++) { cnt += parseInt(S.states[tl[i]].state, 10) || 0; }
     for (i = 0; i < mp.length; i++) { if (S.states[mp[i]].state === 'playing') { playing = true; } }
-    sig = side + '|' + list.join(',') + '|' + cnt + '|' + playing + '|' + (useMdi() ? 1 : 0);
+    sig = side + '|' + list.join(',') + '|' + cnt + '|' + playing + '|' + (useMdi() ? 1 : 0) + '|' + xmasLeft;
     if (b.getAttribute('data-sig') !== sig) {
       b.setAttribute('data-sig', sig); b.innerHTML = ''; b.className = side;
       list.forEach(function (k) {
+        if (k === 'xmas') { b.appendChild(xmasTile(xmasLeft)); return; }
         var x = el('button', 'bb' + (k === 'mb' && playing ? ' on' : ''));
         var look = { mb: ['Media', 'music', '\u266A'], td: ['To-do lists', 'format-list-checks', '\u2611'], cal: ['Calendar', 'calendar-month', '\uD83D\uDCC5'] }[k];
         x.setAttribute('aria-label', look[0]);
