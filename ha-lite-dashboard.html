@@ -168,6 +168,15 @@ html.board .modal .box,html.board #mnu{background:#fff;border:2.5px solid var(--
 html.board select,html.board #editbar input,html.board .modal input,html.board .modal textarea,html.board #mb_f{border:2px solid #9aa6b8}
 html.board #sl_r::-webkit-slider-thumb,html.board .gsl input::-webkit-slider-thumb{border:3px solid var(--ink)}
 /* Font setting "Standard": keep the normal font whatever the theme (must stay after the theme blocks) */
+/* Christmas theme: the Light theme in white and red, with pastel baubles and a string of fairy lights. Static CSS only. */
+html.xmas{--bg:#fbf8f6;--panel:#fff;--panel2:#f3e3e3;--text:#2b1b1e;--muted:#8b6b70;--on:#c8102e;--ink:#fff;--bad:#c8102e}
+html.xmas body{min-height:100vh;background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><g fill-opacity='.22'><circle cx='40' cy='50' r='18' fill='%23f4a6b8'/><circle cx='190' cy='30' r='12' fill='%239fd8c4'/><circle cx='250' cy='150' r='22' fill='%23a9c8f0'/><circle cx='110' cy='190' r='15' fill='%23e8c66a'/><circle cx='30' cy='260' r='11' fill='%23c9b3ea'/><circle cx='210' cy='265' r='16' fill='%23f4a6b8'/></g><g fill='%23ffffff' fill-opacity='.55'><circle cx='34' cy='44' r='5'/><circle cx='186' cy='26' r='3.5'/><circle cx='243' cy='143' r='6'/><circle cx='105' cy='185' r='4'/><circle cx='27' cy='257' r='3'/><circle cx='205' cy='260' r='4.5'/></g></svg>"),
+    var(--bg)}
+html.xmas header{padding-bottom:16px;margin-bottom:8px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='14'><path d='M0 3 Q24 10 48 3 T96 3' fill='none' stroke='%232f6b3a' stroke-width='1.5'/><circle cx='12' cy='9' r='3' fill='%23c8102e'/><circle cx='36' cy='9' r='3' fill='%23e8b13a'/><circle cx='60' cy='9' r='3' fill='%232f8f5a'/><circle cx='84' cy='9' r='3' fill='%233f7fd0'/></svg>") repeat-x left bottom}
+html.xmas .tile{box-shadow:0 1px 4px rgba(120,20,30,.12);border-top:3px solid rgba(200,16,46,.55)}
+html.xmas .gbox{background:rgba(200,16,46,.03);border-color:#f0d6d6}
+html.xmas .xmc{color:#c8102e}
 html.sf body,html.sf .clock,html.sf .modal h2,html.sf .ch b{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
 html.sf .clock{font-weight:200;letter-spacing:-1px}
 html.sf .gh{font-style:normal}
@@ -489,7 +498,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <details class="sec">
     <summary>Look <small>theme, size, icons</small></summary>
     <div class="lay">
-      <label>Theme<select id="l_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="map">Parchment (old map)</option><option value="board">Whiteboard (sticky notes)</option></select></label>
+      <label>Theme<select id="l_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="map">Parchment (old map)</option><option value="board">Whiteboard (sticky notes)</option><option value="xmas">Christmas</option></select></label>
       <label>Font<select id="l_font"><option value="theme">The theme’s own</option><option value="system">Standard (always)</option></select></label>
       <label>Accent<select id="l_accent"><option value="amber">Amber</option><option value="teal">Teal</option><option value="blue">Blue</option><option value="rose">Rose</option><option value="green">Green</option></select></label>
       <label>Card size<select id="l_size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
@@ -640,6 +649,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="calsel_l"></div>
   <div class="row"><button class="btn go" id="calsel_done">Done</button></div>
 </div></div>
+<div id="xm" class="modal"><div class="box">
+  <h2 id="xm_t"></h2>
+  <p id="xm_p"></p>
+  <div class="row"><button class="btn" id="xm_no"></button><button class="btn go" id="xm_yes"></button></div>
+</div></div>
 <div id="bk" class="modal"><div class="box">
   <h2>Backup / restore</h2>
   <p>Copy this text to keep your layout or paste it into another device, then tap Apply there.</p>
@@ -772,7 +786,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-06a';
+  var BUILD = '2026-12-06b';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -856,10 +870,42 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
     var mons = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     $('date').textContent = days[d.getDay()] + ' ' + d.getDate() + ' ' + mons[d.getMonth()];
+    var countdown = xmasCountdown(d);
+    if (countdown) { $('date').appendChild(document.createTextNode(' \u00B7 ')); $('date').appendChild(el('span', 'xmc', countdown)); }
     var mk = h + ':' + m;
     if (S.lastMin !== mk) {
-      S.lastMin = mk;
+      S.lastMin = mk; xmasAsk(d);
       if (S.cals.length) { if (S.calDay && S.calDay !== dkey(sod(d))) { refreshMain(); } else if (!S.dimOn) { renderCal(); } }
+    }
+  }
+
+  /* ---------- Christmas theme: countdown on the clock line, and a yearly question to switch the theme on (December) and off (January) ----------
+     Each question is asked once a year on each device. The answers are kept only on this device (ha_xmas), not in the layout or saved layouts. */
+  function xmasCountdown(d) {
+    if (!S.layout || S.layout.theme !== 'xmas') { return ''; }
+    var daysLeft = Math.round((new Date(d.getFullYear(), 11, 25) - sod(d)) / 86400000);
+    if (daysLeft === 0) { return '\uD83C\uDF84 Merry Christmas!'; }
+    if (daysLeft < 0) { return ''; }
+    return '\uD83C\uDF84 ' + daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' to Christmas';
+  }
+  function xmasAsk(d) {
+    if (!S.token || !S.layout || S.edit || $('xm').style.display === 'block') { return; }
+    var asked = {}, year = d.getFullYear(), month = d.getMonth(), isOn = S.layout.theme === 'xmas';
+    try { asked = JSON.parse(store('ha_xmas') || '{}') || {}; } catch (e) {}
+    function answer(key, newTheme) {
+      asked[key] = year; store('ha_xmas', JSON.stringify(asked)); $('xm').style.display = 'none';
+      if (newTheme) { S.layout.theme = newTheme; saveAll(); applyLayout(); render(); tick(); }
+    }
+    function show(title, text, noText, yesText, key, newTheme) {
+      $('xm_t').textContent = title; $('xm_p').textContent = text; $('xm_no').textContent = noText; $('xm_yes').textContent = yesText;
+      $('xm_no').onclick = function () { answer(key, null); };
+      $('xm_yes').onclick = function () { if (key === 'on') { asked.prev = S.layout.theme; } answer(key, newTheme); };
+      $('xm').style.display = 'block';
+    }
+    if (month === 11 && d.getDate() <= 25 && !isOn && !(asked.on >= year)) {
+      show('\uD83C\uDF84 It\'s December!', 'Switch to the Christmas theme? You can change it any time in Edit, under Look.', 'Not now', 'Switch on', 'on', 'xmas');
+    } else if (month === 0 && isOn && !(asked.off >= year)) {
+      show('Happy New Year!', 'Switch the Christmas theme off?', 'Keep it', 'Switch off', 'off', asked.prev && asked.prev !== 'xmas' ? asked.prev : 'dark');
     }
   }
 
@@ -1220,14 +1266,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var L = S.layout;
     vis('camhold', L.camauto);
     vis('calmode', L.cal); vis('caltext', L.cal); vis('wk', L.cal); vis('wx', L.cal);
-    vis('glname', L.style === 'glance'); vis('accent', L.theme !== 'map' && L.theme !== 'board'); vis('font', L.theme === 'map' || L.theme === 'board');
+    vis('glname', L.style === 'glance'); vis('accent', L.theme !== 'map' && L.theme !== 'board' && L.theme !== 'xmas'); vis('font', L.theme === 'map' || L.theme === 'board');
     ['dimlvl', 'dimfrom', 'dimto', 'dimwake', 'dimEnt', 'wakeEnt'].forEach(function (k) { vis(k, L.dim); });
   }
   function applyLayout() {
     var L = S.layout, r = document.documentElement, a = ACC[L.accent] || ACC.amber, g = $('grid');
     r.style.setProperty('--cs', String(CAL_SCALE[L.caltext] || 1));
-    r.className = (L.theme === 'light' ? 'light' : (L.theme === 'map' ? 'map' : (L.theme === 'board' ? 'board' : ''))) + (L.font === 'system' ? ' sf' : '');
-    if (L.theme === 'map' || L.theme === 'board') { r.style.removeProperty('--on'); r.style.removeProperty('--ink'); }      // these themes have their own colours
+    r.className = (L.theme === 'light' ? 'light' : (L.theme === 'map' ? 'map' : (L.theme === 'board' ? 'board' : (L.theme === 'xmas' ? 'light xmas' : '')))) + (L.font === 'system' ? ' sf' : '');   // Christmas builds on Light
+    if (L.theme === 'map' || L.theme === 'board' || L.theme === 'xmas') { r.style.removeProperty('--on'); r.style.removeProperty('--ink'); }      // these themes have their own colours
     else { r.style.setProperty('--on', a[0]); r.style.setProperty('--ink', a[1]); }
     g.style.gridTemplateColumns = 'repeat(auto-fill,minmax(' + SIZES[L.size] + 'px,1fr))';
     g.style.fontSize = TEXT[L.text] + 'px';

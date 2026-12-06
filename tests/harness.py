@@ -112,6 +112,8 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
     pg.on('pageerror', lambda e: errs.append(str(e)))
     st = states if states is not None else mkstates()
     if seed and ls is not None:
+        ls = dict(ls)
+        ls.setdefault('ha_xmas', {'on': 9999, 'off': 9999})   # the yearly Christmas question would cover the page in December/January
         init = "if(!localStorage.getItem('ha_url')){localStorage.setItem('ha_url',location.origin);localStorage.setItem('ha_token','x');" + ''.join(
             "localStorage.setItem(%s,%s);" % (json.dumps(k), json.dumps(v if isinstance(v, str) else json.dumps(v))) for k, v in ls.items()) + "}"
         pg.add_init_script(init)

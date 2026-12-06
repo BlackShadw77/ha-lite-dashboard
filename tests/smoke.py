@@ -34,6 +34,21 @@ with sync_playwright() as p:
             pg.locator('.ach').nth(0).click(); pg.locator('#vc_b .btn').click(); pg.wait_for_timeout(500)
             check('[%s] clean_area sent with a cleaning_area_id' % style, any(c[0] == 'vacuum/clean_area' and 'cleaning_area_id' in c[1] for c in harness.calls), harness.calls)
         b.close()
+    # Christmas: asked once on 1 December, theme switches on, countdown on the clock line; asked to switch off in January
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'theme': 'light'}, 'ha_xmas': {}}
+    b, pg, errs = page(p, ls); pg.clock.install(time='2026-12-01T09:00:00'); open_dashboard(pg); pg.wait_for_timeout(500)
+    check('December asks about the Christmas theme', pg.locator('#xm').is_visible())
+    pg.locator('#xm_yes').click(); pg.wait_for_timeout(300)
+    check('Switch on applies the Christmas theme', 'xmas' in (pg.evaluate('document.documentElement.className')), pg.evaluate('document.documentElement.className'))
+    check('countdown shows on the clock line', '24 days to Christmas' in pg.locator('#date').text_content(), pg.locator('#date').text_content())
+    pg.reload(); open_dashboard(pg); pg.wait_for_timeout(500)
+    check('December question asked only once', not pg.locator('#xm').is_visible())
+    pg.clock.set_system_time('2027-01-01T09:00:00'); pg.reload(); open_dashboard(pg); pg.wait_for_timeout(500)
+    check('January asks to switch the theme off', pg.locator('#xm').is_visible())
+    pg.locator('#xm_yes').click(); pg.wait_for_timeout(300)
+    check('Switch off goes back to the previous theme', pg.evaluate('document.documentElement.className').split(' ')[0] == 'light', pg.evaluate('document.documentElement.className'))
+    check('no script errors with the Christmas theme', not errs, errs)
+    b.close()
     # area registry refused: the names-only template still fills the Clean areas pop-up
     harness.AREA_REGISTRY_WORKS = False
     ls = {'ha_defhid': '1', 'ha_hidden': {'vacuum.robo': False}, 'ha_cards': {'vacuum.robo': {'size': 'wide'}}, 'ha_layout': {'style': 'std', 'cal': False}}
