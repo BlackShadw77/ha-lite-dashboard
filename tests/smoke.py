@@ -196,5 +196,24 @@ with sync_playwright() as p:
     check('+1 min restarts the helper with a minute more', len(sent) == 2 and sent[1]['entity_id'] == 'timer.oven' and sent[1]['duration'].startswith('00:04:5'), sent)
     check('no script errors with timer helpers', not errs, errs)
     b.close()
+    # group pop-up: no average sliders; "Open all / Close all" for a group of only covers
+    ls = {'ha_defhid': '1', 'ha_hidden': {'cover.blinds': False}, 'ha_cards': {'cover.blinds': {'group': 'Blinds'}}, 'ha_groups': ['Blinds'], 'ha_gcfg': {'Blinds': {'mode': 'tile'}}, 'ha_layout': {'style': 'std', 'cal': False}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    pg.locator('.gtile:has-text("Blinds")').click(); pg.wait_for_timeout(400)
+    check('covers-only group says Open all / Close all', 'Open all' in pg.locator('#grp_c').text_content() and 'Close all' in pg.locator('#grp_c').text_content(), pg.locator('#grp_c').text_content())
+    check('group pop-up has no average sliders', pg.locator('#grp_c input[type=range]').count() == 0)
+    check('no script errors in the group pop-up', not errs, errs)
+    b.close()
+    # a stopped player that still shows a song offers Play
+    st = mkstates()
+    for e in st:
+        if e['entity_id'] == 'media_player.lounge': e['state'] = 'idle'
+    ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge']}}
+    b, pg, errs = page(p, ls, states=st); open_dashboard(pg)
+    check('stopped player card offers Play', pg.locator('.tile:has-text("Lounge speaker") [title="Play"]').count() == 1, pg.locator('.tile:has-text("Lounge speaker")').inner_html()[:300])
+    pg.locator('#bub .bb[aria-label="Media"]').click(); pg.wait_for_timeout(500)
+    check('stopped player pop-up offers Play', pg.locator('#mpl [aria-label="Play"]').count() == 1)
+    check('no script errors with a stopped player', not errs, errs)
+    b.close()
 print('\n%d failed' % len(failures) if failures else '\nall passed')
 sys.exit(1 if failures else 0)

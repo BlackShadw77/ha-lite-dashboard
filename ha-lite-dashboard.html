@@ -166,7 +166,7 @@ html.board .segs span{background:rgba(31,42,68,.2)}
 html.board .modal{background:rgba(31,42,68,.5)}
 html.board .modal .box,html.board #mnu{background:#fff;border:2.5px solid var(--text);border-radius:20px 6px 22px 8px/8px 22px 6px 20px}
 html.board select,html.board #editbar input,html.board .modal input,html.board .modal textarea,html.board #mb_f{border:2px solid #9aa6b8}
-html.board #sl_r::-webkit-slider-thumb,html.board .gsl input::-webkit-slider-thumb{border:3px solid var(--ink)}
+html.board #sl_r::-webkit-slider-thumb{border:3px solid var(--ink)}
 /* Font setting "Standard": keep the normal font whatever the theme (must stay after the theme blocks) */
 /* Christmas theme: the Light theme in white and red, with pastel baubles and a string of fairy lights. Static CSS only. */
 html.xmas{--bg:#fbf8f6;--panel:#fff;--panel2:#f3e3e3;--text:#2b1b1e;--muted:#8b6b70;--on:#c8102e;--ink:#fff;--bad:#c8102e}
@@ -465,12 +465,6 @@ body.hasbar{padding-bottom:104px}
 #sl_p .btn,#sl_b .btn{margin:8px 4px 0;min-width:64px}
 #grp_c{margin:2px 0 10px}
 .gct .btn{margin:0 8px 8px 0}
-.gsl{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-bottom:6px}
-.gsl .gl2{width:74px;font-size:14px;color:var(--muted);-webkit-flex-shrink:0;flex-shrink:0}
-.gsl input{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;height:36px;padding:0;border:0;background:transparent;-webkit-appearance:none}
-.gsl input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--panel2)}
-.gsl input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:17px;background:var(--on);margin-top:-11px}
-.gsl .gv2{width:52px;text-align:right;font-size:14px;-webkit-flex-shrink:0;flex-shrink:0}
 header.hd{min-height:calc(88px*var(--cs))}
 header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 #hcal{display:none;-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;min-width:0;margin:0 14px;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
@@ -909,7 +903,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07f';
+  var BUILD = '2026-12-07g';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -2136,6 +2130,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
     return b;
   }
+  function mediaStoppedWithSong(s) {                     // stopped (idle or on) but still showing a song: offer Play
+    return (s.state === 'idle' || s.state === 'on') && !!(s.attributes || {}).media_title;
+  }
   function mediaControls(s) {
     var a = s.attributes || {}, f = a.supported_features, st = s.state, out = [], k;
     function has(bit) { return featHas(f, bit); }
@@ -2145,14 +2142,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       b.addEventListener('click', function (e) { e.stopPropagation(); svc(name); });
       return b;
     }
-    var active = st === 'playing' || st === 'paused' || st === 'buffering';
+    var active = st === 'playing' || st === 'paused' || st === 'buffering' || mediaStoppedWithSong(s);
     var canB = f !== undefined && f !== null && (f & MP.browse) !== 0;
     function browseBtn() { var b = el('button', 'mpbtn', 'Browse media'); b.addEventListener('click', function (e) { e.stopPropagation(); mbOpen(s.entity_id); }); return b; }
     if (st === 'off' || st === 'standby') { if (has(MP.on)) { out.push(wide('Turn on', 'turn_on')); } if (canB) { out.push(browseBtn()); } return out; }
     if (active) {
       var row = el('div', 'stepper');
       if (has(MP.prev)) { row.appendChild(mpBtn('skip-previous', '\u23EE', 'Previous', function () { svc('media_previous_track'); })); }
-      if (st === 'paused') { if (has(MP.play)) { row.appendChild(mpBtn('play', '\u25B6', 'Play', function () { svc('media_play'); })); } }
+      if (st !== 'playing' && st !== 'buffering') { if (has(MP.play)) { row.appendChild(mpBtn('play', '\u25B6', 'Play', function () { svc('media_play'); })); } }
       else if (has(MP.pause)) { row.appendChild(mpBtn('pause', '\u23F8', 'Pause', function () { svc('media_pause'); })); }
       if (has(MP.next)) { row.appendChild(mpBtn('skip-next', '\u23ED', 'Next', function () { svc('media_next_track'); })); }
       if (has(MP.stop)) { row.appendChild(mpBtn('stop', '\u23F9', 'Stop', function () { svc('media_stop'); })); }
@@ -2510,7 +2507,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     f = a.supported_features; st = s.state;
     function has(bit) { return featHas(f, bit); }
     function svc(name, data) { var d = { entity_id: s.entity_id }; for (k in (data || {})) { d[k] = data[k]; } call('media_player/' + name, d); }
-    var active = st === 'playing' || st === 'paused' || st === 'buffering', off = st === 'off' || st === 'standby' || st === 'unavailable';
+    var active = st === 'playing' || st === 'paused' || st === 'buffering' || mediaStoppedWithSong(s), off = st === 'off' || st === 'standby' || st === 'unavailable';
     var wrap = el('div', 'mpx'), art = el('div', 'mpx-art'), info = el('div', 'mpx-info'), url = mplPicUrl(a);
     if (url) { var im = document.createElement('img'); im.alt = ''; im.src = url; art.appendChild(im); } else { art.textContent = '♪'; }
     wrap.appendChild(art);
@@ -3313,41 +3310,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!items.length) { openGrp(name); return; }
     grpAll(items, !items.some(function (s) { return isOn(s); }));
   }
-  function grpBar(items) {
-    var bar = $('grp_c'), ctl = items.filter(function (s) { return GRP_ON.indexOf(dom(s.entity_id)) > -1 && s.state !== 'unavailable'; }), row, kinds;
+  function grpBar(items) {                               // All on / All off for the whole group; "Open all / Close all" when it holds only covers
+    var bar = $('grp_c'), ctl = items.filter(function (s) { return GRP_ON.indexOf(dom(s.entity_id)) > -1 && s.state !== 'unavailable'; }), row, onlyCovers;
     bar.innerHTML = '';
     if (!ctl.length) { return; }
+    onlyCovers = ctl.every(function (s) { return dom(s.entity_id) === 'cover'; });
     row = el('div', 'gct');
-    [['All on', true], ['All off', false]].forEach(function (x) { var b = el('button', 'btn', x[0]); b.addEventListener('click', function () { grpAll(ctl, x[1]); }); row.appendChild(b); });
+    [[onlyCovers ? 'Open all' : 'All on', true], [onlyCovers ? 'Close all' : 'All off', false]].forEach(function (x) { var b = el('button', 'btn', x[0]); b.addEventListener('click', function () { grpAll(ctl, x[1]); }); row.appendChild(b); });
     bar.appendChild(row);
-    kinds = [
-      { d: 'light', label: 'Lights', ok: function (s) { var m = (s.attributes || {}).supported_color_modes; return !!m && !(m.length === 1 && m[0] === 'onoff'); },
-        val: function (s) { var a = s.attributes || {}; return s.state === 'on' ? (a.brightness !== undefined && a.brightness !== null ? a.brightness / 2.55 : 100) : 0; },
-        send: function (ids, v) { if (v <= 0) { call('light/turn_off', { entity_id: ids }); } else { call('light/turn_on', { entity_id: ids, brightness_pct: v }); } } },
-      { d: 'cover', label: 'Covers', ok: function (s) { var f = (s.attributes || {}).supported_features; return f !== undefined && f !== null && (f & 4) !== 0; },
-        val: function (s) { var a = s.attributes || {}; return a.current_position !== undefined && a.current_position !== null ? a.current_position : (s.state === 'open' ? 100 : 0); },
-        send: function (ids, v) { call('cover/set_cover_position', { entity_id: ids, position: v }); } },
-      { d: 'fan', label: 'Fans', ok: function (s) { var f = (s.attributes || {}).supported_features; return f !== undefined && f !== null && (f & 1) !== 0; },
-        val: function (s) { return s.state === 'on' ? ((s.attributes || {}).percentage || 0) : 0; },
-        send: function (ids, v) { if (v <= 0) { call('fan/turn_off', { entity_id: ids }); } else { call('fan/set_percentage', { entity_id: ids, percentage: v }); } } }
-    ];
-    kinds.forEach(function (k) {
-      var mem = ctl.filter(function (s) { return dom(s.entity_id) === k.d && k.ok(s); }), sum = 0, avg, w, r, v;
-      if (!mem.length) { return; }
-      mem.forEach(function (s) { sum += k.val(s); });
-      avg = Math.round(sum / mem.length);
-      w = el('div', 'gsl'); w.appendChild(el('span', 'gl2', k.label));
-      r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 100; r.step = 1; r.value = avg; w.appendChild(r);
-      v = el('span', 'gv2', avg + '%'); w.appendChild(v);
-      r.addEventListener('input', function () { v.textContent = r.value + '%'; });
-      r.addEventListener('touchstart', function () { S.drag = true; });
-      r.addEventListener('touchend', function () { S.drag = false; });
-      r.addEventListener('change', function () {
-        S.drag = false;
-        k.send(mem.map(function (s) { return s.entity_id; }), Math.round(parseFloat(r.value)));
-      });
-      bar.appendChild(w);
-    });
   }
 
   /* ---------- groups shown as one tile that opens a pop-up with the full cards ---------- */
