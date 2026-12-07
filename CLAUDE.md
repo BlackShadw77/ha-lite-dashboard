@@ -26,4 +26,4 @@ Run from the repo root (see `tests/README.md`):
 - Say plainly what could not be tested. Mock data is not a real Home Assistant, and Chromium is not iOS 12 Safari. Never claim something works on the iPad.
 
 ## At the end of a work session
-Update `PROJECT_NOTES.md` (changelog, lessons, ideas not built) and `README.md` if features changed. Re-take the README screenshots in `docs/img/` after visual changes.
+Update `PROJECT_NOTES.md` (changelog, lessons, ideas not built). The README stays short: a new feature gets at most one line in its Features list (plus a Good to know line only if setup or a limit would trip someone up). No feature write-ups or new screenshots there; detail belongs in `PROJECT_NOTES.md`. Re-take a README screenshot in `docs/img/` only if a change makes it wrong.
