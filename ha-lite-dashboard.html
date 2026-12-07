@@ -495,7 +495,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 #grp_b{display:grid;grid-gap:10px;font-size:16px;margin-top:6px}
 .gn small{font-weight:400;color:var(--muted);margin-left:6px}
 #g_err,#s_err{color:#e5604d;font-size:14px;margin:8px 0 0}
-#g_del.armed,#s_del.armed{background:#e5604d;color:#fff}
+#g_del.armed,#s_del.armed,#mq_clear.armed{background:#e5604d;color:#fff}
 /* stacks: a column of groups and cards that stays together */
 .stk{min-width:0;align-self:stretch;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
 .stk.ed{border:1px dashed var(--muted);border-radius:16px;padding:8px}
@@ -832,6 +832,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div class="ch"><b id="mq_t">Queue</b><button class="btn go" id="mq_close">Close</button></div>
   <p class="evl" id="mq_m"></p>
   <div id="mq_list"></div>
+  <p><button class="btn" id="mq_clear" style="display:none">Clear queue</button></p>
 </div></div>
 <div id="vm" class="modal"><div class="box wide">
   <div class="ch"><b id="vm_t"></b><button class="btn go" id="vm_close">Close</button></div>
@@ -860,7 +861,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07a';
+  var BUILD = '2026-12-07b';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -2669,6 +2670,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var L = $('mq_list'), items = d && (d.queue_items || d.items_list), cur = d && d.current_item, nx = d && d.next_item, i, x, row;
       L.innerHTML = ''; $('mq_m').textContent = '';
       if (!d) { $('mq_m').textContent = 'This player has no queue to show.'; return; }
+      var playerAttributes = (S.states[id] || {}).attributes || {};
+      $('mq_clear').style.display = featHas(playerAttributes.supported_features, MQ_CLEAR_BIT) ? '' : 'none';
       function add(it, isCur) { x = itemText(it); row = el('div', 'mqi' + (isCur ? ' cur' : ''), x.n); if (x.a) { row.appendChild(el('small', '', x.a)); } L.appendChild(row); }
       if (items && items.length) {
         for (i = 0; i < items.length; i++) { add(items[i], cur && items[i].queue_item_id && items[i].queue_item_id === cur.queue_item_id); }
@@ -2679,7 +2682,25 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       }
     });
   }
-  function closeMq() { S.mqOpen = null; $('mq').style.display = 'none'; $('mq_list').innerHTML = ''; }
+  function closeMq() { S.mqOpen = null; $('mq').style.display = 'none'; $('mq_list').innerHTML = ''; mqClearDisarm(); $('mq_clear').style.display = 'none'; }
+  var MQ_CLEAR_BIT = 8192;                                // media_player CLEAR_PLAYLIST
+  function mqClearDisarm() { S.mqClearArm = false; clearTimeout(S.mqClearTimer); $('mq_clear').textContent = 'Clear queue'; $('mq_clear').className = 'btn'; }
+  function mqClearTap() {                                 // two taps, since it cannot be undone
+    var id = S.mqOpen, button = $('mq_clear');
+    if (!id) { return; }
+    if (!S.mqClearArm) {
+      S.mqClearArm = true; button.textContent = 'Tap again to clear'; button.className = 'btn armed';
+      clearTimeout(S.mqClearTimer); S.mqClearTimer = setTimeout(mqClearDisarm, 3500);
+      return;
+    }
+    mqClearDisarm();
+    $('mq_m').textContent = 'Clearing\u2026';
+    api('POST', '/api/services/media_player/clear_playlist', { entity_id: id }).then(function () {
+      delete S.mq[id];                                    // drop the cached "up next" so it is read again
+      setTimeout(function () { if (S.mqOpen === id) { openMq(id); } }, 800);
+      setTimeout(poll, 500);
+    }).catch(function (e) { if (S.mqOpen === id) { $('mq_m').textContent = 'Could not clear the queue (' + e.message + ').'; } });
+  }
 
   // to-do lists (built-in To-do, Shopping List, Local To-do and others): see, tick off, add and remove items
   var TD = { create: 1, del: 2, upd: 4 };
@@ -3001,7 +3022,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('vc_close').addEventListener('click', closeVc);
     $('td_close').addEventListener('click', closeTd); $('mpl_close').addEventListener('click', closeMpl);
     $('ms_close').addEventListener('click', closeMs); $('ms_go').addEventListener('click', msSearch);
-    $('ms_q').addEventListener('keydown', function (e) { if (e.keyCode === 13) { msSearch(); } }); $('mq_close').addEventListener('click', closeMq);
+    $('ms_q').addEventListener('keydown', function (e) { if (e.keyCode === 13) { msSearch(); } }); $('mq_close').addEventListener('click', closeMq); $('mq_clear').addEventListener('click', mqClearTap);
     $('td_addb').addEventListener('click', tdAdd);
     $('td_in').addEventListener('keydown', function (e) { if (e.keyCode === 13) { tdAdd(); } });
     $('c_styling').addEventListener('change', updCust); $('c_style').addEventListener('change', updCust);

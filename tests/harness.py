@@ -69,7 +69,7 @@ def mkstates(vac='docked'):
  {"entity_id": "cover.blinds", "state": "open", "attributes": {"friendly_name": "Lounge blinds", "current_position": 70, "supported_features": 15}},
  {"entity_id": "lock.front", "state": "locked", "attributes": {"friendly_name": "Front door"}},
  {"entity_id": "climate.ac", "state": "cool", "attributes": {"friendly_name": "Lounge AC", "temperature": 22, "current_temperature": 24, "hvac_action": "cooling", "hvac_modes": ["off", "cool", "heat", "fan_only"], "fan_mode": "auto", "fan_modes": ["auto", "low", "medium", "high"], "min_temp": 16, "max_temp": 30, "target_temp_step": 1, "supported_features": 393}},
- {"entity_id": "media_player.lounge", "state": "playing", "attributes": {"friendly_name": "Lounge speaker", "media_title": "Golden Hour", "media_artist": "Kacey Musgraves", "media_album_name": "Golden Hour", "volume_level": 0.35, "is_volume_muted": False, "supported_features": 152461 + 48 + 32768 + 262144,
+ {"entity_id": "media_player.lounge", "state": "playing", "attributes": {"friendly_name": "Lounge speaker", "media_title": "Golden Hour", "media_artist": "Kacey Musgraves", "media_album_name": "Golden Hour", "volume_level": 0.35, "is_volume_muted": False, "supported_features": 152461 + 48 + 8192 + 32768 + 262144,
      "media_duration": 200, "media_position": 50, "media_position_updated_at": "2026-12-06T09:00:00.123456+00:00", "shuffle": False, "repeat": "off", "entity_picture": "/api/media_player_proxy/media_player.lounge?token=abc", "source_list": ["Spotify", "Radio"], "source": "Spotify"}},
  {"entity_id": "media_player.tv", "state": "off", "attributes": {"friendly_name": "Living room TV", "supported_features": 21437}},
  {"entity_id": "vacuum.robo", "state": vac, "attributes": {"friendly_name": "Robo", "supported_features": 12348 + 16384 + 512, "fan_speed": "balanced", "fan_speed_list": ["quiet", "balanced", "turbo", "max"]}},
@@ -149,6 +149,11 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
                                   {"media_type": "track", "uri": "spotify://track/2", "name": "Butterflies", "artists": art}],
                        "artists": [{"media_type": "artist", "uri": "spotify://artist/1", "name": "Kacey Musgraves"}], "albums": [], "playlists": []}
                 route.fulfill(status=200, content_type='application/json', body=json.dumps({"changed_states": [], "service_response": res}))
+            elif '/api/services/music_assistant/get_queue' in u:
+                calls.append((u.split('/api/services/')[1], r.post_data))
+                item = lambda n: {"queue_item_id": n, "name": n, "media_item": {"artists": [{"name": "Kacey Musgraves"}]}}
+                queue = {"current_item": item("Golden Hour"), "next_item": item("Slow Burn"), "queue_items": [item("Golden Hour"), item("Slow Burn"), item("Butterflies")]}
+                route.fulfill(status=200, content_type='application/json', body=json.dumps({"changed_states": [], "service_response": {"media_player.lounge": queue}}))
             elif '/api/services/' in u: calls.append((u.split('/api/services/')[1], r.post_data)); route.fulfill(status=200, content_type='application/json', body='[]')
             else: route.fulfill(status=200, content_type='application/json', body='[]')
     pg.route('**/*', lambda route: handle(route) if ('/api/' in route.request.url or 'cdn.jsdelivr' in route.request.url or 'fonts.g' in route.request.url) else route.continue_())
