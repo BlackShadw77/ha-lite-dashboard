@@ -46,7 +46,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 
 ## Using it
 
-Open the menu (top right) and choose **Edit**. Tap **Hidden** on a card to show it, or tap the card itself to change its name, icon, size and style. The sections below the card list (Look, Calendar, Media bar and bubbles, Timers, Cameras, Night dimming, Backup and reset) hold the dashboard-wide settings.
+Open the menu (top right) and choose **Edit**. Tap **Hidden** on a card to show it, or tap the card itself to change its name, icon, size and style. The sections below the card list (Look, Calendar, Bubbles media and timers, Cameras, Night dimming, Backup and reset) hold the dashboard-wide settings.
 
 ![Edit mode](docs/img/edit-mode.png)
 
@@ -61,7 +61,7 @@ Open the menu (top right) and choose **Edit**. Tap **Hidden** on a card to show 
 ## Good to know
 
 - **Settings are stored on each device.** To use the same layout elsewhere, use **Edit → Backup and reset → Saved in Home Assistant** and load it on the other device (same Home Assistant user).
-- **Timers** use timer helpers picked in **Edit → Timers**. Only an admin can create them in Home Assistant (Settings → Devices and services → Helpers). With none picked, timers run on the tablet only. The speaker sound plays only while a dashboard is open.
+- **Timers** use timer helpers picked in **Edit → Bubbles, media and timers**. Only an admin can create them in Home Assistant (Settings → Devices and services → Helpers). With none picked, timers run on the tablet only. The speaker sound plays only while a dashboard is open.
 - **Clean by area** needs Home Assistant 2026.3 or newer, and the vacuum's rooms mapped to areas. A non-admin user can't read the mapping, so pick the areas to offer in the vacuum card's settings.
 - **The Music Assistant queue** shows the whole list only where Home Assistant supports it. Otherwise it shows the current and next track.
 - **Icons** load from a CDN. To work offline, self-host `@mdi/font` and point `mdiCss` at it. Without the font, emoji are used.

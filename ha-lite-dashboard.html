@@ -284,6 +284,7 @@ html.sf .gh{font-style:normal}
 .sec>summary::-webkit-details-marker{display:none}
 .sec>summary:before{content:'\25B8';display:inline-block;width:18px;color:var(--muted)}
 .sec[open]>summary:before{content:'\25BE'}
+.sec h4.sub{margin:14px 0 2px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .sec>summary small{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
 .sec>.lay,.sec>.r2{margin-top:2px;margin-bottom:6px}
 .sec>.r{margin-top:2px}
@@ -586,29 +587,33 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     </div>
   </details>
   <details class="sec">
-    <summary>Media bar and bubbles <small>now playing, to-do lists</small></summary>
-    <p>Bubbles are small buttons at the bottom corner that open the media pop-up and your to-do lists. The media bar slides up while one of the chosen players is playing, and goes away when nothing is.</p>
+    <summary>Bubbles, media and timers <small>corner buttons, now playing, to-do lists, timers</small></summary>
+    <h4 class="sub">Bubbles</h4>
+    <p>Small round buttons in a bottom corner. Each one shows only when it has something to open, as explained under each heading below.</p>
     <div class="lay">
-      <label>Bubbles<select id="l_bside"><option value="r">Right side</option><option value="l">Left side</option><option value="off">Hidden</option></select></label>
+      <label>Position<select id="l_bside"><option value="r">Right side</option><option value="l">Left side</option><option value="off">Hidden</option></select></label>
+    </div>
+    <h4 class="sub">Media</h4>
+    <p>The media bubble and the media bar use the players picked here. Pick none to hide both. The bar slides up while a picked player is playing.</p>
+    <div class="lay">
       <label>Media bar<select id="l_mbar"><option value="1">Show while playing</option><option value="0">Off</option></select></label>
     </div>
-    <p>Media players for the bar and the media bubble</p>
     <div id="mbpick" class="chips"></div>
-    <p>To-do lists for the to-do bubble</p>
+    <h4 class="sub">To-do lists</h4>
+    <p>The to-do bubble opens the lists picked here. Pick none to hide it; to-do cards still work.</p>
     <div id="tdpick" class="chips"></div>
-  </details>
-  <details class="sec">
-    <summary>Timers <small>timer bubble and helpers</small></summary>
-    <p>The timer bubble opens the timer pop-up and shows the time left while a timer runs. Timers use the Home Assistant timer helpers picked below (up to 3; an admin makes them in Settings, Devices and services, Helpers). With none picked, up to 3 timers run on this device only.</p>
+    <h4 class="sub">Timers</h4>
+    <p>Timers use the Home Assistant timer helpers picked here (up to 3; an admin makes them in Settings, Devices and services, Helpers). With none picked, up to 3 timers run on this device only. The bubble shows the time left while a timer runs.</p>
     <div class="lay">
       <label>Timer bubble<select id="l_timerBubble"><option value="1">Show</option><option value="0">Off</option></select></label>
       <label>Speaker when done<select id="l_timerSpeaker"></select></label>
       <label>Speaker sound<select id="l_timerSound"><option value="chime">Chime</option><option value="speech">Spoken message</option></select></label>
       <label id="l_timerVoiceWrap">Voice<select id="l_timerVoice"></select></label>
     </div>
-    <p>The chime needs <b>lite-dash-timer.mp3</b> copied beside this page in Home Assistant's www folder. The speaker plays only while a dashboard is open, and only from the device that started the timer.</p>
-    <p>Timer helpers</p>
     <div id="timerpick" class="chips"></div>
+    <p>The chime needs <b>lite-dash-timer.mp3</b> copied beside this page in Home Assistant's www folder. The speaker plays only while a dashboard is open, and only from the device that started the timer.</p>
+    <h4 class="sub">Calendar</h4>
+    <p>The calendar bubble shows while the calendar is on (Edit, Calendar). In December, with the Christmas theme on, the countdown tile takes its place.</p>
   </details>
   <details class="sec">
     <summary>Cameras <small>pictures and live view</small></summary>
@@ -904,7 +909,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07e';
+  var BUILD = '2026-12-07f';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -2494,7 +2499,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     sig = mplSig();
     if (!force && sig === S.mplSig) { return; }
     S.mplSig = sig; b.innerHTML = ''; tabs.innerHTML = '';
-    if (!s) { tabs.appendChild(el('b', '', 'Media')); b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit, under Media bar and bubbles.')); return; }
+    if (!s) { tabs.appendChild(el('b', '', 'Media')); b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit, under Bubbles, media and timers.')); return; }
     if (ids.length > 1) {
       ids.forEach(function (id) {
         var t = el('span', 'tab' + (id === S.mplCur ? ' sel' : ''), nameOf(S.states[id]) + (S.states[id].state === 'playing' ? ' ♪' : ''));
