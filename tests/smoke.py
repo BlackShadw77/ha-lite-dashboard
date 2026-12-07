@@ -121,7 +121,7 @@ with sync_playwright() as p:
     check('media pop-up shows the playing player with cover art', pg.locator('#mpl .mpx-art img').count() == 1 and 'Golden Hour' in pg.locator('#mpl .mpx-title').text_content())
     check('media pop-up has a tab per player', pg.locator('#mpl_tabs .tab').count() == 2, pg.locator('#mpl_tabs').text_content())
     check('progress bar is filled', pg.locator('#mpx_fill').evaluate('n => parseFloat(n.style.width)') > 0)
-    check('cover art tints the pop-up', 'rgba' in pg.locator('#mpl_box').evaluate('n => n.style.background'), pg.locator('#mpl_box').evaluate('n => n.style.background'))
+    check('no cover-art tint', pg.locator('#mpl_box').evaluate('n => n.style.background') == '')
     pg.locator('#mpl [aria-label="Shuffle is off"]').click(); pg.wait_for_timeout(300)
     check('shuffle button sends shuffle_set', any(c[0] == 'media_player/shuffle_set' and json.loads(c[1]).get('shuffle') is True for c in harness.calls), harness.calls)
     pg.locator('#mpl [aria-label="Repeat: off"]').click(); pg.wait_for_timeout(300)

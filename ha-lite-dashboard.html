@@ -284,6 +284,7 @@ html.sf .gh{font-style:normal}
 .sec>summary::-webkit-details-marker{display:none}
 .sec>summary:before{content:'\25B8';display:inline-block;width:18px;color:var(--muted)}
 .sec[open]>summary:before{content:'\25BE'}
+.sec h4.sub{margin:14px 0 2px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .sec>summary small{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
 .sec>.lay,.sec>.r2{margin-top:2px;margin-bottom:6px}
 .sec>.r{margin-top:2px}
@@ -326,7 +327,7 @@ html.light .segs span:not(.a){background:rgba(0,0,0,.15)}   /* off dashes on whi
 .cli span{color:var(--muted)}
 #cln_hw{margin-bottom:10px}
 #mb,#sl,#vc,#vm,#td,#mpl,#mq{z-index:10}
-#vm_i{display:block;width:100%;min-height:120px;border-radius:10px;background:var(--panel2)}
+#vm_i{display:block;max-width:100%;max-height:calc(100vh - 150px);min-height:120px;margin:0 auto;border-radius:10px;background:var(--panel2)}   /* the whole map fits the screen */
 /* media bar, bubbles, to-do and queue pop-ups */
 #bub{position:fixed;z-index:7;bottom:calc(14px + constant(safe-area-inset-bottom));bottom:calc(14px + env(safe-area-inset-bottom));display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
 #bub.r{right:14px;-webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end}
@@ -368,7 +369,7 @@ body.hasbar{padding-bottom:104px}
 #td_in{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
 #td h4,#mq h4{margin:14px 0 4px;font-size:13px;color:var(--muted);font-weight:600}
 .mplt{margin-bottom:6px}
-/* media pop-up: one player at a time, cover art, progress, big transport buttons. The tint comes from the cover art (set in script). */
+/* media pop-up: one player at a time, cover art, progress, big transport buttons. */
 .mpx-tabs{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
 .mpx-tabs .tab{display:inline-block;margin:0 6px 0 0}
 .mpx{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:10px 0 4px}
@@ -586,29 +587,33 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     </div>
   </details>
   <details class="sec">
-    <summary>Media bar and bubbles <small>now playing, to-do lists</small></summary>
-    <p>Bubbles are small buttons at the bottom corner that open the media pop-up and your to-do lists. The media bar slides up while one of the chosen players is playing, and goes away when nothing is.</p>
+    <summary>Bubbles, media and timers <small>corner buttons, now playing, to-do lists, timers</small></summary>
+    <h4 class="sub">Bubbles</h4>
+    <p>Small round buttons in a bottom corner. Each one shows only when it has something to open, as explained under each heading below.</p>
     <div class="lay">
-      <label>Bubbles<select id="l_bside"><option value="r">Right side</option><option value="l">Left side</option><option value="off">Hidden</option></select></label>
+      <label>Position<select id="l_bside"><option value="r">Right side</option><option value="l">Left side</option><option value="off">Hidden</option></select></label>
+    </div>
+    <h4 class="sub">Media</h4>
+    <p>The media bubble and the media bar use the players picked here. Pick none to hide both. The bar slides up while a picked player is playing.</p>
+    <div class="lay">
       <label>Media bar<select id="l_mbar"><option value="1">Show while playing</option><option value="0">Off</option></select></label>
     </div>
-    <p>Media players for the bar and the media bubble</p>
     <div id="mbpick" class="chips"></div>
-    <p>To-do lists for the to-do bubble</p>
+    <h4 class="sub">To-do lists</h4>
+    <p>The to-do bubble opens the lists picked here. Pick none to hide it; to-do cards still work.</p>
     <div id="tdpick" class="chips"></div>
-  </details>
-  <details class="sec">
-    <summary>Timers <small>timer bubble and helpers</small></summary>
-    <p>The timer bubble opens the timer pop-up and shows the time left while a timer runs. Timers use the Home Assistant timer helpers picked below (up to 3; an admin makes them in Settings, Devices and services, Helpers). With none picked, up to 3 timers run on this device only.</p>
+    <h4 class="sub">Timers</h4>
+    <p>Timers use the Home Assistant timer helpers picked here (up to 3; an admin makes them in Settings, Devices and services, Helpers). With none picked, up to 3 timers run on this device only. The bubble shows the time left while a timer runs.</p>
     <div class="lay">
       <label>Timer bubble<select id="l_timerBubble"><option value="1">Show</option><option value="0">Off</option></select></label>
       <label>Speaker when done<select id="l_timerSpeaker"></select></label>
       <label>Speaker sound<select id="l_timerSound"><option value="chime">Chime</option><option value="speech">Spoken message</option></select></label>
       <label id="l_timerVoiceWrap">Voice<select id="l_timerVoice"></select></label>
     </div>
-    <p>The chime needs <b>lite-dash-timer.mp3</b> copied beside this page in Home Assistant's www folder. The speaker plays only while a dashboard is open, and only from the device that started the timer.</p>
-    <p>Timer helpers</p>
     <div id="timerpick" class="chips"></div>
+    <p>The chime needs <b>lite-dash-timer.mp3</b> copied beside this page in Home Assistant's www folder. The speaker plays only while a dashboard is open, and only from the device that started the timer.</p>
+    <h4 class="sub">Calendar</h4>
+    <p>The calendar bubble shows while the calendar is on (Edit, Calendar). In December, with the Christmas theme on, the countdown tile takes its place.</p>
   </details>
   <details class="sec">
     <summary>Cameras <small>pictures and live view</small></summary>
@@ -904,7 +909,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07d';
+  var BUILD = '2026-12-07f';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -2449,8 +2454,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   /* ---------- media pop-up: one player at a time (tabs to switch), cover art, progress, shuffle / repeat ----------
-     Redrawn only when something shown changes (mplSig). While open and playing, a one-second timer moves only the progress bar.
-     The tint is the cover art's average colour, worked out once per picture from an 8 x 8 copy; when the picture cannot be read there is no tint. */
+     Redrawn only when something shown changes (mplSig). While open and playing, a one-second timer moves only the progress bar. */
   var MPX = { shuffle: 32768, repeat: 262144, mute: 8, source: 2048 };   // more supported_features bits
   function mplOrder() {
     return mbIds().sort(function (x, y) { return (S.states[x].state === 'playing' ? 0 : 1) - (S.states[y].state === 'playing' ? 0 : 1) || byName(x, y); });
@@ -2458,7 +2462,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function mplSig() {
     var cur = S.mplCur && S.states[S.mplCur], a = cur ? cur.attributes || {} : {};
     return mplOrder().join(',') + '|' + S.mplCur + '|' + (cur ? cur.state : '') + '|' + [a.media_title, a.media_artist, a.media_album_name, a.app_name, a.entity_picture, a.volume_level, a.is_volume_muted,
-      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.mplTint || '') + '|' + (S.maEntry[S.mplCur] || '') + '|' + (useMdi() ? 1 : 0);
+      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.maEntry[S.mplCur] || '') + '|' + (useMdi() ? 1 : 0);
   }
   function openMpl(id) {
     var ids = mplOrder();
@@ -2487,41 +2491,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('mpx_pos').textContent = mmss(pos); $('mpx_dur').textContent = mmss(dur);
   }
   function mplPicUrl(a) { return a.entity_picture ? (a.entity_picture.charAt(0) === '/' ? S.url : '') + a.entity_picture : ''; }
-  // average colour of the cover art, worked out once per picture (null when it cannot be read)
-  S.mplTints = {};
-  function mplTintFor(url) {
-    if (!url || S.mplTints.hasOwnProperty(url)) { return S.mplTints[url] || null; }
-    S.mplTints[url] = null;
-    var headers = url.indexOf(S.url) === 0 ? { 'Authorization': 'Bearer ' + S.token } : {};
-    fetch(url, { headers: headers }).then(function (r) { if (!r.ok) { throw new Error('http'); } return r.blob(); }).then(function (blob) {
-      var img = new Image(), blobUrl = URL.createObjectURL(blob);
-      img.onload = function () {
-        try {
-          var c = document.createElement('canvas'), ctx, px, i, rgb = [0, 0, 0];
-          c.width = 8; c.height = 8; ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 8, 8);
-          px = ctx.getImageData(0, 0, 8, 8).data;
-          for (i = 0; i < px.length; i += 4) { rgb[0] += px[i]; rgb[1] += px[i + 1]; rgb[2] += px[i + 2]; }
-          S.mplTints[url] = Math.round(rgb[0] / 64) + ',' + Math.round(rgb[1] / 64) + ',' + Math.round(rgb[2] / 64);
-        } catch (e) {}
-        URL.revokeObjectURL(blobUrl);
-        if (S.mpl) { mplDraw(false); }
-      };
-      img.onerror = function () { URL.revokeObjectURL(blobUrl); };
-      img.src = blobUrl;
-    }).catch(function () {});
-    return null;
-  }
   function mplDraw(force) {
-    var b = $('mpl_b'), ids = mplOrder(), box = $('mpl_box'), tabs = $('mpl_tabs'), sig, s, a, f, st, k;
+    var b = $('mpl_b'), ids = mplOrder(), tabs = $('mpl_tabs'), sig, s, a, f, st, k;
     if (S.drag) { return; }                                                  // never redraw under a finger on the volume slider
     if (ids.indexOf(S.mplCur) < 0) { S.mplCur = ids[0]; }
     s = S.mplCur && S.states[S.mplCur]; a = s ? s.attributes || {} : {};
-    S.mplTint = mplTintFor(mplPicUrl(a));
     sig = mplSig();
     if (!force && sig === S.mplSig) { return; }
     S.mplSig = sig; b.innerHTML = ''; tabs.innerHTML = '';
-    box.style.background = S.mplTint ? 'linear-gradient(to bottom,rgba(' + S.mplTint + ',.45),rgba(' + S.mplTint + ',.08) 70%),var(--panel)' : '';
-    if (!s) { tabs.appendChild(el('b', '', 'Media')); b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit, under Media bar and bubbles.')); return; }
+    if (!s) { tabs.appendChild(el('b', '', 'Media')); b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit, under Bubbles, media and timers.')); return; }
     if (ids.length > 1) {
       ids.forEach(function (id) {
         var t = el('span', 'tab' + (id === S.mplCur ? ' sel' : ''), nameOf(S.states[id]) + (S.states[id].state === 'playing' ? ' ♪' : ''));

@@ -152,3 +152,6 @@ The rules for working on this repo are in `CLAUDE.md`. Extra notes not covered t
 - 2026-12-07c: **timers**: timer bubble (a pill with the time left while one runs), timer pop-up, Home Assistant timer helpers or 3 timers on the device, done pop-up.
 - 2026-12-07d: timer sounds: a beep on the device, and a chime (`lite-dash-timer.mp3`) or spoken message on a chosen speaker. README simplified.
 - Not yet checked on the iPad: Clear queue (does Music Assistant also stop the playing song?), timers with real helpers, the beep on iOS 12, the chime as a Music Assistant announcement, `tts.speak` with the restricted login.
+- 2026-12-07e: the media pop-up's cover-art tint removed (it did not show on the iPad, and was not needed); the vacuum map now fits the screen (`#vm_i` max-height `100vh - 150px`, centred).
+- 2026-12-07f: Edit sections "Media bar and bubbles" and "Timers" merged into **Bubbles, media and timers**, with subheadings (`h4.sub`): Bubbles (position), Media, To-do lists, Timers, Calendar. Each says what makes its bubble show (picked players, picked lists, the timer bubble setting, the calendar being on). Per-bubble show/hide switches were discussed and dropped as confusing.
+- Pop-up scaling beyond the vacuum map: waiting on more testing on the iPad.
