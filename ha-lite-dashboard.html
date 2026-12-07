@@ -326,7 +326,7 @@ html.light .segs span:not(.a){background:rgba(0,0,0,.15)}   /* off dashes on whi
 .cli span{color:var(--muted)}
 #cln_hw{margin-bottom:10px}
 #mb,#sl,#vc,#vm,#td,#mpl,#mq{z-index:10}
-#vm_i{display:block;width:100%;min-height:120px;border-radius:10px;background:var(--panel2)}
+#vm_i{display:block;max-width:100%;max-height:calc(100vh - 150px);min-height:120px;margin:0 auto;border-radius:10px;background:var(--panel2)}   /* the whole map fits the screen */
 /* media bar, bubbles, to-do and queue pop-ups */
 #bub{position:fixed;z-index:7;bottom:calc(14px + constant(safe-area-inset-bottom));bottom:calc(14px + env(safe-area-inset-bottom));display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
 #bub.r{right:14px;-webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end}
@@ -368,7 +368,7 @@ body.hasbar{padding-bottom:104px}
 #td_in{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
 #td h4,#mq h4{margin:14px 0 4px;font-size:13px;color:var(--muted);font-weight:600}
 .mplt{margin-bottom:6px}
-/* media pop-up: one player at a time, cover art, progress, big transport buttons. The tint comes from the cover art (set in script). */
+/* media pop-up: one player at a time, cover art, progress, big transport buttons. */
 .mpx-tabs{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
 .mpx-tabs .tab{display:inline-block;margin:0 6px 0 0}
 .mpx{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:10px 0 4px}
@@ -904,7 +904,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07d';
+  var BUILD = '2026-12-07e';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -2449,8 +2449,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   /* ---------- media pop-up: one player at a time (tabs to switch), cover art, progress, shuffle / repeat ----------
-     Redrawn only when something shown changes (mplSig). While open and playing, a one-second timer moves only the progress bar.
-     The tint is the cover art's average colour, worked out once per picture from an 8 x 8 copy; when the picture cannot be read there is no tint. */
+     Redrawn only when something shown changes (mplSig). While open and playing, a one-second timer moves only the progress bar. */
   var MPX = { shuffle: 32768, repeat: 262144, mute: 8, source: 2048 };   // more supported_features bits
   function mplOrder() {
     return mbIds().sort(function (x, y) { return (S.states[x].state === 'playing' ? 0 : 1) - (S.states[y].state === 'playing' ? 0 : 1) || byName(x, y); });
@@ -2458,7 +2457,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function mplSig() {
     var cur = S.mplCur && S.states[S.mplCur], a = cur ? cur.attributes || {} : {};
     return mplOrder().join(',') + '|' + S.mplCur + '|' + (cur ? cur.state : '') + '|' + [a.media_title, a.media_artist, a.media_album_name, a.app_name, a.entity_picture, a.volume_level, a.is_volume_muted,
-      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.mplTint || '') + '|' + (S.maEntry[S.mplCur] || '') + '|' + (useMdi() ? 1 : 0);
+      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.maEntry[S.mplCur] || '') + '|' + (useMdi() ? 1 : 0);
   }
   function openMpl(id) {
     var ids = mplOrder();
@@ -2487,40 +2486,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('mpx_pos').textContent = mmss(pos); $('mpx_dur').textContent = mmss(dur);
   }
   function mplPicUrl(a) { return a.entity_picture ? (a.entity_picture.charAt(0) === '/' ? S.url : '') + a.entity_picture : ''; }
-  // average colour of the cover art, worked out once per picture (null when it cannot be read)
-  S.mplTints = {};
-  function mplTintFor(url) {
-    if (!url || S.mplTints.hasOwnProperty(url)) { return S.mplTints[url] || null; }
-    S.mplTints[url] = null;
-    var headers = url.indexOf(S.url) === 0 ? { 'Authorization': 'Bearer ' + S.token } : {};
-    fetch(url, { headers: headers }).then(function (r) { if (!r.ok) { throw new Error('http'); } return r.blob(); }).then(function (blob) {
-      var img = new Image(), blobUrl = URL.createObjectURL(blob);
-      img.onload = function () {
-        try {
-          var c = document.createElement('canvas'), ctx, px, i, rgb = [0, 0, 0];
-          c.width = 8; c.height = 8; ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 8, 8);
-          px = ctx.getImageData(0, 0, 8, 8).data;
-          for (i = 0; i < px.length; i += 4) { rgb[0] += px[i]; rgb[1] += px[i + 1]; rgb[2] += px[i + 2]; }
-          S.mplTints[url] = Math.round(rgb[0] / 64) + ',' + Math.round(rgb[1] / 64) + ',' + Math.round(rgb[2] / 64);
-        } catch (e) {}
-        URL.revokeObjectURL(blobUrl);
-        if (S.mpl) { mplDraw(false); }
-      };
-      img.onerror = function () { URL.revokeObjectURL(blobUrl); };
-      img.src = blobUrl;
-    }).catch(function () {});
-    return null;
-  }
   function mplDraw(force) {
-    var b = $('mpl_b'), ids = mplOrder(), box = $('mpl_box'), tabs = $('mpl_tabs'), sig, s, a, f, st, k;
+    var b = $('mpl_b'), ids = mplOrder(), tabs = $('mpl_tabs'), sig, s, a, f, st, k;
     if (S.drag) { return; }                                                  // never redraw under a finger on the volume slider
     if (ids.indexOf(S.mplCur) < 0) { S.mplCur = ids[0]; }
     s = S.mplCur && S.states[S.mplCur]; a = s ? s.attributes || {} : {};
-    S.mplTint = mplTintFor(mplPicUrl(a));
     sig = mplSig();
     if (!force && sig === S.mplSig) { return; }
     S.mplSig = sig; b.innerHTML = ''; tabs.innerHTML = '';
-    box.style.background = S.mplTint ? 'linear-gradient(to bottom,rgba(' + S.mplTint + ',.45),rgba(' + S.mplTint + ',.08) 70%),var(--panel)' : '';
     if (!s) { tabs.appendChild(el('b', '', 'Media')); b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit, under Media bar and bubbles.')); return; }
     if (ids.length > 1) {
       ids.forEach(function (id) {
