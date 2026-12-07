@@ -68,6 +68,7 @@ def mkstates(vac='docked'):
  {"entity_id": "switch.coffee", "state": "on", "attributes": {"friendly_name": "Coffee machine"}},
  {"entity_id": "cover.blinds", "state": "open", "attributes": {"friendly_name": "Lounge blinds", "current_position": 70, "supported_features": 15}},
  {"entity_id": "lock.front", "state": "locked", "attributes": {"friendly_name": "Front door"}},
+ {"entity_id": "tts.google_en", "state": "unknown", "attributes": {"friendly_name": "Google en"}},
  {"entity_id": "timer.kitchen", "state": "idle", "attributes": {"friendly_name": "Kitchen timer", "duration": "0:05:00"}},
  {"entity_id": "timer.oven", "state": "active", "attributes": {"friendly_name": "Oven timer", "duration": "0:10:00",
      "finishes_at": (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=4)).isoformat()}},

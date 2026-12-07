@@ -345,6 +345,8 @@ body.hasbar #bub{bottom:calc(88px + constant(safe-area-inset-bottom));bottom:cal
 .timers-row .btn.armed{background:#e5604d;color:#fff}
 #timers_value{font-size:44px;font-weight:600;text-align:center;margin:10px 0}
 .timers-quick{text-align:center}
+#timers_speaker_wrap{text-align:center;margin:8px 0 0}
+#timers_speaker{width:auto;margin-right:8px}
 #bub .bb b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;line-height:20px;text-align:center}
 body.hasbub{padding-bottom:90px}
 body.hasbar{padding-bottom:104px}
@@ -600,7 +602,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <p>The timer bubble opens the timer pop-up and shows the time left while a timer runs. Timers use the Home Assistant timer helpers picked below (up to 3; an admin makes them in Settings, Devices and services, Helpers). With none picked, up to 3 timers run on this device only.</p>
     <div class="lay">
       <label>Timer bubble<select id="l_timerBubble"><option value="1">Show</option><option value="0">Off</option></select></label>
+      <label>Speaker when done<select id="l_timerSpeaker"></select></label>
+      <label>Speaker sound<select id="l_timerSound"><option value="chime">Chime</option><option value="speech">Spoken message</option></select></label>
+      <label id="l_timerVoiceWrap">Voice<select id="l_timerVoice"></select></label>
     </div>
+    <p>The chime needs <b>lite-dash-timer.mp3</b> copied beside this page in Home Assistant's www folder. The speaker plays only while a dashboard is open, and only from the device that started the timer.</p>
     <p>Timer helpers</p>
     <div id="timerpick" class="chips"></div>
   </details>
@@ -855,6 +861,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <div id="timers_value">5:00</div>
     <div class="timers-quick" id="timers_quick"></div>
     <div class="timers-quick" id="timers_adjust"></div>
+    <label id="timers_speaker_wrap"><input type="checkbox" id="timers_speaker">Play on <span id="timers_speaker_name"></span></label>
     <div class="row"><button class="btn go" id="timers_start">Start</button></div>
   </div>
   <p class="evl" id="timers_msg"></p>
@@ -897,7 +904,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07c';
+  var BUILD = '2026-12-07d';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1370,7 +1377,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
     $('done').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
     render(); renderCal(); barUpdate(); bubUpdate();
-    if (on) { fillDimEnt(); fillWxEnt(); loadInteg(function () { if (S.edit && S.q) { render(); } }); }
+    if (on) { fillDimEnt(); fillWxEnt(); fillTimerEnts(); loadInteg(function () { if (S.edit && S.q) { render(); } }); }
     dimCheck();
   }
   function bulk(hide) { S.shownIds.forEach(function (id) { setHidden(id, hide); }); render(); }
@@ -1409,7 +1416,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('l_font').value = L.font === 'system' ? 'system' : 'theme'; $('l_caltext').value = L.caltext || 'm'; $('l_tabs').value = L.tabs === 'hide' ? 'hide' : 'show'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
     $('l_camrate').value = String(L.camrate); $('l_camauto').value = L.camauto ? '1' : '0'; $('l_camhold').value = String(L.camhold); $('l_camdef').value = L.camdef || 'video'; $('l_calmode').value = L.calmode || 'full';
     $('l_dim').value = L.dim ? '1' : '0'; $('l_dimlvl').value = String(L.dimlvl); $('l_dimwake').value = String(L.dimwake);
-    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_bside').value = L.bside === 'l' || L.bside === 'off' ? L.bside : 'r'; $('l_mbar').value = L.mbar === false ? '0' : '1'; $('l_timerBubble').value = L.timerBubble === false ? '0' : '1'; barUpdate(); bubUpdate(); $('l_glname').value = L.glname || 'show';
+    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_bside').value = L.bside === 'l' || L.bside === 'off' ? L.bside : 'r'; $('l_mbar').value = L.mbar === false ? '0' : '1'; $('l_timerBubble').value = L.timerBubble === false ? '0' : '1'; $('l_timerSound').value = L.timerSound === 'speech' ? 'speech' : 'chime'; $('l_timerVoiceWrap').style.display = L.timerSound === 'speech' ? '' : 'none'; barUpdate(); bubUpdate(); $('l_glname').value = L.glname || 'show';
     syncVis();
     dimCheck();
     clearInterval(S.camTimer); S.camTimer = 0;
@@ -2748,7 +2755,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   S.timersLocal = loadJ('ha_timers_local', []);         // this device's own timers (not part of the layout)
   S.timersSetMs = 5 * 60000;                             // the time shown in the pop-up's setter
   S.timersFired = {};                                    // key + end time of timers already announced as done
-  S.timersPrev = {};                                     // last seen state of each timer, to notice one that finished while the tick was asleep
+  S.timersPrev = {};
+  S.timersSpeakerFor = loadJ('ha_timers_speaker', {});   // timers started here with "Play on speaker" ticked                                     // last seen state of each timer, to notice one that finished while the tick was asleep
   function timersHelperIds() { return (S.layout.timerHelpers || []).filter(function (id) { return S.states[id]; }).slice(0, TIMERS_MAX); }
   function timersParseDuration(text) {                   // Home Assistant's "1 day, 0:04:32" or "0:04:32" to milliseconds
     var m = /(?:(\d+) days?, )?(\d+):(\d+):(\d+)/.exec(String(text || ''));
@@ -2812,6 +2820,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       seen[t.key] = { state: t.state, endsAt: t.endsAt };
     });
     S.timersPrev = seen;
+    if (S.layout.timerSpeaker && S.states[S.layout.timerSpeaker]) { maEntryFor(S.layout.timerSpeaker); }   // asked once: is the speaker a Music Assistant player?
     if (anyActive && !S.timersTick) { S.timersTick = setInterval(timersTickOnce, 1000); }
     if (!anyActive && S.timersTick) { clearInterval(S.timersTick); S.timersTick = 0; }
     if (S.timersOpen) { timersDraw(); }
@@ -2840,11 +2849,63 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('timers_done_list').appendChild(el('p', '', item.name + ' finished'));
     $('timers_done').style.display = 'block';
     wakeScreen();
+    timersBeep();
+    if (S.timersSpeakerFor[item.key]) {
+      delete S.timersSpeakerFor[item.key]; store('ha_timers_speaker', JSON.stringify(S.timersSpeakerFor));
+      timersSpeakerPlay(item.name);
+    }
+  }
+  // the beep on this device: Web Audio, which iOS allows only after a tap has started it (timersSoundUnlock)
+  function timersSoundUnlock() {
+    var Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) { return; }
+    try {
+      if (!S.timersAudio) { S.timersAudio = new Context(); }
+      if (S.timersAudio.state === 'suspended' && S.timersAudio.resume) { S.timersAudio.resume(); }
+      var silent = S.timersAudio.createBuffer(1, 1, 22050), source = S.timersAudio.createBufferSource();   // iOS 12 also wants a sound played from the tap
+      source.buffer = silent; source.connect(S.timersAudio.destination); source.start(0);
+    } catch (e) {}
+  }
+  function timersSoundUnlockOnce() {                     // the first tap after loading the page
+    document.removeEventListener('touchend', timersSoundUnlockOnce, true); document.removeEventListener('click', timersSoundUnlockOnce, true);
+    timersSoundUnlock();
+  }
+  function timersBeep() {
+    var audio = S.timersAudio, i, start, tone, volume;
+    if (!audio) { return; }
+    try {
+      for (i = 0; i < 6; i++) {                            // three pairs of short beeps
+        start = audio.currentTime + 0.05 + Math.floor(i / 2) * 0.8 + (i % 2) * 0.22;
+        tone = audio.createOscillator(); volume = audio.createGain();
+        tone.frequency.value = 880; volume.gain.value = 0.35;
+        tone.connect(volume); volume.connect(audio.destination);
+        tone.start(start); tone.stop(start + 0.15);
+      }
+    } catch (e) {}
+  }
+  // the speaker: the chime file beside this page, or a spoken message; Music Assistant players play the chime as an announcement
+  function timersSpeakerPlay(timerName) {
+    var speaker = S.layout.timerSpeaker, voice = S.layout.timerVoice, chimeUrl;
+    if (!speaker || !S.states[speaker]) { return; }
+    if (S.layout.timerSound === 'speech') {
+      if (!voice || !S.states[voice]) { voice = Object.keys(S.states).filter(function (id) { return dom(id) === 'tts'; })[0]; }
+      if (!voice) { setStatus('Timer: no text-to-speech service for the spoken message', true); return; }
+      call('tts/speak', { entity_id: voice, media_player_entity_id: speaker, message: timerName + ' finished' });
+      return;
+    }
+    chimeUrl = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') + 'lite-dash-timer.mp3';
+    if (S.maEntry[speaker]) { call('music_assistant/play_announcement', { entity_id: speaker, url: chimeUrl }); }
+    else { call('media_player/play_media', { entity_id: speaker, media_content_id: chimeUrl, media_content_type: 'music' }); }
+  }
+  function fillTimerEnts() {
+    fillEnts($('l_timerSpeaker'), S.layout.timerSpeaker, ['media_player'], null, 'None');
+    fillEnts($('l_timerVoice'), S.layout.timerVoice, ['tts'], null, 'Automatic');
+    if (S.layout.timerSpeaker) { maEntryFor(S.layout.timerSpeaker); }
   }
 
   // the pop-up: running timers on top, then the setter while a slot is free
   function timersOpen() {
-    S.timersOpen = true; S.timersArm = null; $('timers_msg').textContent = ''; $('timers').style.display = 'block';
+    S.timersOpen = true; S.timersArm = null; $('timers_msg').textContent = ''; $('timers').style.display = 'block'; $('timers_speaker').checked = true;
     timersDrawSetter(); timersDraw(true);
   }
   function timersClose() { S.timersOpen = false; S.timersSig = ''; $('timers').style.display = 'none'; $('timers_running').innerHTML = ''; }
@@ -2871,6 +2932,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function timersDrawSetter() {
     var quick = $('timers_quick'), adjust = $('timers_adjust');
     $('timers_value').textContent = timersClock(S.timersSetMs);
+    $('timers_speaker_wrap').style.display = S.layout.timerSpeaker && S.states[S.layout.timerSpeaker] ? '' : 'none';
+    $('timers_speaker_name').textContent = S.layout.timerSpeaker && S.states[S.layout.timerSpeaker] ? nameOf(S.states[S.layout.timerSpeaker]) : '';
     if (quick.childNodes.length) { return; }               // the buttons are made once
     TIMERS_QUICK_MINUTES.forEach(function (minutes) {
       var b = el('button', 'btn', minutes + ' min'); b.addEventListener('click', function () { S.timersSetMs = minutes * 60000; timersDrawSetter(); }); quick.appendChild(b);
@@ -2890,6 +2953,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var free = timersList().filter(function (t) { return t.state === 'idle'; })[0], ms = S.timersSetMs;
     if (!free) { return; }
     $('timers_msg').textContent = '';
+    timersSoundUnlock();                                   // this tap lets iOS play the beep later
+    if (S.layout.timerSpeaker && $('timers_speaker').checked) { S.timersSpeakerFor[free.key] = true; } else { delete S.timersSpeakerFor[free.key]; }
+    store('ha_timers_speaker', JSON.stringify(S.timersSpeakerFor));
     if (free.isHelper) { timersHelperCall('start', { entity_id: free.key, duration: timersDurationText(ms) }); }
     else { timersSetLocal(timersLocalIndex(free), { state: 'active', endsAt: new Date().getTime() + ms }); }
   }
@@ -2913,6 +2979,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       return;
     }
     S.timersArm = null; clearTimeout(S.timersArmTimer);
+    delete S.timersSpeakerFor[t.key]; store('ha_timers_speaker', JSON.stringify(S.timersSpeakerFor));
     if (t.isHelper) { timersHelperCall('cancel', { entity_id: t.key }); timersDraw(true); }
     else { timersSetLocal(timersLocalIndex(t), { state: 'idle' }); }
   }
@@ -3239,7 +3306,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('ms_close').addEventListener('click', closeMs); $('ms_go').addEventListener('click', msSearch);
     $('ms_q').addEventListener('keydown', function (e) { if (e.keyCode === 13) { msSearch(); } }); $('mq_close').addEventListener('click', closeMq); $('mq_clear').addEventListener('click', mqClearTap);
     $('td_addb').addEventListener('click', tdAdd);
-    $('timers_close').addEventListener('click', timersClose); $('timers_start').addEventListener('click', timersStartTap);
+    $('timers_close').addEventListener('click', timersClose);
+    document.addEventListener('touchend', timersSoundUnlockOnce, true); document.addEventListener('click', timersSoundUnlockOnce, true); $('timers_start').addEventListener('click', timersStartTap);
     $('timers_done_ok').addEventListener('click', function () { $('timers_done').style.display = 'none'; $('timers_done_list').innerHTML = ''; });
     $('td_in').addEventListener('keydown', function (e) { if (e.keyCode === 13) { tdAdd(); } });
     $('c_styling').addEventListener('change', updCust); $('c_style').addEventListener('change', updCust);
@@ -4395,7 +4463,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
   S.cards = loadJ('ha_cards', {}); S.order = loadJ('ha_order', {}); S.groups = loadJ('ha_groups', []); S.gcfg = loadJ('ha_gcfg', {}); S.stacks = loadJ('ha_stacks', []); S.scfg = loadJ('ha_scfg', {}); ensureGroups();
-  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'tabs', 'wx', 'bside', 'mbar', 'timerBubble'].forEach(function (k) {
+  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'tabs', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
       S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar' || k === 'timerBubble') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake') ? parseInt(this.value, 10) : this.value);
       saveAll(); applyLayout(); render();
@@ -4418,6 +4486,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     Object.keys(S.order).forEach(function (k) { if (ent.test(k) && !have[k]) { add(k, 'position'); } });
     Object.keys(S.calHidden || {}).forEach(function (k) { if (!have[k]) { add(k, 'calendar choice'); } });
     ['dimEnt', 'wakeEnt'].forEach(function (k) { var v = S.layout[k]; if (v && !have[v]) { add(v, 'dimming setting'); } });
+    ['timerSpeaker', 'timerVoice'].forEach(function (k) { var v = S.layout[k]; if (v && !have[v]) { add(v, 'timer setting'); } });
     ['mbPlayers', 'tdLists', 'timerHelpers'].forEach(function (k) { (S.layout[k] || []).forEach(function (v) { if (!have[v]) { add(v, 'media bar / bubbles setting'); } }); });
     if (S.layout.wx && S.layout.wx !== 'auto' && S.layout.wx !== 'off' && !have[S.layout.wx]) { add(S.layout.wx, 'weather setting'); }
     Object.keys(have).forEach(function (id) { if (isHidden(id) && (S.cards[id] || S.order.hasOwnProperty(id))) { hid.push(id); } });
@@ -4439,6 +4508,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (S.layout.dimEnt === id) { S.layout.dimEnt = ''; }
       ['mbPlayers', 'tdLists', 'timerHelpers'].forEach(function (k) { if (S.layout[k]) { S.layout[k] = S.layout[k].filter(function (v) { return v !== id; }); } });
       if (S.layout.wakeEnt === id) { S.layout.wakeEnt = ''; }
+      if (S.layout.timerSpeaker === id) { S.layout.timerSpeaker = ''; }
+      if (S.layout.timerVoice === id) { S.layout.timerVoice = ''; }
       if (S.layout.wx === id) { S.layout.wx = 'auto'; }
     });
     (hid || []).forEach(function (id) { delete S.cards[id]; delete S.order[id]; });

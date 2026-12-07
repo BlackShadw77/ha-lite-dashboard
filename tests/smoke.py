@@ -168,6 +168,19 @@ with sync_playwright() as p:
     check('a finished timer shows the done pop-up', pg.locator('#timers_done').is_visible() and 'Timer 1 finished' in pg.locator('#timers_done_list').text_content())
     check('no script errors with timers on this device', not errs, errs)
     b.close()
+    # a finished timer started with "Play on" ticked: the chime as a Music Assistant announcement, or a spoken message
+    for sound, service in (('chime', 'music_assistant/play_announcement'), ('speech', 'tts/speak')):
+        harness.calls.clear()
+        ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'timerSpeaker': 'media_player.lounge', 'timerSound': sound}}
+        b, pg, errs = page(p, ls); open_dashboard(pg)
+        pg.locator('#bub .bb[aria-label="Timers"]').click(); pg.wait_for_timeout(300)
+        check('[%s] the pop-up offers the speaker' % sound, pg.locator('#timers_speaker_wrap').is_visible() and 'Lounge speaker' in pg.locator('#timers_speaker_wrap').text_content())
+        pg.locator('#timers_quick .btn:has-text("1 min")').click(); pg.locator('#timers_adjust .btn:has-text("\u2212 1 min")').click()   # the shortest: 10 seconds
+        pg.locator('#timers_start').click(); pg.locator('#timers_close').click(); pg.wait_for_timeout(11500)
+        sent = [json.loads(c[1]) for c in harness.calls if c[0] == service]
+        check('[%s] the speaker gets %s' % (sound, service), len(sent) == 1 and (sent[0].get('url', '').endswith('/lite-dash-timer.mp3') or sent[0].get('message') == 'Timer 1 finished'), harness.calls)
+        check('[%s] no script errors' % sound, not errs, errs)
+        b.close()
     # timers with Home Assistant helpers
     harness.calls.clear()
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'timerHelpers': ['timer.kitchen', 'timer.oven']}}
