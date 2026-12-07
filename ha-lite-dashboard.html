@@ -58,6 +58,7 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 .tile .badge{position:absolute;top:6px;right:6px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.4);color:#fff}
 .tile .badge.on{background:var(--ink);color:var(--on)}
 .tile.hid{opacity:.4;background:var(--panel)}
+.tile .bpmark{position:absolute;bottom:6px;right:6px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:10px;background:var(--panel2);color:var(--text);text-transform:uppercase;letter-spacing:.5px}
 .tile.hid.on{background:var(--panel);color:var(--text)}
 .btn.act{background:var(--on);color:var(--ink);font-weight:600}
 html.light{--bg:#eef0f2;--panel:#fff;--panel2:#e1e6ea;--text:#1a2126;--muted:#667480}
@@ -674,7 +675,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <div id="ic_res2"></div>
   </div>
   <label for="c_wide">Size</label>
-  <select id="c_wide"><option value="0">Normal</option><option value="1">Wide (2 columns)</option><option value="2">Large (2 columns, 2 rows)</option></select>
+  <select id="c_wide"><option value="0">Normal</option><option value="1">Wide (2 columns)</option><option value="2">Large (2 columns, 2 rows)</option><option value="3">Badge (a small pill above the cards)</option></select>
   <label for="c_styling">Styling</label>
   <select id="c_styling"><option value="">Follow the master settings (Look)</option><option value="1">Custom for this card</option></select>
   <div id="c_cust" style="display:none">
@@ -903,7 +904,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07g';
+  var BUILD = '2026-12-07h';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1151,6 +1152,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (mod) { t.className += ' mod'; }
     var hd0 = !gl && !S.edit && (d === 'vacuum' || d === 'climate');          // these two have a compact header with their main controls in it
     var sz = cd.size || (cd.wide ? 'wide' : (d === 'camera' ? 'wide' : ''));
+    if (sz === 'badge') { sz = ''; }                                       // a badge shows as a normal card wherever makeTile draws it
     if (sz && sz !== 'normal' && S.curCols > 1) { t.className += sz === 'big' ? ' big' : ' wide'; }
     else if (S.curCols > 1) { t.className += ' nar'; }                    // one narrow column: controls stack instead of sitting side by side
     var toggleable = !!cfg.a;
@@ -1180,6 +1182,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var bg = el('div', 'badge' + (hd ? '' : ' on'), hd ? 'Hidden' : 'Shown');
       bg.addEventListener('click', function (e) { e.stopPropagation(); if (S.noClick) { return; } setHidden(s.entity_id, !isHidden(s.entity_id)); render(); });
       t.appendChild(bg);
+      if (isBadge(s.entity_id)) { t.appendChild(el('div', 'bpmark', 'badge')); }
       t.addEventListener('click', function () { if (!S.noClick) { openCard(s.entity_id); } });
       return t;
     }
@@ -1239,7 +1242,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!a.card !== !b.card) { return a.card ? -1 : 1; }
     return a.card ? cmp(a.card, b.card) : a.gi - b.gi;
   }
-  function stackOf(id) { var c = S.cards[id]; return c && c.stack && S.stacks.indexOf(c.stack) > -1 ? c.stack : ''; }
+  function isBadge(id) { var c = S.cards[id]; return !!c && c.size === 'badge'; }
+  function stackOf(id) { var c = S.cards[id]; return c && c.size !== 'badge' && c.stack && S.stacks.indexOf(c.stack) > -1 ? c.stack : ''; }
   function gstack(name) { var c = S.gcfg[name]; return c && c.stack && S.stacks.indexOf(c.stack) > -1 ? c.stack : ''; }
   function stackW(sid) { var c = S.scfg[sid]; return c && c.w !== undefined ? c.w : 1; }                 // columns; 0 = full row
   function stackName(sid) { var c = S.scfg[sid]; return (c && c.name) || 'Stack'; }
@@ -1556,10 +1560,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.editId = id;
     $('c_title').textContent = nameOf(s); showSrc(id);
     $('c_name').value = c.name || ''; $('c_icon').value = c.icon || '';
-    $('c_wide').value = c.size === 'big' ? '2' : (c.size === 'wide' || c.wide || (d === 'camera' && !c.size)) ? '1' : '0'; $('c_modes').value = c.modes || '';
+    $('c_wide').value = c.size === 'badge' ? '3' : c.size === 'big' ? '2' : (c.size === 'wide' || c.wide || (d === 'camera' && !c.size)) ? '1' : '0'; $('c_modes').value = c.modes || '';
     $('c_vis').value = isHidden(id) ? '1' : '0';
     fillGroups(groupOf(id));
-    fillStackSelect($('c_stack'), stackOf(id)); $('c_swrap').style.display = S.stacks.length ? 'block' : 'none';
+    fillStackSelect($('c_stack'), stackOf(id)); updStackWrap();
     $('c_gname').value = c.gname || ''; $('c_style').value = c.style || '';
     $('c_styling').value = (c.style || c.gname || c.modes) ? '1' : '';
     var isCam = d === 'camera';
@@ -1589,6 +1593,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_icon_l').textContent = sf ? 'Icon when on / open / unlocked: search by name (e.g. lamp), or type an mdi: name or an emoji. Blank uses the default.' : 'Icon: search by name (e.g. lamp), or type an mdi: name or an emoji. Blank uses the default.';
     $('ic_res').innerHTML = ''; $('ced').style.display = 'block';
   }
+  // a badge can't sit in a stack on its own, so choosing Badge hides the Stack option and clears it
+  function updStackWrap() {
+    var badge = $('c_wide').value === '3';
+    if (badge) { $('c_stack').value = ''; }
+    $('c_swrap').style.display = S.stacks.length && !badge ? 'block' : 'none';
+  }
   // Styling: cards follow the master (Look) settings unless Custom is chosen; the custom options only show then
   function updCust() {
     var on = $('c_styling').value === '1', g = ($('c_style').value || S.layout.style) === 'glance';
@@ -1602,7 +1612,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (ic) { c.icon = ic; }
     var ic2 = $('c_icon2').value.replace(/\s+/g, '');
     if (ic2 && STATEFUL.indexOf(dom(id)) > -1) { c.iconOff = ic2; }
-    if ($('c_wide').value === '1') { c.size = 'wide'; } else if ($('c_wide').value === '2') { c.size = 'big'; } else if ($('c_wide').value === '0' && dom(id) === 'camera') { c.size = 'normal'; }
+    if ($('c_wide').value === '1') { c.size = 'wide'; } else if ($('c_wide').value === '2') { c.size = 'big'; } else if ($('c_wide').value === '3') { c.size = 'badge'; } else if ($('c_wide').value === '0' && dom(id) === 'camera') { c.size = 'normal'; }
     var cust = $('c_styling').value === '1';
     if (cust && $('c_modes').value) { c.modes = $('c_modes').value; }
     if ($('c_sl').value === '1' && SL_DOM.indexOf(dom(id)) > -1) { c.slider = 1; }
@@ -1613,7 +1623,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (gn) { if (S.groups.indexOf(gn) < 0) { S.groups.push(gn); } g = gn; }
     }
     if (g) { c.group = g; }
-    if ($('c_stack').value && !g) { c.stack = $('c_stack').value; }
+    if ($('c_stack').value && !g && c.size !== 'badge') { c.stack = $('c_stack').value; }
     if (cust && $('c_gname').value) { c.gname = $('c_gname').value; }
     if (cust && $('c_style').value) { c.style = $('c_style').value; }
     if (dom(id) === 'vacuum') {
@@ -3527,6 +3537,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (u.box) { return inGroupTarget(u, px, py); }
       if (u.stack) {
         for (j = 0; j < u.members.length; j++) { m = u.members[j]; if (m.box && inside(m, px, py)) { return inGroupTarget(m, px, py); } }
+        if (isBadge(d.it.getAttribute('data-id'))) { return null; }      // badges can't go into a stack on their own
         return stackTarget(u, px, py, d.it);
       }
     }
@@ -4506,6 +4517,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.rstArm = false; clearTimeout(S.rstT); b.textContent = 'Reset layout';
     S.layout = defLayout(); saveAll(); applyLayout(); render();
   });
+  $('c_wide').addEventListener('change', updStackWrap);
   $('c_group').addEventListener('change', function () { var n = this.value === '__new'; $('c_gnew').style.display = n ? 'block' : 'none'; if (n) { $('c_gnew').focus(); } });
   $('c_save').addEventListener('click', saveCard);
   $('c_cancel').addEventListener('click', function () { $('ced').style.display = 'none'; });
