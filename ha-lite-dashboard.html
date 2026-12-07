@@ -334,6 +334,19 @@ html.light .segs span:not(.a){background:rgba(0,0,0,.15)}   /* off dashes on whi
 body.hasbar #bub{bottom:calc(88px + constant(safe-area-inset-bottom));bottom:calc(88px + env(safe-area-inset-bottom))}
 #bub .bb{position:relative;width:52px;height:52px;border-radius:26px;border:0;padding:0;margin-top:10px;font-size:24px;line-height:1;background:var(--panel2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.4);-webkit-appearance:none}
 #bub .bb.on{background:var(--on);color:var(--ink)}
+#bub .bb.timers-pill{width:auto;padding:0 16px;font-size:20px;font-weight:600;background:var(--on);color:var(--ink)}
+#bub .bb.timers-pill i,#bub .bb.timers-pill .glyph{margin-right:6px}
+#bub .bb.timers-pill small{font-size:13px;margin-left:6px;opacity:.8}
+.timers-row{padding:10px 0;border-bottom:1px solid var(--panel2)}
+.timers-row .timers-name{font-size:13px;color:var(--muted)}
+.timers-row .timers-left{font-size:30px;font-weight:600;margin:2px 0 4px}
+.timers-row.paused .timers-left{color:var(--muted)}
+.timers-row .btn,.timers-quick .btn{margin:0 6px 6px 0}
+.timers-row .btn.armed{background:#e5604d;color:#fff}
+#timers_value{font-size:44px;font-weight:600;text-align:center;margin:10px 0}
+.timers-quick{text-align:center}
+#timers_speaker_wrap{text-align:center;margin:8px 0 0}
+#timers_speaker{width:auto;margin-right:8px}
 #bub .bb b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;line-height:20px;text-align:center}
 body.hasbub{padding-bottom:90px}
 body.hasbar{padding-bottom:104px}
@@ -495,7 +508,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 #grp_b{display:grid;grid-gap:10px;font-size:16px;margin-top:6px}
 .gn small{font-weight:400;color:var(--muted);margin-left:6px}
 #g_err,#s_err{color:#e5604d;font-size:14px;margin:8px 0 0}
-#g_del.armed,#s_del.armed{background:#e5604d;color:#fff}
+#g_del.armed,#s_del.armed,#mq_clear.armed{background:#e5604d;color:#fff}
 /* stacks: a column of groups and cards that stays together */
 .stk{min-width:0;align-self:stretch;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
 .stk.ed{border:1px dashed var(--muted);border-radius:16px;padding:8px}
@@ -583,6 +596,19 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <div id="mbpick" class="chips"></div>
     <p>To-do lists for the to-do bubble</p>
     <div id="tdpick" class="chips"></div>
+  </details>
+  <details class="sec">
+    <summary>Timers <small>timer bubble and helpers</small></summary>
+    <p>The timer bubble opens the timer pop-up and shows the time left while a timer runs. Timers use the Home Assistant timer helpers picked below (up to 3; an admin makes them in Settings, Devices and services, Helpers). With none picked, up to 3 timers run on this device only.</p>
+    <div class="lay">
+      <label>Timer bubble<select id="l_timerBubble"><option value="1">Show</option><option value="0">Off</option></select></label>
+      <label>Speaker when done<select id="l_timerSpeaker"></select></label>
+      <label>Speaker sound<select id="l_timerSound"><option value="chime">Chime</option><option value="speech">Spoken message</option></select></label>
+      <label id="l_timerVoiceWrap">Voice<select id="l_timerVoice"></select></label>
+    </div>
+    <p>The chime needs <b>lite-dash-timer.mp3</b> copied beside this page in Home Assistant's www folder. The speaker plays only while a dashboard is open, and only from the device that started the timer.</p>
+    <p>Timer helpers</p>
+    <div id="timerpick" class="chips"></div>
   </details>
   <details class="sec">
     <summary>Cameras <small>pictures and live view</small></summary>
@@ -828,10 +854,28 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <p class="evl" id="ms_m"></p>
   <div id="ms_l"></div>
 </div></div>
+<div id="timers" class="modal"><div class="box">
+  <div class="ch"><b>Timers</b><button class="btn go" id="timers_close">Close</button></div>
+  <div id="timers_running"></div>
+  <div id="timers_setter">
+    <div id="timers_value">5:00</div>
+    <div class="timers-quick" id="timers_quick"></div>
+    <div class="timers-quick" id="timers_adjust"></div>
+    <label id="timers_speaker_wrap"><input type="checkbox" id="timers_speaker">Play on <span id="timers_speaker_name"></span></label>
+    <div class="row"><button class="btn go" id="timers_start">Start</button></div>
+  </div>
+  <p class="evl" id="timers_msg"></p>
+</div></div>
+<div id="timers_done" class="modal"><div class="box">
+  <h2>Timer done</h2>
+  <div id="timers_done_list"></div>
+  <div class="row"><button class="btn go" id="timers_done_ok">Dismiss</button></div>
+</div></div>
 <div id="mq" class="modal"><div class="box">
   <div class="ch"><b id="mq_t">Queue</b><button class="btn go" id="mq_close">Close</button></div>
   <p class="evl" id="mq_m"></p>
   <div id="mq_list"></div>
+  <p><button class="btn" id="mq_clear" style="display:none">Clear queue</button></p>
 </div></div>
 <div id="vm" class="modal"><div class="box wide">
   <div class="ch"><b id="vm_t"></b><button class="btn go" id="vm_close">Close</button></div>
@@ -860,7 +904,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07a';
+  var BUILD = '2026-12-07d';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1024,7 +1068,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (!S.dimOn && !S.edit && shownChanged(prevSt, m)) { render(); }
       if (S.live) { renderLiveActs(); }
       if (S.sl) { slSync(); }
-      dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); }
+      timersRefresh(); dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); }
       if (!S.calInit) { S.calInit = true; loadCals(); loadForecast(); }
     }).catch(function (e) {
       S.busy = false;
@@ -1333,7 +1377,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
     $('done').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
     render(); renderCal(); barUpdate(); bubUpdate();
-    if (on) { fillDimEnt(); fillWxEnt(); loadInteg(function () { if (S.edit && S.q) { render(); } }); }
+    if (on) { fillDimEnt(); fillWxEnt(); fillTimerEnts(); loadInteg(function () { if (S.edit && S.q) { render(); } }); }
     dimCheck();
   }
   function bulk(hide) { S.shownIds.forEach(function (id) { setHidden(id, hide); }); render(); }
@@ -1342,7 +1386,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var SIZES = { s: 118, m: 150, l: 200 }, TEXT = { s: 14, m: 16, l: 19 };
   var CAL_SCALE = { s: 0.9, m: 1, l: 1.15, xl: 1.3 };
   var ACC = { amber: ['#f2b134', '#241a05'], teal: ['#3cc7b0', '#04231e'], blue: ['#5aa9f2', '#04182b'], rose: ['#f0708f', '#2b0613'], green: ['#8bd05a', '#102105'] };
-  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', tabs: 'show', font: 'theme', wx: 'auto' }; }
+  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', tabs: 'show', font: 'theme', wx: 'auto', timerBubble: true }; }
   function card(id) { return S.cards[id] || {}; }
   function useMdi() { return S.layout.iconset === 'mdi' && S.mdiOk !== false; }      // the Material Design Icons font is chosen and has not failed to load
   function featHas(f, bit) { return f === undefined || f === null || (f & bit) !== 0; }   // supported_features check; unknown features count as supported
@@ -1372,7 +1416,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('l_font').value = L.font === 'system' ? 'system' : 'theme'; $('l_caltext').value = L.caltext || 'm'; $('l_tabs').value = L.tabs === 'hide' ? 'hide' : 'show'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
     $('l_camrate').value = String(L.camrate); $('l_camauto').value = L.camauto ? '1' : '0'; $('l_camhold').value = String(L.camhold); $('l_camdef').value = L.camdef || 'video'; $('l_calmode').value = L.calmode || 'full';
     $('l_dim').value = L.dim ? '1' : '0'; $('l_dimlvl').value = String(L.dimlvl); $('l_dimwake').value = String(L.dimwake);
-    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_bside').value = L.bside === 'l' || L.bside === 'off' ? L.bside : 'r'; $('l_mbar').value = L.mbar === false ? '0' : '1'; barUpdate(); bubUpdate(); $('l_glname').value = L.glname || 'show';
+    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_bside').value = L.bside === 'l' || L.bside === 'off' ? L.bside : 'r'; $('l_mbar').value = L.mbar === false ? '0' : '1'; $('l_timerBubble').value = L.timerBubble === false ? '0' : '1'; $('l_timerSound').value = L.timerSound === 'speech' ? 'speech' : 'chime'; $('l_timerVoiceWrap').style.display = L.timerSound === 'speech' ? '' : 'none'; barUpdate(); bubUpdate(); $('l_glname').value = L.glname || 'show';
     syncVis();
     dimCheck();
     clearInterval(S.camTimer); S.camTimer = 0;
@@ -2324,7 +2368,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   // chips in Edit for choosing the players and lists
   function drawPicks() {
-    [['mbpick', 'media_player', 'mbPlayers'], ['tdpick', 'todo', 'tdLists']].forEach(function (x) {
+    [['mbpick', 'media_player', 'mbPlayers'], ['tdpick', 'todo', 'tdLists'], ['timerpick', 'timer', 'timerHelpers', TIMERS_MAX]].forEach(function (x) {
       var box = $(x[0]), sel = S.layout[x[2]] || [], ids = Object.keys(S.states).filter(function (id) { return dom(id) === x[1]; }).sort(byName), sig = ids.join(',') + '|' + sel.join(',');
       if (box.getAttribute('data-sig') === sig) { return; }
       box.setAttribute('data-sig', sig); box.innerHTML = '';
@@ -2333,8 +2377,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         var c = el('span', sel.indexOf(id) > -1 ? 'cur' : '', nameOf(S.states[id]));
         c.addEventListener('click', function () {
           var cur = (S.layout[x[2]] || []).slice(), i = cur.indexOf(id);
-          if (i > -1) { cur.splice(i, 1); } else { cur.push(id); }
-          S.layout[x[2]] = cur; saveAll(); drawPicks(); barUpdate(); bubUpdate();
+          if (i > -1) { cur.splice(i, 1); } else if (x[3] && cur.length >= x[3]) { return; } else { cur.push(id); }   // x[3]: the most that can be picked
+          S.layout[x[2]] = cur; saveAll(); drawPicks(); barUpdate(); bubUpdate(); timersRefresh();
         });
         box.appendChild(c);
       });
@@ -2378,6 +2422,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (side !== 'off' && !S.edit) {
       if (mp.length) { list.push('mb'); }
       if (tl.length) { list.push('td'); }
+      if (S.layout.timerBubble !== false) { list.push('timers'); }
       xmasLeft = xmasDaysLeft(new Date());
       if (xmasLeft !== null) { list.push('xmas'); }                                 // the countdown takes the calendar bubble's place
       else if (S.layout.cal && S.cals.length) { list.push('cal'); }
@@ -2385,11 +2430,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!list.length) { b.style.display = 'none'; document.body.classList.remove('hasbub'); return; }
     for (i = 0; i < tl.length; i++) { cnt += parseInt(S.states[tl[i]].state, 10) || 0; }
     for (i = 0; i < mp.length; i++) { if (S.states[mp[i]].state === 'playing') { playing = true; } }
-    sig = side + '|' + list.join(',') + '|' + cnt + '|' + playing + '|' + (useMdi() ? 1 : 0) + '|' + xmasLeft;
+    sig = side + '|' + list.join(',') + '|' + cnt + '|' + playing + '|' + (useMdi() ? 1 : 0) + '|' + xmasLeft + '|' + timersRunning().map(function (t) { return t.key + t.state; }).join(',');
     if (b.getAttribute('data-sig') !== sig) {
       b.setAttribute('data-sig', sig); b.innerHTML = ''; b.className = side;
       list.forEach(function (k) {
         if (k === 'xmas') { b.appendChild(xmasTile(xmasLeft)); return; }
+        if (k === 'timers') { b.appendChild(timersBubble()); return; }
         var x = el('button', 'bb' + (k === 'mb' && playing ? ' on' : ''));
         var look = { mb: ['Media', 'music', '\u266A'], td: ['To-do lists', 'format-list-checks', '\u2611'], cal: ['Calendar', 'calendar-month', '\uD83D\uDCC5'] }[k];
         x.setAttribute('aria-label', look[0]);
@@ -2669,6 +2715,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var L = $('mq_list'), items = d && (d.queue_items || d.items_list), cur = d && d.current_item, nx = d && d.next_item, i, x, row;
       L.innerHTML = ''; $('mq_m').textContent = '';
       if (!d) { $('mq_m').textContent = 'This player has no queue to show.'; return; }
+      var playerAttributes = (S.states[id] || {}).attributes || {};
+      $('mq_clear').style.display = featHas(playerAttributes.supported_features, MQ_CLEAR_BIT) ? '' : 'none';
       function add(it, isCur) { x = itemText(it); row = el('div', 'mqi' + (isCur ? ' cur' : ''), x.n); if (x.a) { row.appendChild(el('small', '', x.a)); } L.appendChild(row); }
       if (items && items.length) {
         for (i = 0; i < items.length; i++) { add(items[i], cur && items[i].queue_item_id && items[i].queue_item_id === cur.queue_item_id); }
@@ -2679,7 +2727,262 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       }
     });
   }
-  function closeMq() { S.mqOpen = null; $('mq').style.display = 'none'; $('mq_list').innerHTML = ''; }
+  function closeMq() { S.mqOpen = null; $('mq').style.display = 'none'; $('mq_list').innerHTML = ''; mqClearDisarm(); $('mq_clear').style.display = 'none'; }
+  var MQ_CLEAR_BIT = 8192;                                // media_player CLEAR_PLAYLIST
+  function mqClearDisarm() { S.mqClearArm = false; clearTimeout(S.mqClearTimer); $('mq_clear').textContent = 'Clear queue'; $('mq_clear').className = 'btn'; }
+  function mqClearTap() {                                 // two taps, since it cannot be undone
+    var id = S.mqOpen, button = $('mq_clear');
+    if (!id) { return; }
+    if (!S.mqClearArm) {
+      S.mqClearArm = true; button.textContent = 'Tap again to clear'; button.className = 'btn armed';
+      clearTimeout(S.mqClearTimer); S.mqClearTimer = setTimeout(mqClearDisarm, 3500);
+      return;
+    }
+    mqClearDisarm();
+    $('mq_m').textContent = 'Clearing\u2026';
+    api('POST', '/api/services/media_player/clear_playlist', { entity_id: id }).then(function () {
+      delete S.mq[id];                                    // drop the cached "up next" so it is read again
+      setTimeout(function () { if (S.mqOpen === id) { openMq(id); } }, 800);
+      setTimeout(poll, 500);
+    }).catch(function (e) { if (S.mqOpen === id) { $('mq_m').textContent = 'Could not clear the queue (' + e.message + ').'; } });
+  }
+
+  /* ---------- timers: Home Assistant timer helpers, or up to 3 timers kept on this device when no helper is picked ----------
+     timersList() gives one plain object per slot: { key, name, isHelper, state: idle | active | paused, endsAt, remainingMs }.
+     While any timer runs, a one-second tick (S.timersTick) only rewrites the time texts in the bubble and the pop-up. */
+  var TIMERS_MAX = 3;
+  var TIMERS_QUICK_MINUTES = [1, 5, 10, 15, 30];
+  S.timersLocal = loadJ('ha_timers_local', []);         // this device's own timers (not part of the layout)
+  S.timersSetMs = 5 * 60000;                             // the time shown in the pop-up's setter
+  S.timersFired = {};                                    // key + end time of timers already announced as done
+  S.timersPrev = {};
+  S.timersSpeakerFor = loadJ('ha_timers_speaker', {});   // timers started here with "Play on speaker" ticked                                     // last seen state of each timer, to notice one that finished while the tick was asleep
+  function timersHelperIds() { return (S.layout.timerHelpers || []).filter(function (id) { return S.states[id]; }).slice(0, TIMERS_MAX); }
+  function timersParseDuration(text) {                   // Home Assistant's "1 day, 0:04:32" or "0:04:32" to milliseconds
+    var m = /(?:(\d+) days?, )?(\d+):(\d+):(\d+)/.exec(String(text || ''));
+    if (!m) { return 0; }
+    return (((parseInt(m[1] || '0', 10) * 24 + parseInt(m[2], 10)) * 60 + parseInt(m[3], 10)) * 60 + parseInt(m[4], 10)) * 1000;
+  }
+  function timersDurationText(ms) {                      // milliseconds to "HH:MM:SS" for timer.start
+    var total = Math.max(1, Math.round(ms / 1000));
+    return two(Math.floor(total / 3600)) + ':' + two(Math.floor(total / 60) % 60) + ':' + two(total % 60);
+  }
+  function timersClock(ms) {                             // what people read: "4:32", or "1:04:32" past an hour
+    var total = Math.max(0, Math.ceil(ms / 1000)), hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60;
+    return (hours ? hours + ':' + two(minutes) : String(minutes)) + ':' + two(total % 60);
+  }
+  function timersList() {
+    var helpers = timersHelperIds(), list = [], i;
+    if (helpers.length) {
+      helpers.forEach(function (id) {
+        var st = S.states[id], a = st.attributes || {}, item = { key: id, name: nameOf(st), isHelper: true, state: st.state, endsAt: 0, remainingMs: 0 };
+        if (st.state === 'active') { item.endsAt = Date.parse(String(a.finishes_at || '').replace(/(\.\d{3})\d+/, '$1')) || 0; }
+        if (st.state === 'paused') { item.remainingMs = timersParseDuration(a.remaining); }
+        if (st.state === 'active' && !item.endsAt) { item.state = 'idle'; }        // an older Home Assistant without finishes_at: cannot count down
+        list.push(item);
+      });
+      return list;
+    }
+    for (i = 0; i < TIMERS_MAX; i++) {
+      var own = S.timersLocal[i] || {};
+      list.push({ key: 'local' + i, name: 'Timer ' + (i + 1), isHelper: false, state: own.state || 'idle', endsAt: own.endsAt || 0, remainingMs: own.remainingMs || 0 });
+    }
+    return list;
+  }
+  function timersLeft(item) { return item.state === 'active' ? item.endsAt - new Date().getTime() : item.remainingMs; }
+  function timersRunning() {                             // active and paused ones, soonest to finish first
+    return timersList().filter(function (t) { return t.state !== 'idle'; }).sort(function (x, y) { return timersLeft(x) - timersLeft(y); });
+  }
+  function timersSaveLocal() { store('ha_timers_local', JSON.stringify(S.timersLocal)); }
+  function timersSetLocal(index, values) { S.timersLocal[index] = values; timersSaveLocal(); timersRefresh(); bubUpdate(); }
+
+  // the bubble: a round button, or a pill with the soonest time left (and "+N" for the others) while timers run
+  function timersBubble() {
+    var running = timersRunning(), button = el('button', 'bb' + (running.length ? ' timers-pill' : ''));
+    button.setAttribute('aria-label', 'Timers');
+    if (useMdi()) { button.appendChild(el('i', 'mdi mdi-timer-outline')); } else { button.appendChild(el('span', 'glyph', '⏱')); }
+    if (running.length) {
+      button.appendChild(el('span', 'timers-pill-time', timersClock(timersLeft(running[0]))));
+      if (running.length > 1) { button.appendChild(el('small', '', '+' + (running.length - 1))); }
+    }
+    button.addEventListener('click', timersOpen);
+    return button;
+  }
+
+  // called after each poll and each change: notices finished timers, starts or stops the tick, redraws the pop-up if open
+  function timersRefresh() {
+    var now = new Date().getTime(), list = timersList(), anyActive = false, prev = S.timersPrev, seen = {};
+    list.forEach(function (t) {
+      var before = prev[t.key];
+      if (t.state === 'active') { anyActive = true; }
+      // a helper that went from active to idle at about its end time finished (one cancelled early would still have had time left)
+      if (before && before.state === 'active' && t.state === 'idle' && before.endsAt - now < 3000) { timersFinished(t, before.endsAt); }
+      seen[t.key] = { state: t.state, endsAt: t.endsAt };
+    });
+    S.timersPrev = seen;
+    if (S.layout.timerSpeaker && S.states[S.layout.timerSpeaker]) { maEntryFor(S.layout.timerSpeaker); }   // asked once: is the speaker a Music Assistant player?
+    if (anyActive && !S.timersTick) { S.timersTick = setInterval(timersTickOnce, 1000); }
+    if (!anyActive && S.timersTick) { clearInterval(S.timersTick); S.timersTick = 0; }
+    if (S.timersOpen) { timersDraw(); }
+  }
+  function timersTickOnce() {
+    var running = timersRunning(), pill = document.querySelector('#bub .timers-pill-time'), i, t;
+    for (i = 0; i < running.length; i++) {
+      t = running[i];
+      if (t.state === 'active' && timersLeft(t) <= 0) {
+        if (!t.isHelper) { timersSetLocal(timersLocalIndex(t), { state: 'idle' }); }
+        if (timersLeft(t) > -60000) { timersFinished(t, t.endsAt); }   // one that ended long ago, while the page was closed, just goes quiet
+        if (t.isHelper) { setTimeout(poll, 1500); }       // Home Assistant turns the helper idle by itself
+      }
+    }
+    running = timersRunning();
+    if (pill && running.length) { pill.textContent = timersClock(timersLeft(running[0])); }
+    if (S.timersOpen) {
+      running.forEach(function (t) { var cell = document.getElementById('timers_left_' + t.key.replace(/\W/g, '_')); if (cell) { cell.textContent = timersClock(timersLeft(t)); } });
+    }
+    if (!running.length || running[0].state !== 'active') { timersRefresh(); bubUpdate(); }
+  }
+  function timersFinished(item, endsAt) {
+    var firedKey = item.key + '@' + endsAt;
+    if (S.timersFired[firedKey]) { return; }
+    S.timersFired[firedKey] = true;
+    $('timers_done_list').appendChild(el('p', '', item.name + ' finished'));
+    $('timers_done').style.display = 'block';
+    wakeScreen();
+    timersBeep();
+    if (S.timersSpeakerFor[item.key]) {
+      delete S.timersSpeakerFor[item.key]; store('ha_timers_speaker', JSON.stringify(S.timersSpeakerFor));
+      timersSpeakerPlay(item.name);
+    }
+  }
+  // the beep on this device: Web Audio, which iOS allows only after a tap has started it (timersSoundUnlock)
+  function timersSoundUnlock() {
+    var Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) { return; }
+    try {
+      if (!S.timersAudio) { S.timersAudio = new Context(); }
+      if (S.timersAudio.state === 'suspended' && S.timersAudio.resume) { S.timersAudio.resume(); }
+      var silent = S.timersAudio.createBuffer(1, 1, 22050), source = S.timersAudio.createBufferSource();   // iOS 12 also wants a sound played from the tap
+      source.buffer = silent; source.connect(S.timersAudio.destination); source.start(0);
+    } catch (e) {}
+  }
+  function timersSoundUnlockOnce() {                     // the first tap after loading the page
+    document.removeEventListener('touchend', timersSoundUnlockOnce, true); document.removeEventListener('click', timersSoundUnlockOnce, true);
+    timersSoundUnlock();
+  }
+  function timersBeep() {
+    var audio = S.timersAudio, i, start, tone, volume;
+    if (!audio) { return; }
+    try {
+      for (i = 0; i < 6; i++) {                            // three pairs of short beeps
+        start = audio.currentTime + 0.05 + Math.floor(i / 2) * 0.8 + (i % 2) * 0.22;
+        tone = audio.createOscillator(); volume = audio.createGain();
+        tone.frequency.value = 880; volume.gain.value = 0.35;
+        tone.connect(volume); volume.connect(audio.destination);
+        tone.start(start); tone.stop(start + 0.15);
+      }
+    } catch (e) {}
+  }
+  // the speaker: the chime file beside this page, or a spoken message; Music Assistant players play the chime as an announcement
+  function timersSpeakerPlay(timerName) {
+    var speaker = S.layout.timerSpeaker, voice = S.layout.timerVoice, chimeUrl;
+    if (!speaker || !S.states[speaker]) { return; }
+    if (S.layout.timerSound === 'speech') {
+      if (!voice || !S.states[voice]) { voice = Object.keys(S.states).filter(function (id) { return dom(id) === 'tts'; })[0]; }
+      if (!voice) { setStatus('Timer: no text-to-speech service for the spoken message', true); return; }
+      call('tts/speak', { entity_id: voice, media_player_entity_id: speaker, message: timerName + ' finished' });
+      return;
+    }
+    chimeUrl = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') + 'lite-dash-timer.mp3';
+    if (S.maEntry[speaker]) { call('music_assistant/play_announcement', { entity_id: speaker, url: chimeUrl }); }
+    else { call('media_player/play_media', { entity_id: speaker, media_content_id: chimeUrl, media_content_type: 'music' }); }
+  }
+  function fillTimerEnts() {
+    fillEnts($('l_timerSpeaker'), S.layout.timerSpeaker, ['media_player'], null, 'None');
+    fillEnts($('l_timerVoice'), S.layout.timerVoice, ['tts'], null, 'Automatic');
+    if (S.layout.timerSpeaker) { maEntryFor(S.layout.timerSpeaker); }
+  }
+
+  // the pop-up: running timers on top, then the setter while a slot is free
+  function timersOpen() {
+    S.timersOpen = true; S.timersArm = null; $('timers_msg').textContent = ''; $('timers').style.display = 'block'; $('timers_speaker').checked = true;
+    timersDrawSetter(); timersDraw(true);
+  }
+  function timersClose() { S.timersOpen = false; S.timersSig = ''; $('timers').style.display = 'none'; $('timers_running').innerHTML = ''; }
+  function timersDraw(force) {
+    var list = timersList(), running = timersRunning(), box = $('timers_running'), free = list.filter(function (t) { return t.state === 'idle'; }).length;
+    var sig = running.map(function (t) { return t.key + t.state + t.endsAt + t.remainingMs; }).join(',') + '|' + free + '|' + (S.timersArm || '');
+    $('timers_setter').style.display = free ? '' : 'none';
+    if (!free) { $('timers_msg').textContent = 'All ' + list.length + ' timers are running.'; }
+    else if (/^All /.test($('timers_msg').textContent)) { $('timers_msg').textContent = ''; }
+    if (!force && sig === S.timersSig) { return; }
+    S.timersSig = sig; box.innerHTML = '';
+    running.forEach(function (t) {
+      var row = el('div', 'timers-row' + (t.state === 'paused' ? ' paused' : ''));
+      row.appendChild(el('div', 'timers-name', t.name + (t.state === 'paused' ? ' (paused)' : '')));
+      var left = el('div', 'timers-left', timersClock(timersLeft(t))); left.id = 'timers_left_' + t.key.replace(/\W/g, '_'); row.appendChild(left);
+      function button(label, fn) { var b = el('button', 'btn', label); b.addEventListener('click', fn); row.appendChild(b); return b; }
+      if (t.state === 'active') { button('Pause', function () { timersPause(t); }); button('+1 min', function () { timersAddMinute(t); }); }
+      else { button('Resume', function () { timersResume(t); }); }
+      var cancel = button(S.timersArm === t.key ? 'Tap again to cancel' : 'Cancel', function () { timersCancelTap(t); });
+      if (S.timersArm === t.key) { cancel.className = 'btn armed'; }
+      box.appendChild(row);
+    });
+  }
+  function timersDrawSetter() {
+    var quick = $('timers_quick'), adjust = $('timers_adjust');
+    $('timers_value').textContent = timersClock(S.timersSetMs);
+    $('timers_speaker_wrap').style.display = S.layout.timerSpeaker && S.states[S.layout.timerSpeaker] ? '' : 'none';
+    $('timers_speaker_name').textContent = S.layout.timerSpeaker && S.states[S.layout.timerSpeaker] ? nameOf(S.states[S.layout.timerSpeaker]) : '';
+    if (quick.childNodes.length) { return; }               // the buttons are made once
+    TIMERS_QUICK_MINUTES.forEach(function (minutes) {
+      var b = el('button', 'btn', minutes + ' min'); b.addEventListener('click', function () { S.timersSetMs = minutes * 60000; timersDrawSetter(); }); quick.appendChild(b);
+    });
+    [['− 1 min', -60000], ['+ 1 min', 60000], ['− 10 s', -10000], ['+ 10 s', 10000]].forEach(function (x) {
+      var b = el('button', 'btn', x[0]);
+      b.addEventListener('click', function () { S.timersSetMs = Math.min(24 * 3600000 - 1000, Math.max(10000, S.timersSetMs + x[1])); timersDrawSetter(); });
+      adjust.appendChild(b);
+    });
+  }
+  function timersHelperCall(service, data) {             // like call(), but says what went wrong in the pop-up
+    return api('POST', '/api/services/timer/' + service, data).then(function () { setTimeout(poll, 400); })
+      .catch(function (e) { $('timers_msg').textContent = 'Home Assistant said: ' + e.message; });
+  }
+  function timersLocalIndex(t) { return parseInt(t.key.replace('local', ''), 10); }
+  function timersStartTap() {
+    var free = timersList().filter(function (t) { return t.state === 'idle'; })[0], ms = S.timersSetMs;
+    if (!free) { return; }
+    $('timers_msg').textContent = '';
+    timersSoundUnlock();                                   // this tap lets iOS play the beep later
+    if (S.layout.timerSpeaker && $('timers_speaker').checked) { S.timersSpeakerFor[free.key] = true; } else { delete S.timersSpeakerFor[free.key]; }
+    store('ha_timers_speaker', JSON.stringify(S.timersSpeakerFor));
+    if (free.isHelper) { timersHelperCall('start', { entity_id: free.key, duration: timersDurationText(ms) }); }
+    else { timersSetLocal(timersLocalIndex(free), { state: 'active', endsAt: new Date().getTime() + ms }); }
+  }
+  function timersPause(t) {
+    if (t.isHelper) { timersHelperCall('pause', { entity_id: t.key }); }
+    else { timersSetLocal(timersLocalIndex(t), { state: 'paused', remainingMs: Math.max(1000, timersLeft(t)) }); }
+  }
+  function timersResume(t) {
+    if (t.isHelper) { timersHelperCall('start', { entity_id: t.key }); }
+    else { timersSetLocal(timersLocalIndex(t), { state: 'active', endsAt: new Date().getTime() + t.remainingMs }); }
+  }
+  function timersAddMinute(t) {
+    // timer.change cannot go past the duration a timer started with, so a helper is restarted with the new time left
+    if (t.isHelper) { timersHelperCall('start', { entity_id: t.key, duration: timersDurationText(timersLeft(t) + 60000) }); }
+    else { timersSetLocal(timersLocalIndex(t), { state: 'active', endsAt: t.endsAt + 60000 }); }
+  }
+  function timersCancelTap(t) {                          // two taps
+    if (S.timersArm !== t.key) {
+      S.timersArm = t.key; timersDraw(true);
+      clearTimeout(S.timersArmTimer); S.timersArmTimer = setTimeout(function () { S.timersArm = null; if (S.timersOpen) { timersDraw(true); } }, 3500);
+      return;
+    }
+    S.timersArm = null; clearTimeout(S.timersArmTimer);
+    delete S.timersSpeakerFor[t.key]; store('ha_timers_speaker', JSON.stringify(S.timersSpeakerFor));
+    if (t.isHelper) { timersHelperCall('cancel', { entity_id: t.key }); timersDraw(true); }
+    else { timersSetLocal(timersLocalIndex(t), { state: 'idle' }); }
+  }
 
   // to-do lists (built-in To-do, Shopping List, Local To-do and others): see, tick off, add and remove items
   var TD = { create: 1, del: 2, upd: 4 };
@@ -3001,8 +3304,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('vc_close').addEventListener('click', closeVc);
     $('td_close').addEventListener('click', closeTd); $('mpl_close').addEventListener('click', closeMpl);
     $('ms_close').addEventListener('click', closeMs); $('ms_go').addEventListener('click', msSearch);
-    $('ms_q').addEventListener('keydown', function (e) { if (e.keyCode === 13) { msSearch(); } }); $('mq_close').addEventListener('click', closeMq);
+    $('ms_q').addEventListener('keydown', function (e) { if (e.keyCode === 13) { msSearch(); } }); $('mq_close').addEventListener('click', closeMq); $('mq_clear').addEventListener('click', mqClearTap);
     $('td_addb').addEventListener('click', tdAdd);
+    $('timers_close').addEventListener('click', timersClose);
+    document.addEventListener('touchend', timersSoundUnlockOnce, true); document.addEventListener('click', timersSoundUnlockOnce, true); $('timers_start').addEventListener('click', timersStartTap);
+    $('timers_done_ok').addEventListener('click', function () { $('timers_done').style.display = 'none'; $('timers_done_list').innerHTML = ''; });
     $('td_in').addEventListener('keydown', function (e) { if (e.keyCode === 13) { tdAdd(); } });
     $('c_styling').addEventListener('change', updCust); $('c_style').addEventListener('change', updCust);
     $('vm_close').addEventListener('click', closeVm);
@@ -4157,9 +4463,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
   S.cards = loadJ('ha_cards', {}); S.order = loadJ('ha_order', {}); S.groups = loadJ('ha_groups', []); S.gcfg = loadJ('ha_gcfg', {}); S.stacks = loadJ('ha_stacks', []); S.scfg = loadJ('ha_scfg', {}); ensureGroups();
-  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'tabs', 'wx', 'bside', 'mbar'].forEach(function (k) {
+  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'tabs', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
-      S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake') ? parseInt(this.value, 10) : this.value);
+      S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar' || k === 'timerBubble') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake') ? parseInt(this.value, 10) : this.value);
       saveAll(); applyLayout(); render();
     });
   });
@@ -4180,7 +4486,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     Object.keys(S.order).forEach(function (k) { if (ent.test(k) && !have[k]) { add(k, 'position'); } });
     Object.keys(S.calHidden || {}).forEach(function (k) { if (!have[k]) { add(k, 'calendar choice'); } });
     ['dimEnt', 'wakeEnt'].forEach(function (k) { var v = S.layout[k]; if (v && !have[v]) { add(v, 'dimming setting'); } });
-    ['mbPlayers', 'tdLists'].forEach(function (k) { (S.layout[k] || []).forEach(function (v) { if (!have[v]) { add(v, 'media bar / bubbles setting'); } }); });
+    ['timerSpeaker', 'timerVoice'].forEach(function (k) { var v = S.layout[k]; if (v && !have[v]) { add(v, 'timer setting'); } });
+    ['mbPlayers', 'tdLists', 'timerHelpers'].forEach(function (k) { (S.layout[k] || []).forEach(function (v) { if (!have[v]) { add(v, 'media bar / bubbles setting'); } }); });
     if (S.layout.wx && S.layout.wx !== 'auto' && S.layout.wx !== 'off' && !have[S.layout.wx]) { add(S.layout.wx, 'weather setting'); }
     Object.keys(have).forEach(function (id) { if (isHidden(id) && (S.cards[id] || S.order.hasOwnProperty(id))) { hid.push(id); } });
     return { gone: gone, hid: hid };
@@ -4199,8 +4506,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         if (c.acts) { c.acts = c.acts.filter(function (a) { return !(a && a.e === id); }); if (!c.acts.length) { delete c.acts; } }
       });
       if (S.layout.dimEnt === id) { S.layout.dimEnt = ''; }
-      ['mbPlayers', 'tdLists'].forEach(function (k) { if (S.layout[k]) { S.layout[k] = S.layout[k].filter(function (v) { return v !== id; }); } });
+      ['mbPlayers', 'tdLists', 'timerHelpers'].forEach(function (k) { if (S.layout[k]) { S.layout[k] = S.layout[k].filter(function (v) { return v !== id; }); } });
       if (S.layout.wakeEnt === id) { S.layout.wakeEnt = ''; }
+      if (S.layout.timerSpeaker === id) { S.layout.timerSpeaker = ''; }
+      if (S.layout.timerVoice === id) { S.layout.timerVoice = ''; }
       if (S.layout.wx === id) { S.layout.wx = 'auto'; }
     });
     (hid || []).forEach(function (id) { delete S.cards[id]; delete S.order[id]; });

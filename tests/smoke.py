@@ -135,9 +135,66 @@ with sync_playwright() as p:
     pg.locator('#ms_l .mbr').nth(0).locator('.mbp.go').click(); pg.wait_for_timeout(300)
     sent = [json.loads(c[1]) for c in harness.calls if c[0] == 'music_assistant/play_media']
     check('Play sends music_assistant.play_media', sent and sent[0].get('media_id') == 'spotify://track/1' and sent[0].get('enqueue') == 'play', sent)
-    pg.locator('#ms_close').click(); pg.locator('#mpl_tabs .tab').nth(1).click(); pg.wait_for_timeout(500)
+    pg.locator('#ms_close').click()
+    pg.locator('#mpl .mqn button:has-text("Queue")').click(); pg.wait_for_timeout(500)
+    check('queue pop-up lists the queue', pg.locator('#mq_list .mqi').count() == 3, pg.locator('#mq_list').text_content())
+    pg.locator('#mq_clear').click(); pg.wait_for_timeout(200)
+    check('Clear queue asks first', not any(c[0] == 'media_player/clear_playlist' for c in harness.calls) and 'Tap again' in pg.locator('#mq_clear').text_content())
+    pg.locator('#mq_clear').click(); pg.wait_for_timeout(300)
+    check('second tap sends media_player.clear_playlist', any(c[0] == 'media_player/clear_playlist' and json.loads(c[1]).get('entity_id') == 'media_player.lounge' for c in harness.calls), harness.calls)
+    pg.locator('#mq_close').click(); pg.locator('#mpl_tabs .tab').nth(1).click(); pg.wait_for_timeout(500)
     check('other players get no Search button', pg.locator('#mpl .mpx-more .btn:has-text("Search")').count() == 0)
     check('no script errors in the media pop-up', not errs, errs)
+    b.close()
+    # timers on this device (no helpers picked): bubble, pop-up, start, pause, resume, two-tap cancel, and the done pop-up
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    check('timer bubble shows', pg.locator('#bub .bb[aria-label="Timers"]').count() == 1)
+    pg.locator('#bub .bb[aria-label="Timers"]').click(); pg.wait_for_timeout(300)
+    pg.locator('#timers_quick .btn:has-text("10 min")').click(); pg.locator('#timers_adjust .btn:has-text("+ 10 s")').click()
+    check('setter shows the chosen time', pg.locator('#timers_value').text_content() == '10:10', pg.locator('#timers_value').text_content())
+    pg.locator('#timers_start').click(); pg.wait_for_timeout(1300)
+    check('a running timer is listed', pg.locator('#timers_running .timers-row').count() == 1)
+    check('the bubble becomes a pill with the time', pg.locator('#bub .timers-pill-time').text_content() in ('10:09', '10:08'), pg.locator('#bub').text_content())
+    pg.locator('#timers_running .btn:has-text("Pause")').click(); pg.wait_for_timeout(200)
+    check('Pause pauses it', pg.locator('#timers_running .timers-row.paused').count() == 1)
+    pg.locator('#timers_running .btn:has-text("Resume")').click(); pg.wait_for_timeout(200)
+    pg.locator('#timers_running .btn:has-text("Cancel")').click(); pg.wait_for_timeout(200)
+    check('Cancel asks first', pg.locator('#timers_running .timers-row').count() == 1 and pg.locator('#timers_running .btn.armed').count() == 1)
+    pg.locator('#timers_running .btn.armed').click(); pg.wait_for_timeout(300)
+    check('second tap cancels it', pg.locator('#timers_running .timers-row').count() == 0 and pg.locator('#bub .timers-pill').count() == 0)
+    pg.locator('#timers_close').click()
+    pg.evaluate("localStorage.setItem('ha_timers_local', JSON.stringify([{state: 'active', endsAt: Date.now() + 1500}])); location.reload()"); pg.wait_for_timeout(4000)
+    check('a finished timer shows the done pop-up', pg.locator('#timers_done').is_visible() and 'Timer 1 finished' in pg.locator('#timers_done_list').text_content())
+    check('no script errors with timers on this device', not errs, errs)
+    b.close()
+    # a finished timer started with "Play on" ticked: the chime as a Music Assistant announcement, or a spoken message
+    for sound, service in (('chime', 'music_assistant/play_announcement'), ('speech', 'tts/speak')):
+        harness.calls.clear()
+        ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'timerSpeaker': 'media_player.lounge', 'timerSound': sound}}
+        b, pg, errs = page(p, ls); open_dashboard(pg)
+        pg.locator('#bub .bb[aria-label="Timers"]').click(); pg.wait_for_timeout(300)
+        check('[%s] the pop-up offers the speaker' % sound, pg.locator('#timers_speaker_wrap').is_visible() and 'Lounge speaker' in pg.locator('#timers_speaker_wrap').text_content())
+        pg.locator('#timers_quick .btn:has-text("1 min")').click(); pg.locator('#timers_adjust .btn:has-text("\u2212 1 min")').click()   # the shortest: 10 seconds
+        pg.locator('#timers_start').click(); pg.locator('#timers_close').click(); pg.wait_for_timeout(11500)
+        sent = [json.loads(c[1]) for c in harness.calls if c[0] == service]
+        check('[%s] the speaker gets %s' % (sound, service), len(sent) == 1 and (sent[0].get('url', '').endswith('/lite-dash-timer.mp3') or sent[0].get('message') == 'Timer 1 finished'), harness.calls)
+        check('[%s] no script errors' % sound, not errs, errs)
+        b.close()
+    # timers with Home Assistant helpers
+    harness.calls.clear()
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'timerHelpers': ['timer.kitchen', 'timer.oven']}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    check('a running helper shows in the pill', pg.locator('#bub .timers-pill-time').text_content().startswith('3:5'), pg.locator('#bub').text_content())
+    pg.locator('#bub .bb[aria-label="Timers"]').click(); pg.wait_for_timeout(300)
+    check('the running helper is listed by name', 'Oven timer' in pg.locator('#timers_running').text_content())
+    pg.locator('#timers_start').click(); pg.wait_for_timeout(300)
+    sent = [json.loads(c[1]) for c in harness.calls if c[0] == 'timer/start']
+    check('Start sends timer.start to the free helper', sent and sent[0] == {'entity_id': 'timer.kitchen', 'duration': '00:05:00'}, sent)
+    pg.locator('#timers_running .btn:has-text("+1 min")').click(); pg.wait_for_timeout(300)
+    sent = [json.loads(c[1]) for c in harness.calls if c[0] == 'timer/start']
+    check('+1 min restarts the helper with a minute more', len(sent) == 2 and sent[1]['entity_id'] == 'timer.oven' and sent[1]['duration'].startswith('00:04:5'), sent)
+    check('no script errors with timer helpers', not errs, errs)
     b.close()
 print('\n%d failed' % len(failures) if failures else '\nall passed')
 sys.exit(1 if failures else 0)
