@@ -473,6 +473,7 @@ body.hasbar{padding-bottom:104px}
 #sl_p,#sl_b{text-align:center}
 #sl_p .btn,#sl_b .btn{margin:8px 4px 0;min-width:64px}
 #grp_c{margin:2px 0 10px}
+#grp_bp{font-size:16px;margin-top:8px}
 .gct .btn{margin:0 8px 8px 0}
 header.hd{min-height:calc(88px*var(--cs))}
 header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
@@ -827,6 +828,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 </div></div>
 <div id="grp" class="modal"><div class="box wide">
   <div class="ch"><b id="grp_t"></b><button class="btn go" id="grp_close">Close</button></div>
+  <div id="grp_bp" class="bprow"></div>
   <div id="grp_c"></div>
   <div id="grp_b"></div>
 </div></div>
@@ -913,7 +915,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07i';
+  var BUILD = '2026-12-07j';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -3425,12 +3427,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (cols > 4) { cols = 4; }
     b.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
     S.curCols = cols;
-    items.forEach(function (s) { b.appendChild(makeTile(s, true)); });
+    var pills = $('grp_bp');                      // badges sit under the title; the status bar above still counts them
+    pills.innerHTML = '';
+    items.forEach(function (s) { if (isBadge(s.entity_id)) { pills.appendChild(makeBadge(s)); } else { b.appendChild(makeTile(s, true)); } });
     S.curCols = prev;
     $('grp').scrollTop = keepTop;
   }
   function openGrp(name) { S.grp = name; $('grp').style.display = 'block'; renderGrp(); }
-  function closeGrp() { S.grp = null; $('grp').style.display = 'none'; $('grp_b').innerHTML = ''; $('grp_c').innerHTML = ''; }
+  function closeGrp() { S.grp = null; $('grp').style.display = 'none'; $('grp_b').innerHTML = ''; $('grp_c').innerHTML = ''; $('grp_bp').innerHTML = ''; }
 
   /* ---------- details pop-up (Glance style): the full card with all its controls ---------- */
   function renderDet() {
@@ -4386,7 +4390,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   document.addEventListener('click', menuAway, false);
   document.addEventListener('touchstart', menuAway, false);     // iOS does not send clicks for taps on plain areas
   wireDrag();
-  wireHold($('grid')); wireHold($('bpstrip'));
+  wireHold($('grid')); wireHold($('bpstrip')); wireHold($('grp_bp'));
   $('det_close').addEventListener('click', closeDet);
   wireSl();
   $('mb_close').addEventListener('click', mbClose);
