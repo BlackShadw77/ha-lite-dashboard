@@ -58,6 +58,13 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 .tile .badge{position:absolute;top:6px;right:6px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.4);color:#fff}
 .tile .badge.on{background:var(--ink);color:var(--on)}
 .tile.hid{opacity:.4;background:var(--panel)}
+.tile.bpill{display:inline-block;vertical-align:top;min-height:0;max-width:100%;padding:6px 14px;margin:0 3px 6px;border-radius:18px;white-space:nowrap;overflow:hidden;text-align:left;cursor:pointer}
+.tile.bpill .ic{display:inline-block;vertical-align:middle;font-size:1.15em;margin-right:6px}
+.bpill .bpn{display:inline-block;vertical-align:middle;max-width:11em;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:.9em}
+.bpill .bps{display:inline-block;vertical-align:middle;margin-left:6px;font-size:.82em;color:var(--muted)}
+.tile.on.bpill .bps{color:inherit;opacity:.75}
+#bpstrip,.bprow{text-align:center}
+#bpstrip{margin:0 0 4px}
 .tile .bpmark{position:absolute;bottom:6px;right:6px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:10px;background:var(--panel2);color:var(--text);text-transform:uppercase;letter-spacing:.5px}
 .tile.hid.on{background:var(--panel);color:var(--text)}
 .btn.act{background:var(--on);color:var(--ink);font-weight:600}
@@ -154,6 +161,7 @@ html.board .tile:nth-child(4n+4){--sp:#e0f6d8;--ss:#a5e68a}
 html.board .tile.on{background-color:var(--ss)}
 html.board .tile.hot{background-color:#f08c4a}
 html.board .tile.cold{background-color:#5aa9f2}
+html.board .tile.bpill{background-image:none;border-radius:16px}
 html.board .tile.camt{background-image:none;background-color:#000}
 html.board .tab{background:transparent;color:var(--text);border:2px solid var(--text);padding:6px 13px;border-radius:14px 5px 16px 6px/6px 16px 5px 14px}
 html.board .tab.sel{background:var(--on);color:var(--ink)}
@@ -645,6 +653,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     </div>
   </details>
 </div>
+<div id="bpstrip" style="display:none"></div>
 <div id="grid"></div>
 <div id="empty" style="display:none"></div>
 
@@ -904,7 +913,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07h';
+  var BUILD = '2026-12-07i';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1224,6 +1233,32 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return t;
   }
 
+  // a badge: a one-line pill (icon, name, state). Tap does the card's action, press and hold opens the details (wireHold)
+  function makeBadge(s) {
+    var id = s.entity_id, d = dom(id), cfg = DOM[d], cd = card(id), pill = el('div', 'tile bpill');
+    var usable = s.state !== 'unavailable', slOn = !!cd.slider && SL_DOM.indexOf(d) > -1 && usable;
+    pill.setAttribute('data-id', id);
+    if (d !== 'scene' && d !== 'script' && d !== 'button' && d !== 'sensor' && d !== 'input_select' && d !== 'select' && d !== 'camera' && d !== 'todo') { pill.className += isOn(s) ? ' on' : ' off'; }
+    if (!usable) { pill.className += ' off'; }
+    if (S.layout.icons) { pill.appendChild(iconNode(iconFor(s))); }
+    pill.appendChild(el('span', 'bpn', nameOf(s)));
+    pill.appendChild(el('span', 'bps', stateText(s)));
+    pill.addEventListener('click', function () {
+      if (S.noClick) { return; }
+      if (d === 'camera') { if (usable) { openLive(id, false); } }
+      else if (d === 'todo' && usable) { openTd([id]); }
+      else if (slOn) { openSl(id); }
+      else if (cfg.a && usable) { tap(s); }
+      else { openDet(id); }
+    });
+    return pill;
+  }
+  function badgeRow(list, className) {
+    var row = el('div', className);
+    list.forEach(function (s) { row.appendChild(makeBadge(s)); S.shownIds.push(s.entity_id); });
+    return row;
+  }
+
   function cmp(a, b) {
     var oa = S.order[a.entity_id], ob = S.order[b.entity_id];
     if (oa !== undefined && ob !== undefined) { return oa - ob; }
@@ -1254,6 +1289,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     box.setAttribute('data-g', name);
     if (!inStack) { box.style.gridColumn = span >= S.cols ? '1 / -1' : 'span ' + span; }
     box.appendChild(groupHeader(name));
+    var badges = S.edit ? [] : items.filter(function (s) { return isBadge(s.entity_id); });
+    if (badges.length) {
+      box.appendChild(badgeRow(badges, 'bprow'));
+      items = items.filter(function (s) { return !isBadge(s.entity_id); });
+      if (!items.length) { return box; }                                  // only badges: no empty card area under them
+    }
     var inner = el('div', 'gin'), prev = S.curCols;
     inner.style.gridTemplateColumns = 'repeat(' + span + ',minmax(0,1fr))';
     S.curCols = span;
@@ -1340,12 +1381,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.cols = Math.max(1, Math.floor((gridW + 10) / (SIZES[S.layout.size] + 10)));
     S.shownIds = [];
     S.curCols = S.cols;
-    var gi = {}, byG = {}, byS = {}, loose = [];
+    var gi = {}, byG = {}, byS = {}, loose = [], stripBadges = [];
     S.groups.forEach(function (g, i) { gi[g] = i; byG[g] = []; });
     S.stacks.forEach(function (sid) { byS[sid] = []; });
     list.forEach(function (s) {
       var g = groupOf(s.entity_id), sk = g ? '' : stackOf(s.entity_id);
       if (g) { byG[g].push(s); }
+      else if (!S.edit && isBadge(s.entity_id)) { stripBadges.push(s); }  // not in a group: the strip above the cards
       else if (sk) { byS[sk].push({ k: s.entity_id, o: S.order[s.entity_id], card: s }); }
       else { loose.push(s); }
     });
@@ -1364,6 +1406,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       else if (!S.edit && (S.gcfg[u.g] || {}).mode === 'tile') { grid.appendChild(makeGroupTile(u.g, byG[u.g])); }
       else { grid.appendChild(makeGroupBox(u.g, byG[u.g])); }
     });
+    var strip = $('bpstrip'); strip.innerHTML = '';
+    if (stripBadges.length) { strip.appendChild(badgeRow(stripBadges, 'bprow')); }
+    strip.style.display = stripBadges.length ? '' : 'none';
     var em = $('empty');
     em.style.display = list.length ? 'none' : 'block';
     if (S.det && !S.drag) { renderDet(); }
@@ -1413,7 +1458,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (L.theme === 'map' || L.theme === 'board' || L.theme === 'xmas') { r.style.removeProperty('--on'); r.style.removeProperty('--ink'); }      // these themes have their own colours
     else { r.style.setProperty('--on', a[0]); r.style.setProperty('--ink', a[1]); }
     g.style.gridTemplateColumns = 'repeat(auto-fill,minmax(' + SIZES[L.size] + 'px,1fr))';
-    g.style.fontSize = TEXT[L.text] + 'px';
+    g.style.fontSize = TEXT[L.text] + 'px'; $('bpstrip').style.fontSize = TEXT[L.text] + 'px';
     $('time').parentNode.style.visibility = L.clock ? 'visible' : 'hidden';
     $('l_size').value = L.size; $('l_text').value = L.text; $('l_theme').value = L.theme; $('l_accent').value = L.accent;
     $('l_font').value = L.font === 'system' ? 'system' : 'theme'; $('l_caltext').value = L.caltext || 'm'; $('l_tabs').value = L.tabs === 'hide' ? 'hide' : 'show'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
@@ -3397,20 +3442,20 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function openDet(id) { S.det = id; renderDet(); if (S.det) { $('det').style.display = 'block'; } }
   function closeDet() { S.det = null; $('det').style.display = 'none'; $('det_b').innerHTML = ''; }
-  function wireHold() {
-    var g = $('grid'), tm = 0, held = false, sx = 0, sy = 0;
+  function wireHold(g) {
+    var tm = 0, held = false, sx = 0, sy = 0;
     function tileOf(n) { while (n && n !== g) { if (n.className && hasCls(n, 'tile')) { return n; } n = n.parentNode; } return null; }
     function stop() { clearTimeout(tm); tm = 0; if (held) { held = false; setTimeout(function () { S.noClick = false; }, 450); } }
     function start(target, x, y) {
       if (S.edit) { return; }
       var t = tileOf(target), gn = t && t.getAttribute('data-grp');
       if (!t || hasCls(t, 'camt')) { return; }
-      if (!gn && (!hasCls(t, 'gl') || !t.getAttribute('data-id'))) { return; }
+      if (!gn && ((!hasCls(t, 'gl') && !hasCls(t, 'bpill')) || !t.getAttribute('data-id'))) { return; }
       sx = x; sy = y; clearTimeout(tm);
       tm = setTimeout(function () { tm = 0; held = true; S.noClick = true; if (gn) { openGrp(gn); } else { openDet(t.getAttribute('data-id')); } }, 550);
     }
     function move(x, y) { if (tm && (Math.abs(x - sx) > 10 || Math.abs(y - sy) > 10)) { clearTimeout(tm); tm = 0; } }
-    g.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { start(e.target, e.touches[0].clientX, e.touches[0].clientY); } else { stop(); } }, false);
+    g.addEventListener('touchstart', function (e) { S.lastTouch = new Date().getTime(); if (e.touches.length === 1) { start(e.target, e.touches[0].clientX, e.touches[0].clientY); } else { stop(); } }, false);
     g.addEventListener('touchmove', function (e) { if (e.touches[0]) { move(e.touches[0].clientX, e.touches[0].clientY); } }, false);
     g.addEventListener('touchend', stop, false);
     g.addEventListener('touchcancel', stop, false);
@@ -4341,7 +4386,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   document.addEventListener('click', menuAway, false);
   document.addEventListener('touchstart', menuAway, false);     // iOS does not send clicks for taps on plain areas
   wireDrag();
-  wireHold();
+  wireHold($('grid')); wireHold($('bpstrip'));
   $('det_close').addEventListener('click', closeDet);
   wireSl();
   $('mb_close').addEventListener('click', mbClose);
