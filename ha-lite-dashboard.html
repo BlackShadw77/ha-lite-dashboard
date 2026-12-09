@@ -366,6 +366,10 @@ body.hasbar{padding-bottom:104px}
 #bar .tx{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
 #bar .tx b,#bar .tx span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bar .tx span{font-size:13px;color:var(--muted)}
+#bar .rb.lit{background:var(--on);color:var(--ink)}
+#statban{display:none;position:fixed;z-index:11;left:0;right:0;top:38%;text-align:center;pointer-events:none}
+#statban b{display:inline-block;padding:18px 40px;border-radius:24px;background:#d7263d;color:#fff;font-size:64px;font-weight:800;letter-spacing:4px;box-shadow:0 6px 30px rgba(0,0,0,.45)}
+#statnote{display:none;position:fixed;z-index:11;left:50%;top:24px;width:360px;max-width:90%;margin-left:-180px;padding:14px 16px;border-radius:14px;background:var(--panel);color:var(--text);text-align:center;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.45);pointer-events:none}
 #bar .rb.sw{width:auto;min-width:34px;padding:0 8px;font-size:13px}
 .tdi{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:8px 0;border-bottom:1px solid var(--panel2)}
 .tdi .tdc{width:30px;height:30px;border-radius:15px;border:2px solid var(--muted);background:none;color:var(--text);padding:0;margin-right:12px;font-size:16px;line-height:1;-webkit-flex:none;flex:none;-webkit-appearance:none}
@@ -601,6 +605,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <p>The media bubble and the media bar use the players picked here. Pick none to hide both. The bar slides up while a picked player is playing.</p>
     <div class="lay">
       <label>Media bar<select id="l_mbar"><option value="1">Show while playing</option><option value="0">Off</option></select></label>
+      <label>Musical statues freeze<select id="l_statuesFreeze"><option value="3">3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option><option value="6">6 seconds</option><option value="7">7 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label>
     </div>
     <div id="mbpick" class="chips"></div>
     <h4 class="sub">To-do lists</h4>
@@ -654,6 +659,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     </div>
   </details>
 </div>
+<div id="statban"><b>FREEZE!</b></div>
+<div id="statnote"></div>
 <div id="bpstrip" style="display:none"></div>
 <div id="grid"></div>
 <div id="empty" style="display:none"></div>
@@ -686,6 +693,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   </div>
   <label for="c_wide">Size</label>
   <select id="c_wide"><option value="0">Normal</option><option value="1">Wide (2 columns)</option><option value="2">Large (2 columns, 2 rows)</option><option value="3">Badge (a small pill above the cards)</option></select>
+  <label class="cs" id="c_bname_w" style="display:none"><input type="checkbox" id="c_bname"> Hide the name</label>
   <label for="c_styling">Styling</label>
   <select id="c_styling"><option value="">Follow the master settings (Look)</option><option value="1">Custom for this card</option></select>
   <div id="c_cust" style="display:none">
@@ -915,7 +923,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07j';
+  var BUILD = '2026-12-09b';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1079,7 +1087,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (!S.dimOn && !S.edit && shownChanged(prevSt, m)) { render(); }
       if (S.live) { renderLiveActs(); }
       if (S.sl) { slSync(); }
-      timersRefresh(); dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); }
+      timersRefresh(); statuesCheck(); dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); }
       if (!S.calInit) { S.calInit = true; loadCals(); loadForecast(); }
     }).catch(function (e) {
       S.busy = false;
@@ -1151,7 +1159,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (v.u) { ve.appendChild(el('small', '', v.u)); }
       t.appendChild(ve);
     } else { t.appendChild(iconNode(iconFor(s))); }
-    if ((cd.gname || S.layout.glname) === 'hide') { t.className += ' noname'; } else { t.appendChild(el('div', 'nm', nameOf(s))); }
+    if (nameHidden(s.entity_id)) { t.className += ' noname'; } else { t.appendChild(el('div', 'nm', nameOf(s))); }
   }
 
   function makeTile(s, std) {
@@ -1243,7 +1251,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (d !== 'scene' && d !== 'script' && d !== 'button' && d !== 'sensor' && d !== 'input_select' && d !== 'select' && d !== 'camera' && d !== 'todo') { pill.className += isOn(s) ? ' on' : ' off'; }
     if (!usable) { pill.className += ' off'; }
     if (S.layout.icons) { pill.appendChild(iconNode(iconFor(s))); }
-    pill.appendChild(el('span', 'bpn', nameOf(s)));
+    if (!nameHidden(id)) { pill.appendChild(el('span', 'bpn', nameOf(s))); }
     pill.appendChild(el('span', 'bps', stateText(s)));
     pill.addEventListener('click', function () {
       if (S.noClick) { return; }
@@ -1278,6 +1286,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (b.o !== undefined) { return 1; }
     if (!a.card !== !b.card) { return a.card ? -1 : 1; }
     return a.card ? cmp(a.card, b.card) : a.gi - b.gi;
+  }
+  // one rule for hiding a card's name: the card's own choice (gname), else the Look setting "Glance names";
+  // a badge ignores the Look setting (its name shows unless "Hide the name" is ticked). Only Glance cards and badges use it.
+  function nameHidden(id) {
+    var c = card(id);
+    if (c.size === 'badge') { return c.gname === 'hide'; }
+    return (c.gname || S.layout.glname) === 'hide';
   }
   function isBadge(id) { var c = S.cards[id]; return !!c && c.size === 'badge'; }
   function stackOf(id) { var c = S.cards[id]; return c && c.size !== 'badge' && c.stack && S.stacks.indexOf(c.stack) > -1 ? c.stack : ''; }
@@ -1436,7 +1451,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var SIZES = { s: 118, m: 150, l: 200 }, TEXT = { s: 14, m: 16, l: 19 };
   var CAL_SCALE = { s: 0.9, m: 1, l: 1.15, xl: 1.3 };
   var ACC = { amber: ['#f2b134', '#241a05'], teal: ['#3cc7b0', '#04231e'], blue: ['#5aa9f2', '#04182b'], rose: ['#f0708f', '#2b0613'], green: ['#8bd05a', '#102105'] };
-  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', tabs: 'show', font: 'theme', wx: 'auto', timerBubble: true }; }
+  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', tabs: 'show', font: 'theme', wx: 'auto', timerBubble: true, statuesFreeze: 5 }; }
   function card(id) { return S.cards[id] || {}; }
   function useMdi() { return S.layout.iconset === 'mdi' && S.mdiOk !== false; }      // the Material Design Icons font is chosen and has not failed to load
   function featHas(f, bit) { return f === undefined || f === null || (f & bit) !== 0; }   // supported_features check; unknown features count as supported
@@ -1466,7 +1481,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('l_font').value = L.font === 'system' ? 'system' : 'theme'; $('l_caltext').value = L.caltext || 'm'; $('l_tabs').value = L.tabs === 'hide' ? 'hide' : 'show'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
     $('l_camrate').value = String(L.camrate); $('l_camauto').value = L.camauto ? '1' : '0'; $('l_camhold').value = String(L.camhold); $('l_camdef').value = L.camdef || 'video'; $('l_calmode').value = L.calmode || 'full';
     $('l_dim').value = L.dim ? '1' : '0'; $('l_dimlvl').value = String(L.dimlvl); $('l_dimwake').value = String(L.dimwake);
-    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_bside').value = L.bside === 'l' || L.bside === 'off' ? L.bside : 'r'; $('l_mbar').value = L.mbar === false ? '0' : '1'; $('l_timerBubble').value = L.timerBubble === false ? '0' : '1'; $('l_timerSound').value = L.timerSound === 'speech' ? 'speech' : 'chime'; $('l_timerVoiceWrap').style.display = L.timerSound === 'speech' ? '' : 'none'; barUpdate(); bubUpdate(); $('l_glname').value = L.glname || 'show';
+    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_bside').value = L.bside === 'l' || L.bside === 'off' ? L.bside : 'r'; $('l_mbar').value = L.mbar === false ? '0' : '1'; $('l_statuesFreeze').value = String(L.statuesFreeze || 5); $('l_timerBubble').value = L.timerBubble === false ? '0' : '1'; $('l_timerSound').value = L.timerSound === 'speech' ? 'speech' : 'chime'; $('l_timerVoiceWrap').style.display = L.timerSound === 'speech' ? '' : 'none'; barUpdate(); bubUpdate(); $('l_glname').value = L.glname || 'show';
     syncVis();
     dimCheck();
     clearInterval(S.camTimer); S.camTimer = 0;
@@ -1610,9 +1625,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_wide').value = c.size === 'badge' ? '3' : c.size === 'big' ? '2' : (c.size === 'wide' || c.wide || (d === 'camera' && !c.size)) ? '1' : '0'; $('c_modes').value = c.modes || '';
     $('c_vis').value = isHidden(id) ? '1' : '0';
     fillGroups(groupOf(id));
-    fillStackSelect($('c_stack'), stackOf(id)); updStackWrap();
+    fillStackSelect($('c_stack'), stackOf(id)); updSizeOpts();
     $('c_gname').value = c.gname || ''; $('c_style').value = c.style || '';
-    $('c_styling').value = (c.style || c.gname || c.modes) ? '1' : '';
+    $('c_styling').value = (c.style || (c.gname && c.size !== 'badge') || c.modes) ? '1' : '';
+    $('c_bname').checked = c.size === 'badge' && c.gname === 'hide';
     var isCam = d === 'camera';
     $('c_trig').style.display = isCam ? 'block' : 'none'; $('c_trig_l').style.display = isCam ? 'block' : 'none';
     if (isCam) { fillTrig(c.trig); }
@@ -1640,15 +1656,18 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_icon_l').textContent = sf ? 'Icon when on / open / unlocked: search by name (e.g. lamp), or type an mdi: name or an emoji. Blank uses the default.' : 'Icon: search by name (e.g. lamp), or type an mdi: name or an emoji. Blank uses the default.';
     $('ic_res').innerHTML = ''; $('ced').style.display = 'block';
   }
-  // a badge can't sit in a stack on its own, so choosing Badge hides the Stack option and clears it
-  function updStackWrap() {
+  // choosing Badge: the Stack option hides and clears (a badge can't sit in a stack on its own),
+  // and "Hide the name" shows in place of Custom's "Name in Glance style" (both are the card's gname)
+  function updSizeOpts() {
     var badge = $('c_wide').value === '3';
     if (badge) { $('c_stack').value = ''; }
     $('c_swrap').style.display = S.stacks.length && !badge ? 'block' : 'none';
+    $('c_bname_w').style.display = badge ? 'block' : 'none';
+    updCust();
   }
   // Styling: cards follow the master (Look) settings unless Custom is chosen; the custom options only show then
   function updCust() {
-    var on = $('c_styling').value === '1', g = ($('c_style').value || S.layout.style) === 'glance';
+    var on = $('c_styling').value === '1', g = ($('c_style').value || S.layout.style) === 'glance' && $('c_wide').value !== '3';
     $('c_cust').style.display = on ? 'block' : 'none';
     $('c_gname').style.display = g ? 'block' : 'none'; $('c_gname_l').style.display = g ? 'block' : 'none';
   }
@@ -1671,7 +1690,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     if (g) { c.group = g; }
     if ($('c_stack').value && !g && c.size !== 'badge') { c.stack = $('c_stack').value; }
-    if (cust && $('c_gname').value) { c.gname = $('c_gname').value; }
+    if (c.size === 'badge') { if ($('c_bname').checked) { c.gname = 'hide'; } }
+    else if (cust && $('c_gname').value) { c.gname = $('c_gname').value; }
     if (cust && $('c_style').value) { c.style = $('c_style').value; }
     if (dom(id) === 'vacuum') {
       var vk = [], k2;
@@ -1779,7 +1799,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     im.setAttribute('data-cam', id); im.alt = '';
     if (c.url) { im.src = c.url; } else { fetchSnap(id); }
     w.appendChild(im);
-    if (gl && (card(id).gname || S.layout.glname) !== 'hide') { w.appendChild(el('div', 'cn', nameOf(s))); }
+    if (gl && !nameHidden(id)) { w.appendChild(el('div', 'cn', nameOf(s))); }
     return w;
   }
   function camTick() {
@@ -2450,12 +2470,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var bar = $('bar'), vis = [], ids = mbIds(), id, i, s, a, cur, sig, tx, art, sw;
     for (id in S.barDis) { if (S.barDis.hasOwnProperty(id) && !(S.states[id] && S.states[id].state === 'playing')) { delete S.barDis[id]; } }
     if (S.layout.mbar !== false && !S.edit) {
-      for (i = 0; i < ids.length; i++) { if (S.states[ids[i]].state === 'playing' && !S.barDis[ids[i]]) { vis.push(ids[i]); } }
+      for (i = 0; i < ids.length; i++) { if ((S.states[ids[i]].state === 'playing' || statuesOn(ids[i])) && !S.barDis[ids[i]]) { vis.push(ids[i]); } }
     }
     if (!vis.length) { bar.style.display = 'none'; document.body.classList.remove('hasbar'); S.barCur = null; return; }
     cur = vis.indexOf(S.barCur) > -1 ? S.barCur : vis[0]; S.barCur = cur;
     s = S.states[cur]; a = s.attributes || {};
-    sig = cur + '|' + (a.media_title || '') + '|' + (a.media_artist || '') + '|' + (a.entity_picture || '') + '|' + vis.length + '|' + (useMdi() ? 1 : 0) + '|' + (a.supported_features || '');
+    sig = cur + '|' + (a.media_title || '') + '|' + (a.media_artist || '') + '|' + (a.entity_picture || '') + '|' + vis.length + '|' + (useMdi() ? 1 : 0) + '|' + (a.supported_features || '') + '|' + statuesOn(cur);
     if (bar.getAttribute('data-sig') !== sig) {
       bar.setAttribute('data-sig', sig); bar.innerHTML = '';
       art = el('div', 'art');
@@ -2468,6 +2488,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         sw.addEventListener('click', function (e) { e.stopPropagation(); S.barCur = vis[(vis.indexOf(cur) + 1) % vis.length]; barUpdate(); });
         bar.appendChild(sw);
       }
+      if (statuesOn(cur)) { bar.appendChild(rbtn('sm lit', 'human-handsup', '\u270B', 'Stop musical statues', function () { statuesStop(true); })); }   // only switched on from the pop-up
       bar.appendChild(rbtn('sm', 'pause', '\u275A\u275A', 'Pause', function () { call('media_player/media_play_pause', { entity_id: cur }); }));
       if (featHas(a.supported_features, MP.next)) { bar.appendChild(rbtn('sm', 'skip-next', '\u23ED', 'Next', function () { call('media_player/media_next_track', { entity_id: cur }); })); }
       bar.appendChild(rbtn('sm', 'close', '\u2715', 'Hide', function () { S.barDis[cur] = true; barUpdate(); }));
@@ -2507,6 +2528,59 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     b.style.display = '-webkit-flex'; b.style.display = 'flex'; document.body.classList.add('hasbub');
   }
 
+  /* ---------- musical statues: the music pauses for a few seconds (Look setting statuesFreeze) after every 10 to 30 seconds of play.
+     Runs on this device only, one player at a time, and is off after a reload (memory only). It switches itself off if the
+     player is paused or stopped by anything else; a few seconds after each of its own play commands are allowed for the speaker to react. */
+  S.statues = null;                          // { id, phase: 'play' | 'freeze', timer, graceUntil }
+  var STATUES_GRACE_MS = 6000;
+  function statuesOn(id) { return !!S.statues && S.statues.id === id; }
+  function statuesRedraw() { barUpdate(); if (S.mpl) { mplDraw(true); } }
+  function statuesPlayFor() { return 10000 + Math.floor(Math.random() * 20001); }       // 10 to 30 seconds of music
+  function statuesStart(id) {
+    if (S.statues) { statuesStop(false); }
+    S.statues = { id: id, phase: 'play', timer: 0, graceUntil: new Date().getTime() + STATUES_GRACE_MS };
+    if (S.states[id] && S.states[id].state !== 'playing') { call('media_player/media_play', { entity_id: id }); }   // one tap starts the game
+    S.statues.timer = setTimeout(statuesFreeze, statuesPlayFor());
+    statuesRedraw();
+  }
+  function statuesFreeze() {
+    var game = S.statues, s = game && S.states[game.id];
+    if (!game) { return; }
+    if (!s || s.state !== 'playing') { statuesStop(true); return; }                     // someone else paused or stopped it
+    game.phase = 'freeze';
+    call('media_player/media_pause', { entity_id: game.id });
+    $('statban').style.display = 'block';
+    game.timer = setTimeout(statuesResume, (S.layout.statuesFreeze || 5) * 1000);
+  }
+  function statuesResume() {
+    var game = S.statues;
+    if (!game) { return; }
+    $('statban').style.display = 'none';
+    game.phase = 'play'; game.graceUntil = new Date().getTime() + STATUES_GRACE_MS;
+    call('media_player/media_play', { entity_id: game.id });
+    game.timer = setTimeout(statuesFreeze, statuesPlayFor());
+  }
+  // after each poll: anything but playing, outside a freeze and its grace time, ends the game
+  function statuesCheck() {
+    var game = S.statues, s = game && S.states[game.id];
+    if (!game || game.phase !== 'play' || new Date().getTime() < game.graceUntil) { return; }
+    if (!s || (s.state !== 'playing' && s.state !== 'buffering')) { statuesStop(true); }
+  }
+  function statuesStop(showNote) {
+    var game = S.statues;
+    if (!game) { return; }
+    clearTimeout(game.timer); S.statues = null;
+    $('statban').style.display = 'none';
+    if (game.phase === 'freeze' && S.states[game.id] && S.states[game.id].state === 'paused') { call('media_player/media_play', { entity_id: game.id }); }   // never leave the music frozen
+    if (showNote) { statuesNote('Party\u2019s over! Musical statues is off.'); }
+    statuesRedraw();
+  }
+  function statuesNote(text) {
+    var n = $('statnote');
+    n.textContent = text; n.style.display = 'block';
+    clearTimeout(S.statuesNoteTimer); S.statuesNoteTimer = setTimeout(function () { n.style.display = 'none'; }, 3000);
+  }
+
   /* ---------- media pop-up: one player at a time (tabs to switch), cover art, progress, shuffle / repeat ----------
      Redrawn only when something shown changes (mplSig). While open and playing, a one-second timer moves only the progress bar. */
   var MPX = { shuffle: 32768, repeat: 262144, mute: 8, source: 2048 };   // more supported_features bits
@@ -2516,7 +2590,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function mplSig() {
     var cur = S.mplCur && S.states[S.mplCur], a = cur ? cur.attributes || {} : {};
     return mplOrder().join(',') + '|' + S.mplCur + '|' + (cur ? cur.state : '') + '|' + [a.media_title, a.media_artist, a.media_album_name, a.app_name, a.entity_picture, a.volume_level, a.is_volume_muted,
-      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.maEntry[S.mplCur] || '') + '|' + (useMdi() ? 1 : 0);
+      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.maEntry[S.mplCur] || '') + '|' + (useMdi() ? 1 : 0) + '|' + statuesOn(S.mplCur);
   }
   function openMpl(id) {
     var ids = mplOrder();
@@ -2593,6 +2667,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         btn = rbtn(a.repeat === 'off' ? 'off' : 'lit', a.repeat === 'one' ? 'repeat-once' : (a.repeat === 'off' ? 'repeat-off' : 'repeat'), a.repeat === 'one' ? '↻1' : '↻',
           'Repeat: ' + a.repeat, function () { svc('repeat_set', { repeat: nextRepeat }); });
         ctl.appendChild(btn);
+      }
+      if (has(MP.pause) && has(MP.play)) {
+        var stOn = statuesOn(s.entity_id);
+        ctl.appendChild(rbtn(stOn ? 'lit' : 'off', 'human-handsup', '\u270B', stOn ? 'Musical statues is on' : 'Musical statues', function () { if (stOn) { statuesStop(true); } else { statuesStart(s.entity_id); } }));
       }
       info.appendChild(ctl);
     }
@@ -4471,9 +4549,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
   S.cards = loadJ('ha_cards', {}); S.order = loadJ('ha_order', {}); S.groups = loadJ('ha_groups', []); S.gcfg = loadJ('ha_gcfg', {}); S.stacks = loadJ('ha_stacks', []); S.scfg = loadJ('ha_scfg', {}); ensureGroups();
-  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'tabs', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice'].forEach(function (k) {
+  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'tabs', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice', 'statuesFreeze'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
-      S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar' || k === 'timerBubble') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake') ? parseInt(this.value, 10) : this.value);
+      S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar' || k === 'timerBubble') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake' || k === 'statuesFreeze') ? parseInt(this.value, 10) : this.value);
       saveAll(); applyLayout(); render();
     });
   });
@@ -4566,7 +4644,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.rstArm = false; clearTimeout(S.rstT); b.textContent = 'Reset layout';
     S.layout = defLayout(); saveAll(); applyLayout(); render();
   });
-  $('c_wide').addEventListener('change', updStackWrap);
+  $('c_wide').addEventListener('change', updSizeOpts);
   $('c_group').addEventListener('change', function () { var n = this.value === '__new'; $('c_gnew').style.display = n ? 'block' : 'none'; if (n) { $('c_gnew').focus(); } });
   $('c_save').addEventListener('click', saveCard);
   $('c_cancel').addEventListener('click', function () { $('ced').style.display = 'none'; });

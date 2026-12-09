@@ -15,7 +15,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 - **Badges**: small one-line pills under a group's header or above the cards.
 - **Calendar** with weather, a month pop-up and Add event.
 - **Cameras** with snapshots, live view with sound, and auto-open on doorbell or motion.
-- **Media**: a media bar while something plays, a media pop-up with cover art, a library browser, and Music Assistant search and queue.
+- **Media**: a media bar while something plays, a media pop-up with cover art, a library browser, and Music Assistant search and queue, and a musical statues game.
 - **To-do lists**: tick off, add and remove items.
 - **Timers**: a timer bubble and pop-up, using Home Assistant timer helpers or running on the tablet, with a chime or spoken message on a speaker.
 - **Robot vacuum**: suction, mop intensity, map, clean by area, battery and current room.

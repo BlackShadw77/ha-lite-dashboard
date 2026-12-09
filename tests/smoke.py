@@ -218,10 +218,11 @@ with sync_playwright() as p:
     # badges: a strip for loose ones, a row in a group box, a row in a group tile's pop-up; never in a stack on their own
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'light.lounge_lamp': False, 'sensor.temp': False}, 'ha_groups': ['Box', 'Tile'],
           'ha_gcfg': {'Tile': {'mode': 'tile'}}, 'ha_stacks': ['s1'], 'ha_layout': {'style': 'std', 'cal': False},
-          'ha_cards': {'light.kitchen': {'size': 'badge', 'stack': 's1'}, 'sensor.temp': {'size': 'badge', 'group': 'Box'}, 'light.lounge_lamp': {'size': 'badge', 'group': 'Tile'}}}
+          'ha_cards': {'light.kitchen': {'size': 'badge', 'stack': 's1'}, 'sensor.temp': {'size': 'badge', 'group': 'Box', 'gname': 'hide'}, 'light.lounge_lamp': {'size': 'badge', 'group': 'Tile'}}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
     check('loose badge sits in the strip, not its stack', pg.locator('#bpstrip .bpill').count() == 1 and pg.locator('.stk .bpill').count() == 0)
     check('badge sits under its group header', pg.locator('.gbox .bprow .bpill').count() == 1)
+    check('badge with Hide the name shows no name', pg.locator('.gbox .bpill .bpn').count() == 0 and pg.locator('#bpstrip .bpill .bpn').count() == 1)
     harness.calls.clear(); pg.locator('#bpstrip .bpill').click(); pg.wait_for_timeout(300)
     check('tapping a badge does the card action', any(c[0] == 'homeassistant/toggle' for c in harness.calls), harness.calls)
     pg.locator('.gtile').click(); pg.wait_for_timeout(400)
@@ -231,7 +232,22 @@ with sync_playwright() as p:
     check('Edit mode shows badges as marked cards', pg.locator('.tile .bpmark').count() == 3 and pg.locator('.bpill').count() == 0)
     pg.locator('.tile:has-text("Kitchen lights")').click(); pg.wait_for_timeout(300)
     check('Badge size hides the Stack option', not pg.locator('#c_swrap').is_visible())
+    check('Badge size shows Hide the name, not the Glance name option', pg.locator('#c_bname').is_visible() and not pg.locator('#c_gname').is_visible())
     check('no script errors with badges', not errs, errs)
+    b.close()
+    # musical statues: switched on in the media pop-up, freezes the music with a banner, the bar's button switches it off
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge']}}
+    b, pg, errs = page(p, ls); pg.clock.install(time='2026-12-09T10:00:00'); pg.add_init_script('Math.random = function () { return 0; };'); open_dashboard(pg)
+    pg.locator('#bub .bb[aria-label="Media"]').click(); pg.wait_for_timeout(500)
+    harness.calls.clear(); pg.locator('#mpl [aria-label="Musical statues"]').click(); pg.wait_for_timeout(300)
+    check('statues shows its button in the media bar', pg.locator('#bar [aria-label="Stop musical statues"]').is_visible())
+    pg.clock.run_for(10500); pg.wait_for_timeout(300)
+    check('statues pauses the music with a FREEZE banner', any(c[0] == 'media_player/media_pause' for c in harness.calls) and pg.locator('#statban').is_visible(), harness.calls)
+    pg.clock.run_for(5000); pg.wait_for_timeout(300)
+    check('statues plays again after the freeze', any(c[0] == 'media_player/media_play' for c in harness.calls) and not pg.locator('#statban').is_visible(), harness.calls)
+    pg.locator('#mpl_close').click(); pg.locator('#bar [aria-label="Stop musical statues"]').click(); pg.wait_for_timeout(300)
+    check('tapping the bar button ends statues with a notice', pg.locator('#statnote').is_visible() and pg.locator('#bar [aria-label="Stop musical statues"]').count() == 0)
+    check('no script errors with musical statues', not errs, errs)
     b.close()
 print('\n%d failed' % len(failures) if failures else '\nall passed')
 sys.exit(1 if failures else 0)
