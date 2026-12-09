@@ -161,7 +161,11 @@ html.board .tile:nth-child(4n+4){--sp:#e0f6d8;--ss:#a5e68a}
 html.board .tile.on{background-color:var(--ss)}
 html.board .tile.hot{background-color:#f08c4a}
 html.board .tile.cold{background-color:#5aa9f2}
-html.board .tile.bpill{background-image:none;border-radius:16px}
+/* badges on the whiteboard: small sticky notes cut to an arrow, tilted a little (pills are never dragged, so the tilt is safe) */
+html.board .tile.bpill{border-radius:0;box-shadow:none;padding:5px 20px 5px 9px;-webkit-clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);
+  background-image:linear-gradient(to bottom,rgba(0,0,0,.07) 0,rgba(0,0,0,0) 30%)}
+html.board .tile.bpill:nth-child(odd){-webkit-transform:rotate(-1.5deg);transform:rotate(-1.5deg)}
+html.board .tile.bpill:nth-child(even){-webkit-transform:rotate(1deg);transform:rotate(1deg)}
 html.board .tile.camt{background-image:none;background-color:#000}
 html.board .tab{background:transparent;color:var(--text);border:2px solid var(--text);padding:6px 13px;border-radius:14px 5px 16px 6px/6px 16px 5px 14px}
 html.board .tab.sel{background:var(--on);color:var(--ink)}
@@ -923,7 +927,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-09b';
+  var BUILD = '2026-12-09c';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1113,14 +1117,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   /* ---------- rendering ---------- */
+  // a number from Home Assistant shown to one decimal place at most (20.22 -> 20.2, 21.0 -> 21); anything else is left as it is
+  function oneDecimal(v) { return /^-?\d+(\.\d+)?$/.test(String(v)) ? String(Math.round(parseFloat(v) * 10) / 10) : String(v); }
   function stateText(s) {
     var d = dom(s.entity_id), a = s.attributes || {};
     if (s.state === 'unavailable') { return 'Unavailable'; }
     if (d === 'input_select' || d === 'select') { return ''; }
-    if (d === 'sensor') { return s.state + (a.unit_of_measurement ? ' ' + a.unit_of_measurement : ''); }
+    if (d === 'sensor') { return oneDecimal(s.state) + (a.unit_of_measurement ? ' ' + a.unit_of_measurement : ''); }
     if (d === 'light' && s.state === 'on' && a.brightness) { return Math.round(a.brightness / 2.55) + '%'; }
     if (d === 'climate') {
-      var t = (a.current_temperature !== undefined ? a.current_temperature + '\u00B0 now' : s.state);
+      var t = (a.current_temperature !== undefined ? oneDecimal(a.current_temperature) + '\u00B0 now' : s.state);
       return t;
     }
     if (d === 'scene' || d === 'script' || d === 'button') { return 'Tap to run'; }
@@ -1140,15 +1146,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   // Glance style: a big icon (or, for sensors and temperatures, a big number), colour for status, little or no text
   function glanceValue(s) {
-    var d = dom(s.entity_id), a = s.attributes || {}, v, n;
+    var d = dom(s.entity_id), a = s.attributes || {}, v;
     if (d === 'sensor') {
       v = s.state;
       if (v === 'unavailable' || v === 'unknown') { return { t: '\u2013' }; }
-      if (/^-?\d+(\.\d+)?$/.test(v)) { n = parseFloat(v); v = String(Math.round(n * 10) / 10); return { t: v, u: a.unit_of_measurement || '' }; }
+      if (/^-?\d+(\.\d+)?$/.test(v)) { return { t: oneDecimal(v), u: a.unit_of_measurement || '' }; }
       return { t: v, u: '', txt: true };
     }
     if (d === 'todo' && /^\d+$/.test(s.state)) { return { t: s.state, u: 'to do' }; }
-    if (d === 'climate' && a.current_temperature !== undefined) { return { t: (Math.round(a.current_temperature * 10) / 10) + '\u00B0' }; }
+    if (d === 'climate' && a.current_temperature !== undefined) { return { t: oneDecimal(a.current_temperature) + '\u00B0' }; }
     if (d === 'input_select' || d === 'select') { return { t: pretty(s.state), txt: true }; }
     return null;
   }
@@ -2528,14 +2534,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     b.style.display = '-webkit-flex'; b.style.display = 'flex'; document.body.classList.add('hasbub');
   }
 
-  /* ---------- musical statues: the music pauses for a few seconds (Look setting statuesFreeze) after every 10 to 30 seconds of play.
+  /* ---------- musical statues: the music pauses for a few seconds (Look setting statuesFreeze) after every 10 to 25 seconds of play.
      Runs on this device only, one player at a time, and is off after a reload (memory only). It switches itself off if the
      player is paused or stopped by anything else; a few seconds after each of its own play commands are allowed for the speaker to react. */
   S.statues = null;                          // { id, phase: 'play' | 'freeze', timer, graceUntil }
   var STATUES_GRACE_MS = 6000;
   function statuesOn(id) { return !!S.statues && S.statues.id === id; }
   function statuesRedraw() { barUpdate(); if (S.mpl) { mplDraw(true); } }
-  function statuesPlayFor() { return 10000 + Math.floor(Math.random() * 20001); }       // 10 to 30 seconds of music
+  function statuesPlayFor() { return 10000 + Math.floor(Math.random() * 15001); }       // 10 to 25 seconds of music
   function statuesStart(id) {
     if (S.statues) { statuesStop(false); }
     S.statues = { id: id, phase: 'play', timer: 0, graceUntil: new Date().getTime() + STATUES_GRACE_MS };
