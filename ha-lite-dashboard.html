@@ -44,6 +44,8 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 .stepper button:last-child{margin-right:0}
 #empty{color:var(--muted);text-align:center;padding:40px 0}
 .modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:9;-webkit-overflow-scrolling:touch;overflow:auto}
+.modal.tapclose{cursor:pointer}
+.modal.tapclose .box{cursor:auto}
 .modal .box{background:var(--panel);border-radius:16px;margin:60px auto;max-width:440px;padding:18px;width:calc(100% - 24px)}
 .modal h2{margin:0 0 12px;font-size:20px}
 .modal label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
@@ -137,7 +139,20 @@ html.map .tile.on{border-color:rgba(36,21,5,.7)}
 html.map .gbox{background:rgba(90,55,20,.06);border:1px dashed rgba(70,45,20,.5)}
 html.map .segs span{background:rgba(58,39,19,.22)}
 html.map .modal{background:rgba(45,28,10,.72)}
-html.map .modal .box,html.map #mnu{border:1px solid rgba(70,45,20,.55)}
+/* pop-ups and the menu on parchment: an unrolled scroll (rolled bars top and bottom, browned edges) */
+html.map .modal .box,html.map #mnu{border:0;border-radius:3px;padding-top:32px;padding-bottom:32px;background-color:var(--panel);
+  background-image:linear-gradient(to bottom,#7a5630 0,#c9a46c 30%,#e8d2a2 50%,#b48a52 75%,#6b4826 100%),linear-gradient(to bottom,#7a5630 0,#c9a46c 30%,#e8d2a2 50%,#b48a52 75%,#6b4826 100%);
+  background-size:100% 16px,100% 16px;background-position:left top,left bottom;background-repeat:no-repeat;
+  box-shadow:inset 0 0 28px rgba(120,75,25,.45),0 8px 24px rgba(30,18,5,.55)}
+html.map #mnu{padding-top:24px;padding-bottom:24px}
+html.map .modal h2{padding-bottom:10px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='10'><path d='M2 6 C30 1 60 9 90 4 S125 3 138 6' fill='none' stroke='%233a2713' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat left bottom}
+/* bubbles on parchment: wax seals (uneven rim, icon pressed in); lit up = gold wax; the count is dark ink so it shows on red */
+html.map #bub .bb{background-color:#9b2d1f;color:#f3e2bf;border-radius:48% 52% 50% 47%/52% 47% 53% 48%;text-shadow:0 -1px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.18);
+  background-image:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22) 0,rgba(255,255,255,0) 45%);
+  box-shadow:inset 0 0 0 4px rgba(0,0,0,.18),inset 0 2px 3px rgba(255,255,255,.25),0 2px 6px rgba(45,28,10,.55)}
+html.map #bub .bb.on,html.map #bub .bb.timers-pill{background-color:#c98f2b;color:#241505;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+html.map #bub .bb.timers-pill{border-radius:26px}
+html.map #bub .bb b{background:#241505;color:#f3e2bf;box-shadow:0 0 0 2px #f3e2bf;text-shadow:none}
 html.map select,html.map #editbar input,html.map .modal input,html.map .modal textarea,html.map #mb_f{border-color:#a68a58}
 html.map select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%237b6040'/></svg>")}
 html.map .btn.act,html.map .btn.go{color:var(--ink)}
@@ -177,7 +192,18 @@ html.board #cal{background:#fff;border:2.5px solid var(--text);border-radius:18p
 html.board .wd,html.board .hwd{background:#fff8c2;border-radius:3px;box-shadow:1px 2px 3px rgba(31,42,68,.2)}
 html.board .segs span{background:rgba(31,42,68,.2)}
 html.board .modal{background:rgba(31,42,68,.5)}
-html.board .modal .box,html.board #mnu{background:#fff;border:2.5px solid var(--text);border-radius:20px 6px 22px 8px/8px 22px 6px 20px}
+/* pop-ups and the menu on the whiteboard: one big yellow sticky note (glue strip at the top, folded bottom-right corner); not tilted, for easy reading */
+html.board .modal .box,html.board #mnu{background-color:#fff8c2;border:0;border-radius:2px;box-shadow:2px 6px 14px rgba(31,42,68,.35);
+  background-image:linear-gradient(to bottom,rgba(0,0,0,.07) 0,rgba(0,0,0,0) 30px),linear-gradient(315deg,rgba(0,0,0,.13) 0,rgba(0,0,0,.13) 15px,rgba(0,0,0,0) 15px)}
+/* bubbles on the whiteboard: small square sticky notes in the card colours, tilted a little (bubbles are never dragged); lit up = the stronger colour */
+html.board #bub .bb{--sp:#fff8c2;--ss:#ffe14d;border-radius:2px;background-color:var(--sp);color:var(--ink);box-shadow:1px 3px 5px rgba(31,42,68,.3);
+  background-image:linear-gradient(to bottom,rgba(0,0,0,.07) 0,rgba(0,0,0,0) 30%)}
+html.board #bub .bb:nth-child(4n+2){--sp:#ffe0ec;--ss:#ff9fc4}
+html.board #bub .bb:nth-child(4n+3){--sp:#dcefff;--ss:#86c8fb}
+html.board #bub .bb:nth-child(4n+4){--sp:#e0f6d8;--ss:#a5e68a}
+html.board #bub .bb.on,html.board #bub .bb.timers-pill{background-color:var(--ss)}
+html.board #bub .bb:nth-child(odd){-webkit-transform:rotate(-2deg);transform:rotate(-2deg)}
+html.board #bub .bb:nth-child(even){-webkit-transform:rotate(1.5deg);transform:rotate(1.5deg)}
 html.board select,html.board #editbar input,html.board .modal input,html.board .modal textarea,html.board #mb_f{border:2px solid #9aa6b8}
 html.board #sl_r::-webkit-slider-thumb{border:3px solid var(--ink)}
 /* Font setting "Standard": keep the normal font whatever the theme (must stay after the theme blocks) */
@@ -927,7 +953,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-09c';
+  var BUILD = '2026-12-09e';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -4539,6 +4565,23 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('cae_allday').addEventListener('change', function () { $('cae_times').style.display = this.value === '1' ? 'none' : ''; });
   $('cev_close').addEventListener('click', function () { $('cev').style.display = 'none'; });
   $('calsel_done').addEventListener('click', function () { $('calsel').style.display = 'none'; S.evMonth = {}; S.evMain = null; renderCal(); refreshMain(); });
+  // Tap outside a pop-up's box to close it: presses that pop-up's own Close button, so its clean-up still runs.
+  // Only the pop-ups listed here; the Edit-menu pop-ups, Add event and the Christmas question need a button press.
+  // The press must start and end on the dark area, so a drag that starts in the box (a slider, selecting text) never closes it.
+  var TAP_OUTSIDE_CLOSE_BUTTONS = { calm: 'calm_close', cev: 'cev_close', grp: 'grp_close', sl: 'sl_close', vc: 'vc_close', td: 'td_close',
+    mpl: 'mpl_close', ms: 'ms_close', timers: 'timers_close', timers_done: 'timers_done_ok', mq: 'mq_close', vm: 'vm_close',
+    mb: 'mb_close', det: 'det_close', live: 'live_close' };
+  Object.keys(TAP_OUTSIDE_CLOSE_BUTTONS).forEach(function (modalId) {
+    var modal = $(modalId), pressStartedOnBackdrop = false;
+    function notePressStart(event) { pressStartedOnBackdrop = event.target === modal; }
+    modal.className += ' tapclose';
+    modal.addEventListener('touchstart', notePressStart);
+    modal.addEventListener('mousedown', notePressStart);
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal && pressStartedOnBackdrop) { $(TAP_OUTSIDE_CLOSE_BUTTONS[modalId]).click(); }
+      pressStartedOnBackdrop = false;
+    });
+  });
   setInterval(refreshMain, 5 * 60 * 1000);
   setInterval(loadForecast, 30 * 60 * 1000);
   $('reload').addEventListener('click', function () { goLatest(); });

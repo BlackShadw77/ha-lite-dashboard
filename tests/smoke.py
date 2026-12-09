@@ -249,5 +249,20 @@ with sync_playwright() as p:
     check('tapping the bar button ends statues with a notice', pg.locator('#statnote').is_visible() and pg.locator('#bar [aria-label="Stop musical statues"]').count() == 0)
     check('no script errors with musical statues', not errs, errs)
     b.close()
+    # Tap outside a pop-up: the month calendar closes, Add event (needs a button) stays, a drag from inside the box never closes
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': 'calendar.family', 'calmode': 'head', 'bside': 'r'}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    pg.locator('#bub .bb[aria-label="Calendar"]').click(); pg.wait_for_timeout(500)
+    box = pg.locator('#calm .box').bounding_box()
+    pg.mouse.move(box['x'] + 40, box['y'] + 40); pg.mouse.down(); pg.mouse.move(5, 5); pg.mouse.up()
+    check('a drag from inside the box out to the dark area keeps the month open', pg.locator('#calm').is_visible())
+    pg.mouse.click(5, 5); pg.wait_for_timeout(200)
+    check('tapping outside the month pop-up closes it', not pg.locator('#calm').is_visible())
+    pg.locator('#bub .bb[aria-label="Calendar"]').click(); pg.wait_for_timeout(500)
+    if pg.locator('#calm_add').is_visible():
+        pg.locator('#calm_add').click(); pg.wait_for_timeout(300); pg.mouse.click(5, 5); pg.wait_for_timeout(200)
+        check('tapping outside Add event keeps it open', pg.locator('#cae').is_visible())
+    check('no script errors with tap outside to close', not errs, errs)
+    b.close()
 print('\n%d failed' % len(failures) if failures else '\nall passed')
 sys.exit(1 if failures else 0)
