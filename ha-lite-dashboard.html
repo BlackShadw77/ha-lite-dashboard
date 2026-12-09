@@ -44,6 +44,8 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 .stepper button:last-child{margin-right:0}
 #empty{color:var(--muted);text-align:center;padding:40px 0}
 .modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:9;-webkit-overflow-scrolling:touch;overflow:auto}
+.modal.tapclose{cursor:pointer}
+.modal.tapclose .box{cursor:auto}
 .modal .box{background:var(--panel);border-radius:16px;margin:60px auto;max-width:440px;padding:18px;width:calc(100% - 24px)}
 .modal h2{margin:0 0 12px;font-size:20px}
 .modal label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
@@ -951,7 +953,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-09d';
+  var BUILD = '2026-12-09e';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -4563,6 +4565,23 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('cae_allday').addEventListener('change', function () { $('cae_times').style.display = this.value === '1' ? 'none' : ''; });
   $('cev_close').addEventListener('click', function () { $('cev').style.display = 'none'; });
   $('calsel_done').addEventListener('click', function () { $('calsel').style.display = 'none'; S.evMonth = {}; S.evMain = null; renderCal(); refreshMain(); });
+  // Tap outside a pop-up's box to close it: presses that pop-up's own Close button, so its clean-up still runs.
+  // Only the pop-ups listed here; the Edit-menu pop-ups, Add event and the Christmas question need a button press.
+  // The press must start and end on the dark area, so a drag that starts in the box (a slider, selecting text) never closes it.
+  var TAP_OUTSIDE_CLOSE_BUTTONS = { calm: 'calm_close', cev: 'cev_close', grp: 'grp_close', sl: 'sl_close', vc: 'vc_close', td: 'td_close',
+    mpl: 'mpl_close', ms: 'ms_close', timers: 'timers_close', timers_done: 'timers_done_ok', mq: 'mq_close', vm: 'vm_close',
+    mb: 'mb_close', det: 'det_close', live: 'live_close' };
+  Object.keys(TAP_OUTSIDE_CLOSE_BUTTONS).forEach(function (modalId) {
+    var modal = $(modalId), pressStartedOnBackdrop = false;
+    function notePressStart(event) { pressStartedOnBackdrop = event.target === modal; }
+    modal.className += ' tapclose';
+    modal.addEventListener('touchstart', notePressStart);
+    modal.addEventListener('mousedown', notePressStart);
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal && pressStartedOnBackdrop) { $(TAP_OUTSIDE_CLOSE_BUTTONS[modalId]).click(); }
+      pressStartedOnBackdrop = false;
+    });
+  });
   setInterval(refreshMain, 5 * 60 * 1000);
   setInterval(loadForecast, 30 * 60 * 1000);
   $('reload').addEventListener('click', function () { goLatest(); });
