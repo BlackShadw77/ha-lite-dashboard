@@ -686,6 +686,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   </div>
   <label for="c_wide">Size</label>
   <select id="c_wide"><option value="0">Normal</option><option value="1">Wide (2 columns)</option><option value="2">Large (2 columns, 2 rows)</option><option value="3">Badge (a small pill above the cards)</option></select>
+  <label class="cs" id="c_bname_w" style="display:none"><input type="checkbox" id="c_bname"> Hide the name</label>
   <label for="c_styling">Styling</label>
   <select id="c_styling"><option value="">Follow the master settings (Look)</option><option value="1">Custom for this card</option></select>
   <div id="c_cust" style="display:none">
@@ -915,7 +916,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-07j';
+  var BUILD = '2026-12-09a';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1151,7 +1152,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (v.u) { ve.appendChild(el('small', '', v.u)); }
       t.appendChild(ve);
     } else { t.appendChild(iconNode(iconFor(s))); }
-    if ((cd.gname || S.layout.glname) === 'hide') { t.className += ' noname'; } else { t.appendChild(el('div', 'nm', nameOf(s))); }
+    if (nameHidden(s.entity_id)) { t.className += ' noname'; } else { t.appendChild(el('div', 'nm', nameOf(s))); }
   }
 
   function makeTile(s, std) {
@@ -1243,7 +1244,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (d !== 'scene' && d !== 'script' && d !== 'button' && d !== 'sensor' && d !== 'input_select' && d !== 'select' && d !== 'camera' && d !== 'todo') { pill.className += isOn(s) ? ' on' : ' off'; }
     if (!usable) { pill.className += ' off'; }
     if (S.layout.icons) { pill.appendChild(iconNode(iconFor(s))); }
-    pill.appendChild(el('span', 'bpn', nameOf(s)));
+    if (!nameHidden(id)) { pill.appendChild(el('span', 'bpn', nameOf(s))); }
     pill.appendChild(el('span', 'bps', stateText(s)));
     pill.addEventListener('click', function () {
       if (S.noClick) { return; }
@@ -1278,6 +1279,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (b.o !== undefined) { return 1; }
     if (!a.card !== !b.card) { return a.card ? -1 : 1; }
     return a.card ? cmp(a.card, b.card) : a.gi - b.gi;
+  }
+  // one rule for hiding a card's name: the card's own choice (gname), else the Look setting "Glance names";
+  // a badge ignores the Look setting (its name shows unless "Hide the name" is ticked). Only Glance cards and badges use it.
+  function nameHidden(id) {
+    var c = card(id);
+    if (c.size === 'badge') { return c.gname === 'hide'; }
+    return (c.gname || S.layout.glname) === 'hide';
   }
   function isBadge(id) { var c = S.cards[id]; return !!c && c.size === 'badge'; }
   function stackOf(id) { var c = S.cards[id]; return c && c.size !== 'badge' && c.stack && S.stacks.indexOf(c.stack) > -1 ? c.stack : ''; }
@@ -1610,9 +1618,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_wide').value = c.size === 'badge' ? '3' : c.size === 'big' ? '2' : (c.size === 'wide' || c.wide || (d === 'camera' && !c.size)) ? '1' : '0'; $('c_modes').value = c.modes || '';
     $('c_vis').value = isHidden(id) ? '1' : '0';
     fillGroups(groupOf(id));
-    fillStackSelect($('c_stack'), stackOf(id)); updStackWrap();
+    fillStackSelect($('c_stack'), stackOf(id)); updSizeOpts();
     $('c_gname').value = c.gname || ''; $('c_style').value = c.style || '';
-    $('c_styling').value = (c.style || c.gname || c.modes) ? '1' : '';
+    $('c_styling').value = (c.style || (c.gname && c.size !== 'badge') || c.modes) ? '1' : '';
+    $('c_bname').checked = c.size === 'badge' && c.gname === 'hide';
     var isCam = d === 'camera';
     $('c_trig').style.display = isCam ? 'block' : 'none'; $('c_trig_l').style.display = isCam ? 'block' : 'none';
     if (isCam) { fillTrig(c.trig); }
@@ -1640,15 +1649,18 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_icon_l').textContent = sf ? 'Icon when on / open / unlocked: search by name (e.g. lamp), or type an mdi: name or an emoji. Blank uses the default.' : 'Icon: search by name (e.g. lamp), or type an mdi: name or an emoji. Blank uses the default.';
     $('ic_res').innerHTML = ''; $('ced').style.display = 'block';
   }
-  // a badge can't sit in a stack on its own, so choosing Badge hides the Stack option and clears it
-  function updStackWrap() {
+  // choosing Badge: the Stack option hides and clears (a badge can't sit in a stack on its own),
+  // and "Hide the name" shows in place of Custom's "Name in Glance style" (both are the card's gname)
+  function updSizeOpts() {
     var badge = $('c_wide').value === '3';
     if (badge) { $('c_stack').value = ''; }
     $('c_swrap').style.display = S.stacks.length && !badge ? 'block' : 'none';
+    $('c_bname_w').style.display = badge ? 'block' : 'none';
+    updCust();
   }
   // Styling: cards follow the master (Look) settings unless Custom is chosen; the custom options only show then
   function updCust() {
-    var on = $('c_styling').value === '1', g = ($('c_style').value || S.layout.style) === 'glance';
+    var on = $('c_styling').value === '1', g = ($('c_style').value || S.layout.style) === 'glance' && $('c_wide').value !== '3';
     $('c_cust').style.display = on ? 'block' : 'none';
     $('c_gname').style.display = g ? 'block' : 'none'; $('c_gname_l').style.display = g ? 'block' : 'none';
   }
@@ -1671,7 +1683,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     if (g) { c.group = g; }
     if ($('c_stack').value && !g && c.size !== 'badge') { c.stack = $('c_stack').value; }
-    if (cust && $('c_gname').value) { c.gname = $('c_gname').value; }
+    if (c.size === 'badge') { if ($('c_bname').checked) { c.gname = 'hide'; } }
+    else if (cust && $('c_gname').value) { c.gname = $('c_gname').value; }
     if (cust && $('c_style').value) { c.style = $('c_style').value; }
     if (dom(id) === 'vacuum') {
       var vk = [], k2;
@@ -1779,7 +1792,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     im.setAttribute('data-cam', id); im.alt = '';
     if (c.url) { im.src = c.url; } else { fetchSnap(id); }
     w.appendChild(im);
-    if (gl && (card(id).gname || S.layout.glname) !== 'hide') { w.appendChild(el('div', 'cn', nameOf(s))); }
+    if (gl && !nameHidden(id)) { w.appendChild(el('div', 'cn', nameOf(s))); }
     return w;
   }
   function camTick() {
@@ -4566,7 +4579,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.rstArm = false; clearTimeout(S.rstT); b.textContent = 'Reset layout';
     S.layout = defLayout(); saveAll(); applyLayout(); render();
   });
-  $('c_wide').addEventListener('change', updStackWrap);
+  $('c_wide').addEventListener('change', updSizeOpts);
   $('c_group').addEventListener('change', function () { var n = this.value === '__new'; $('c_gnew').style.display = n ? 'block' : 'none'; if (n) { $('c_gnew').focus(); } });
   $('c_save').addEventListener('click', saveCard);
   $('c_cancel').addEventListener('click', function () { $('ced').style.display = 'none'; });

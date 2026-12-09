@@ -218,10 +218,11 @@ with sync_playwright() as p:
     # badges: a strip for loose ones, a row in a group box, a row in a group tile's pop-up; never in a stack on their own
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'light.lounge_lamp': False, 'sensor.temp': False}, 'ha_groups': ['Box', 'Tile'],
           'ha_gcfg': {'Tile': {'mode': 'tile'}}, 'ha_stacks': ['s1'], 'ha_layout': {'style': 'std', 'cal': False},
-          'ha_cards': {'light.kitchen': {'size': 'badge', 'stack': 's1'}, 'sensor.temp': {'size': 'badge', 'group': 'Box'}, 'light.lounge_lamp': {'size': 'badge', 'group': 'Tile'}}}
+          'ha_cards': {'light.kitchen': {'size': 'badge', 'stack': 's1'}, 'sensor.temp': {'size': 'badge', 'group': 'Box', 'gname': 'hide'}, 'light.lounge_lamp': {'size': 'badge', 'group': 'Tile'}}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
     check('loose badge sits in the strip, not its stack', pg.locator('#bpstrip .bpill').count() == 1 and pg.locator('.stk .bpill').count() == 0)
     check('badge sits under its group header', pg.locator('.gbox .bprow .bpill').count() == 1)
+    check('badge with Hide the name shows no name', pg.locator('.gbox .bpill .bpn').count() == 0 and pg.locator('#bpstrip .bpill .bpn').count() == 1)
     harness.calls.clear(); pg.locator('#bpstrip .bpill').click(); pg.wait_for_timeout(300)
     check('tapping a badge does the card action', any(c[0] == 'homeassistant/toggle' for c in harness.calls), harness.calls)
     pg.locator('.gtile').click(); pg.wait_for_timeout(400)
@@ -231,6 +232,7 @@ with sync_playwright() as p:
     check('Edit mode shows badges as marked cards', pg.locator('.tile .bpmark').count() == 3 and pg.locator('.bpill').count() == 0)
     pg.locator('.tile:has-text("Kitchen lights")').click(); pg.wait_for_timeout(300)
     check('Badge size hides the Stack option', not pg.locator('#c_swrap').is_visible())
+    check('Badge size shows Hide the name, not the Glance name option', pg.locator('#c_bname').is_visible() and not pg.locator('#c_gname').is_visible())
     check('no script errors with badges', not errs, errs)
     b.close()
 print('\n%d failed' % len(failures) if failures else '\nall passed')
