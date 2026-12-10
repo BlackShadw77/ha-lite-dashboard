@@ -250,6 +250,9 @@ html.sf .gh{font-style:normal}
 #upd .btn{background:var(--ink);color:var(--on);font-weight:600}
 #gh{font-size:12px;color:var(--muted);border:1px solid var(--panel2);border-radius:12px;padding:3px 4px 3px 10px;margin-right:8px;text-decoration:none;white-space:nowrap}
 #gh b{font-weight:400;margin-left:4px;padding:0 6px;font-size:15px}
+.modal #ghinst{margin:0 0 12px}
+.modal #ghinst_msg{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
+#ghinst_btn.armed{background:#e5604d;color:#fff}
 .modal #gh2{display:inline-block;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--ink);background:var(--on);border-radius:14px;padding:5px 12px;text-decoration:none}
 #cal{font-size:calc(16px*var(--cs));display:none;background:var(--panel);border-radius:14px;padding:12px;margin-bottom:12px}
 .ch{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-bottom:6px}
@@ -710,6 +713,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
 <div id="cfg" class="modal"><div class="box">
   <a id="gh2" target="_blank" rel="noopener" style="display:none">Update available on GitHub &rarr;</a>
+  <div id="ghinst" style="display:none"><button class="btn" id="ghinst_btn" style="margin-left:0"></button><span id="ghinst_msg"></span></div>
   <h2>Connect to Home Assistant</h2>
   <label for="url">Address</label>
   <input id="url" type="url" autocapitalize="off" autocorrect="off" placeholder="http://homeassistant.local:8123">
@@ -968,7 +972,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-10f';
+  var BUILD = '2026-12-10g';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -4478,6 +4482,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function showGh() {
     var v = S.ghNew, a = $('gh'), b = $('gh2'), link = releasePageUrl();
     var f = $('ghfail'); f.textContent = S.ghErr || ''; f.style.display = S.ghErr ? 'block' : 'none';
+    showInstall();
     if (!v) { a.style.display = 'none'; b.style.display = 'none'; return; }
     var tip = (updateChannel() === 'beta' ? 'Latest beta build ' : 'Latest build ') + v + ' (this page is ' + BUILD + ')';
     a.href = b.href = link; a.title = b.title = tip;
@@ -4499,6 +4504,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (channel !== updateChannel()) { return; }   // the channel changed while this check was out
       // Stable releases are tagged with the build number; the beta release is titled 'Beta <build>'.
       var found = /\d{4}-\d{2}-\d{2}[a-z]*/.exec((release.tag_name || '') + ' ' + (release.name || ''));
+      S.ghLatest = found ? found[0] : '';
       S.ghNew = (found && found[0] > BUILD) ? found[0] : '';
       showGh();
     }).catch(function (e) {
@@ -4510,6 +4516,65 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       else if (e && e.status) { why = 'GitHub answered HTTP ' + e.status + '.'; }
       S.ghErr = 'Couldn\u2019t check GitHub for updates: ' + why;
       showGh();
+    });
+  }
+
+  /* ---------- one-tap install (needs lite-dash-update.sh and two shell_commands; see README) ---------- */
+  // S.installers: null = not asked yet, otherwise { stable: true/false, beta: true/false } from Home Assistant's service list.
+  function installService() { return 'lite_dash_install_' + updateChannel(); }
+  function findInstallers() {
+    if (S.installers || S.installersBusy || !S.token) { return; }
+    S.installersBusy = true;
+    api('GET', '/api/services').then(function (domains) {
+      var found = { stable: false, beta: false };
+      for (var i = 0; i < domains.length; i++) {
+        if (domains[i].domain !== 'shell_command') { continue; }
+        var names = domains[i].services || {};
+        found.stable = !!names.lite_dash_install_stable; found.beta = !!names.lite_dash_install_beta;
+      }
+      S.installersBusy = false; S.installers = found; showInstall();
+    }, function () { S.installersBusy = false; });   // not found or not reachable: the button just stays hidden
+  }
+  // Shows the Install button when the channel's latest build differs from this page and the matching command exists.
+  // A newer build is the usual case; an older one happens after leaving Beta for Stable, so the button says so.
+  function showInstall() {
+    var box = $('ghinst'), latest = S.ghLatest;
+    if (S.installBusy) { return; }
+    if (!latest || latest === BUILD || $('cfg').style.display !== 'block') { box.style.display = 'none'; return; }
+    if (!S.installers) { box.style.display = 'none'; findInstallers(); return; }
+    if (!S.installers[updateChannel()]) { box.style.display = 'none'; return; }
+    if (!S.installArm) {
+      var older = latest < BUILD, channelName = updateChannel() === 'beta' ? 'beta ' : 'stable ';
+      $('ghinst_btn').textContent = 'Install ' + (older ? channelName : '') + latest + (older ? ' (older build)' : '');
+      $('ghinst_btn').className = 'btn';
+    }
+    box.style.display = 'block';
+  }
+  function installDisarm() { S.installArm = false; clearTimeout(S.installArmTimer); if (S.ghLatest) { showInstall(); } }
+  function installTap() {                                 // two taps: it replaces the files every device loads
+    var button = $('ghinst_btn'), message = $('ghinst_msg'), latest = S.ghLatest;
+    if (S.installBusy || !latest) { return; }
+    if (!S.installArm) {
+      S.installArm = true; button.textContent = 'Tap again to install ' + latest; button.className = 'btn armed';
+      message.textContent = 'This replaces the dashboard for every device that opens it.';
+      clearTimeout(S.installArmTimer); S.installArmTimer = setTimeout(function () { message.textContent = ''; installDisarm(); }, 4000);
+      return;
+    }
+    clearTimeout(S.installArmTimer); S.installArm = false; S.installBusy = true;
+    button.className = 'btn'; button.textContent = 'Installing\u2026'; message.textContent = 'Downloading from GitHub. This can take up to a minute.';
+    haPost('shell_command/' + installService(), {}, true).then(function (result) {
+      result = result || {};
+      var installed = /\d{4}-\d{2}-\d{2}[a-z]*/.exec(result.stdout || '');
+      if (result.returncode !== 0 || !installed) {
+        throw new Error(String(result.stderr || '').replace(/\s+$/, '') || 'The install command didn\u2019t report a build.');
+      }
+      message.textContent = 'Installed ' + installed[0] + '. Reloading\u2026';
+      setTimeout(function () { goLatest(installed[0]); }, 1200);
+    }).catch(function (e) {
+      S.installBusy = false;
+      var why = String((e && e.message) || 'no answer from Home Assistant').replace(/\.?\s*$/, '.');
+      message.textContent = 'Install failed: ' + why + ' The current version is still in place.';
+      showInstall();
     });
   }
 
@@ -4624,9 +4689,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   setInterval(refreshMain, 5 * 60 * 1000);
   setInterval(loadForecast, 30 * 60 * 1000);
   $('reload').addEventListener('click', function () { goLatest(); });
+  $('ghinst_btn').addEventListener('click', installTap);
   $('updch').addEventListener('change', function () {
     store('ha_upd_channel', this.value);
-    S.ghNew = ''; S.ghErr = ''; S.ghBusy = false; showGh(); checkRepo();
+    S.ghNew = ''; S.ghLatest = ''; S.ghErr = ''; S.ghBusy = false; installDisarm(); $('ghinst_msg').textContent = ''; showGh(); checkRepo();
   });
   $('bld').textContent = 'Build ' + BUILD;
   (function () {     // one section open at a time keeps the Edit panel short
