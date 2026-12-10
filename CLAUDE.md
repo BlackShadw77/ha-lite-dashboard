@@ -1,6 +1,6 @@
 # HA Lite Dashboard: instructions for Claude Code
 
-A single-file HTML dashboard for Home Assistant (`ha-lite-dashboard.html`), written for an iPad mini 2 on iOS 12 Safari and used in modern browsers too. The owner tests on the iPad and reports back. Read `PROJECT_NOTES.md` first: it has the feature list, code map, storage keys, lessons learned and the changelog.
+A single-file HTML dashboard for Home Assistant (`lite-dash/ha-lite-dashboard.html`; the installed files all live in `lite-dash/`), written for an iPad mini 2 on iOS 12 Safari and used in modern browsers too. The owner tests on the iPad and reports back. Read `PROJECT_NOTES.md` first: it has the feature list, code map, storage keys, lessons learned and the changelog.
 
 ## How we work
 - Changes are batched. Discuss and keep a running list of pending changes. Do not edit files until the owner says "build".
@@ -9,6 +9,7 @@ A single-file HTML dashboard for Home Assistant (`ha-lite-dashboard.html`), writ
 - Make small targeted edits to the existing file. Never rewrite it or paste it whole.
 - Keep code readable: descriptive names, no cryptic abbreviations.
 - Keep replies short: what changed, what to know, anything the owner must do.
+- Pull requests go into the `beta` branch; the owner merges `beta` into `main` after testing on the iPad.
 - Commit after each working segment with a clear message. One build number bump per commit that changes the page.
 
 ## Technical rules

@@ -1,5 +1,6 @@
 __pycache__/
 _ref_*.html
+lite-dash/_ref_*.html
 tests/_map.png
 tests/out/
 tests/_cover.png

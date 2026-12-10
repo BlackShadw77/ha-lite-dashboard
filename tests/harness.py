@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-HTML = os.environ.get('DASH_HTML', 'ha-lite-dashboard.html')        # file name inside the repo root
+HTML = os.environ.get('DASH_HTML', 'lite-dash/ha-lite-dashboard.html')  # path from the repo root
 EXTRA = None                                                          # tests may set: EXTRA(url, post_data) -> (status, json_text) or None
 calls = []                                                            # every /api/services/... call the page made: (path, post_data)
 
@@ -192,7 +192,11 @@ def open_dashboard(pg, fname=None, wait=2000):
     pg.goto(serve() + (fname or HTML)); pg.wait_for_timeout(wait)
 
 def git_show(ref, fname=None):
-    """Write the dashboard file as it was at a git ref to the repo root (gitignored) and return its name."""
-    fname = fname or HTML; out = '_ref_' + ref.replace('/', '_') + '.html'
-    data = subprocess.check_output(['git', 'show', '%s:%s' % (ref, fname)], cwd=ROOT)
+    """Write the dashboard file as it was at a git ref beside the current page (gitignored) and return its path.
+    Refs from before the move into lite-dash/ keep the page at the repo root, so that name is tried second."""
+    fname = fname or HTML; out = os.path.join(os.path.dirname(fname), '_ref_' + ref.replace('/', '_') + '.html')
+    try:
+        data = subprocess.check_output(['git', 'show', '%s:%s' % (ref, fname)], cwd=ROOT, stderr=subprocess.DEVNULL)
+    except subprocess.CalledProcessError:
+        data = subprocess.check_output(['git', 'show', '%s:%s' % (ref, os.path.basename(fname))], cwd=ROOT)
     open(os.path.join(ROOT, out), 'wb').write(data); return out

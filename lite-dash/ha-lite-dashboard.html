@@ -663,7 +663,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       <label id="l_timerVoiceWrap">Voice<select id="l_timerVoice"></select></label>
     </div>
     <div id="timerpick" class="chips"></div>
-    <p>The chime needs <b>lite-dash-timer.mp3</b> copied beside this page in Home Assistant's www folder. The speaker plays only while a dashboard is open, and only from the device that started the timer.</p>
+    <p>The chime needs <b>lite-dash-timer.mp3</b> beside this page (in the <b>lite-dash</b> folder in Home Assistant's www folder). The speaker plays only while a dashboard is open, and only from the device that started the timer.</p>
     <h4 class="sub">Calendar</h4>
     <p>The calendar bubble shows while the calendar is on (Edit, Calendar). In December, with the Christmas theme on, the countdown tile takes its place.</p>
   </details>
@@ -966,7 +966,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-10d';
+  var BUILD = '2026-12-10e';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -978,9 +978,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     names:          {},            // e.g. { 'light.lounge_main': 'Lounge' }
     allTabExclude:  [],  // domains always left out of the "All" tab, e.g. ['sensor'].
     // Optional: tell me when a newer build exists on GitHub (it never installs anything by itself).
-    // updateUrl is the raw file, e.g. 'https://raw.githubusercontent.com/you/ha-lite-dashboard/main/ha-lite-dashboard.html'
+    // updateUrl is the raw file, e.g. 'https://raw.githubusercontent.com/you/ha-lite-dashboard/main/lite-dash/ha-lite-dashboard.html'
     // repoUrl is where the "Update available" pill links to, e.g. 'https://github.com/you/ha-lite-dashboard'
-    updateUrl:      'https://raw.githubusercontent.com/BlackShadw77/ha-lite-dashboard/main/ha-lite-dashboard.html',
+    updateUrl:      'https://raw.githubusercontent.com/BlackShadw77/ha-lite-dashboard/main/lite-dash/ha-lite-dashboard.html',
     repoUrl:        'https://github.com/BlackShadw77/ha-lite-dashboard',
     // Home Assistant's icons are Material Design Icons. This loads them as a font.
     // To work offline, self-host the @mdi/font package and use e.g. '/local/mdi/css/materialdesignicons.min.css'
