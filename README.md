@@ -25,15 +25,15 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 
 ## Install
 
-1. Copy these files from this repository into `/config/www/` in Home Assistant, side by side and with their names unchanged:
+1. Copy the `lite-dash` folder from this repository into `/config/www/` in Home Assistant, with its name and file names unchanged:
 
-   | File | What it is |
+   | File in `lite-dash/` | What it is |
    |---|---|
    | `ha-lite-dashboard.html` | The dashboard. |
    | `lite-dash.ico`, `lite-dash.png` | Tab icon and home screen icon (optional). |
    | `lite-dash-timer.mp3` | Chime played on a speaker when a timer ends (optional). |
 
-2. Open `http://<your-home-assistant>:8123/local/ha-lite-dashboard.html` on the tablet. To use it full screen on an iPad, choose **Share → Add to Home Screen** in Safari.
+2. Open `http://<your-home-assistant>:8123/local/lite-dash/ha-lite-dashboard.html` on the tablet. To use it full screen on an iPad, choose **Share → Add to Home Screen** in Safari.
 
 ### Connect it
 
@@ -71,7 +71,9 @@ Open the menu (top right) and choose **Edit**. Tap **Hidden** on a card to show 
 
 ## Updating
 
-Copy the new file into `/config/www/` and press **Reload latest version** on the settings screen. The dashboard can also show an *Update available* pill when GitHub has a newer build. It never installs anything by itself.
+Copy the new `lite-dash` folder over the old one in `/config/www/` and press **Reload latest version** on the settings screen. The dashboard can also show an *Update available* pill when GitHub has a newer build. It never installs anything by itself.
+
+**Coming from a build before 2026-12-10e** (page directly in `/config/www/`): copy the `lite-dash` folder in, delete the old `ha-lite-dashboard.html`, `lite-dash.ico`, `lite-dash.png` and `lite-dash-timer.mp3` from `/config/www/`, then open the new address and add it to the Home Screen again. Settings carry over. Old builds show "Couldn't check GitHub for updates (HTTP 404)" because the file moved.
 
 ## Configuration
 
@@ -91,4 +93,4 @@ The top of the HTML file has a `CONFIG` block with defaults, including:
 - **"Couldn't check GitHub for updates"** is harmless: the tablet couldn't reach GitHub.
 - **"Couldn't read the saved layouts"** means Home Assistant couldn't be reached or refused; the message says why.
 - **Areas says an area is not mapped.** Map that room to the area in the vacuum's settings in Home Assistant, or untick it in the card's area list.
-- **The timer chime doesn't play.** Check that `lite-dash-timer.mp3` is beside the HTML file and the speaker can reach Home Assistant's address.
+- **The timer chime doesn't play.** Check that `lite-dash-timer.mp3` is in the `lite-dash` folder beside the HTML file and the speaker can reach Home Assistant's address.
