@@ -22,7 +22,7 @@ A single-file HTML dashboard for Home Assistant (`ha-lite-dashboard.html`), writ
 ## Testing
 Run from the repo root (see `tests/README.md`):
 - `python tests/smoke.py` after every change: loads the page with mock data, checks for script errors and exercises the main controls.
-- `python tests/regress.py base <ref>` then `python tests/regress.py after` then `python tests/compare.py base after` before any refactor: screenshots of every theme, style and pop-up, compared pixel by pixel.
+- `python tests/regress.py tests/out/base <ref>` then `python tests/regress.py tests/out/after` then `python tests/compare.py tests/out/base tests/out/after` before any refactor: screenshots of every theme, style and pop-up, compared pixel by pixel. Keep the output under `tests/out/` (git-ignored).
 - Say plainly what could not be tested. Mock data is not a real Home Assistant, and Chromium is not iOS 12 Safari. Never claim something works on the iPad.
 
 ## At the end of a work session
