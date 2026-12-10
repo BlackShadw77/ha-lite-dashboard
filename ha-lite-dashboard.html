@@ -146,6 +146,12 @@ html.map .modal .box,html.map #mnu{border:0;border-radius:3px;padding-top:32px;p
   box-shadow:inset 0 0 28px rgba(120,75,25,.45),0 8px 24px rgba(30,18,5,.55)}
 html.map #mnu{padding-top:24px;padding-bottom:24px}
 html.map .modal h2{padding-bottom:10px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='10'><path d='M2 6 C30 1 60 9 90 4 S125 3 138 6' fill='none' stroke='%233a2713' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat left bottom}
+html.map .modal .ch b{padding-bottom:10px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='10'><path d='M2 6 C30 1 60 9 90 4 S125 3 138 6' fill='none' stroke='%233a2713' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat left bottom}
+html.map #calm_t{background-position:center bottom}   /* the month title is centred */
+/* tabs on parchment: ink outlines (1px border, so the padding drops by 1px to keep the size) */
+html.map .tab{background:transparent;color:var(--text);border:1px solid rgba(58,39,19,.6);padding:7px 13px}
+html.map .tab.sel{background:var(--text);color:var(--panel)}
+html.map .wd,html.map .hwd{border:1px dashed rgba(70,45,20,.5)}
 /* bubbles on parchment: wax seals (uneven rim, icon pressed in); lit up = gold wax; the count is dark ink so it shows on red */
 html.map #bub .bb{background-color:#9b2d1f;color:#f3e2bf;border-radius:48% 52% 50% 47%/52% 47% 53% 48%;text-shadow:0 -1px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.18);
   background-image:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22) 0,rgba(255,255,255,0) 45%);
@@ -193,6 +199,11 @@ html.board .modal{background:rgba(31,42,68,.5)}
 /* pop-ups and the menu on the whiteboard: one big yellow sticky note (glue strip at the top, folded bottom-right corner); not tilted, for easy reading */
 html.board .modal .box,html.board #mnu{background-color:#fff8c2;border:0;border-radius:2px;box-shadow:2px 6px 14px rgba(31,42,68,.35);
   background-image:linear-gradient(to bottom,rgba(0,0,0,.07) 0,rgba(0,0,0,0) 30px),linear-gradient(315deg,rgba(0,0,0,.13) 0,rgba(0,0,0,.13) 15px,rgba(0,0,0,0) 15px)}
+/* inside the yellow notes, the grey fills (day cells, area buttons, small buttons) become a deeper yellow */
+html.board .modal .box,html.board #mnu,html.board #bar{--panel2:#f3e48e}
+/* the media bar on the whiteboard: a long yellow sticky note (glue strip, folded bottom-right corner) */
+html.board #bar{background-color:#fff8c2;border-radius:2px;box-shadow:2px 4px 10px rgba(31,42,68,.3);
+  background-image:linear-gradient(to bottom,rgba(0,0,0,.07) 0,rgba(0,0,0,0) 30%),linear-gradient(315deg,rgba(0,0,0,.13) 0,rgba(0,0,0,.13) 12px,rgba(0,0,0,0) 12px)}
 /* bubbles on the whiteboard: small square sticky notes in the card colours, tilted a little (bubbles are never dragged); lit up = the stronger colour */
 html.board #bub .bb{--sp:#fff8c2;--ss:#ffe14d;border-radius:2px;background-color:var(--sp);color:var(--ink);box-shadow:1px 3px 5px rgba(31,42,68,.3);
   background-image:linear-gradient(to bottom,rgba(0,0,0,.07) 0,rgba(0,0,0,0) 30%)}
@@ -213,6 +224,8 @@ html.xmas body{min-height:100vh;background:
 html.xmas header{padding-bottom:16px;margin-bottom:8px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='14'><path d='M0 3 Q24 10 48 3 T96 3' fill='none' stroke='%232f6b3a' stroke-width='1.5'/><circle cx='12' cy='9' r='3' fill='%23c8102e'/><circle cx='36' cy='9' r='3' fill='%23e8b13a'/><circle cx='60' cy='9' r='3' fill='%232f8f5a'/><circle cx='84' cy='9' r='3' fill='%233f7fd0'/></svg>") repeat-x left bottom}
 html.xmas .tile{box-shadow:0 1px 4px rgba(120,20,30,.12);border-top:3px solid rgba(200,16,46,.55)}
 html.xmas .gbox{background:rgba(200,16,46,.03);border-color:#f0d6d6}
+/* lit-up cards are red with white text, so their status line is white too (the shared rule is dark brown, made for amber) */
+html.xmas .tile.on .st,html.xmas .tile.on .ml{color:rgba(255,255,255,.82)}
 html.xmas .xmc{display:block;color:#c8102e}
 /* Christmas countdown: a flip-calendar tile at the bottom of the bubbles (in place of the calendar bubble) */
 #bub .xflip{position:relative;width:76px;margin-top:12px;padding:0;border:0;border-radius:12px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);overflow:hidden;text-align:center;color:#2b1b1e;font:inherit;-webkit-appearance:none}
@@ -954,7 +967,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-10b';
+  var BUILD = '2026-12-10c';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
