@@ -422,7 +422,6 @@ body.hasbar{padding-bottom:104px}
 #td_addw{margin:10px 0 4px}
 #td_in{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
 #td h4,#mq h4{margin:14px 0 4px;font-size:13px;color:var(--muted);font-weight:600}
-.mplt{margin-bottom:6px}
 /* media pop-up: one player at a time, cover art, progress, big transport buttons. */
 .mpx-tabs{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
 .mpx-tabs .tab{display:inline-block;margin:0 6px 0 0}
@@ -967,7 +966,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-10c';
+  var BUILD = '2026-12-10d';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1016,9 +1015,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function $(id) { return document.getElementById(id); }
   function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) {} return null; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text !== undefined) { e.textContent = text; } return e; }
-  function dom(id) { return id.split('.')[0]; }
+  function domainOf(id) { return id.split('.')[0]; }
   function defHidden(id) {
-    var d = dom(id);
+    var d = domainOf(id);
     if (CONFIG.hideByDefault) { return !(CONFIG.shownEntities.indexOf(id) > -1 || CONFIG.shownDomains.indexOf(d) > -1); }
     return CONFIG.hiddenEntities.indexOf(id) > -1 || CONFIG.hiddenDomains.indexOf(d) > -1;
   }
@@ -1036,8 +1035,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.migrate = false;
     var old = S.local, nl = {};
     Object.keys(S.states).forEach(function (id) {
-      if (!DOM[dom(id)]) { return; }
-      var wasHidden = old.hasOwnProperty(id) ? old[id] : (CONFIG.hiddenEntities.indexOf(id) > -1 || CONFIG.hiddenDomains.indexOf(dom(id)) > -1);
+      if (!DOM[domainOf(id)]) { return; }
+      var wasHidden = old.hasOwnProperty(id) ? old[id] : (CONFIG.hiddenEntities.indexOf(id) > -1 || CONFIG.hiddenDomains.indexOf(domainOf(id)) > -1);
       if (!wasHidden) { nl[id] = false; }
     });
     S.local = nl; store('ha_defhid', '1'); saveAll();
@@ -1056,7 +1055,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var mk = h + ':' + m;
     if (S.lastMin !== mk) {
       S.lastMin = mk; xmasAsk(d);
-      if (S.cals.length) { if (S.calDay && S.calDay !== dkey(sod(d))) { refreshMain(); } else if (!S.dimOn) { renderCal(); } }
+      if (S.cals.length) { if (S.calDay && S.calDay !== dkey(startOfDay(d))) { refreshMain(); } else if (!S.dimOn) { renderCal(); } }
     }
   }
 
@@ -1065,7 +1064,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // days until Christmas while the theme is on (0 on the day), or null (theme off, or after the 25th)
   function xmasDaysLeft(d) {
     if (!S.layout || S.layout.theme !== 'xmas') { return null; }
-    var daysLeft = Math.round((new Date(d.getFullYear(), 11, 25) - sod(d)) / 86400000);
+    var daysLeft = Math.round((new Date(d.getFullYear(), 11, 25) - startOfDay(d)) / 86400000);
     return daysLeft < 0 ? null : daysLeft;
   }
   // the countdown sits in the bubbles (xmasTile); only when the bubbles are hidden is it a line of text under the date
@@ -1148,8 +1147,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   /* ---------- actions ---------- */
-  function tap(s) {
-    var d = dom(s.entity_id), cfg = DOM[d];
+  function tapCard(s) {
+    var d = domainOf(s.entity_id), cfg = DOM[d];
     if (!cfg || !cfg.a) { return; }
     var svc = cfg.a;
     if (d === 'lock') { svc = s.state === 'locked' ? 'lock/unlock' : 'lock/lock'; }
@@ -1160,7 +1159,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // a number from Home Assistant shown to one decimal place at most (20.22 -> 20.2, 21.0 -> 21); anything else is left as it is
   function oneDecimal(v) { return /^-?\d+(\.\d+)?$/.test(String(v)) ? String(Math.round(parseFloat(v) * 10) / 10) : String(v); }
   function stateText(s) {
-    var d = dom(s.entity_id), a = s.attributes || {};
+    var d = domainOf(s.entity_id), a = s.attributes || {};
     if (s.state === 'unavailable') { return 'Unavailable'; }
     if (d === 'input_select' || d === 'select') { return ''; }
     if (d === 'sensor') { return oneDecimal(s.state) + (a.unit_of_measurement ? ' ' + a.unit_of_measurement : ''); }
@@ -1175,7 +1174,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return s.state.charAt(0).toUpperCase() + s.state.slice(1).replace(/_/g, ' ');
   }
   function isOn(s) {
-    var d = dom(s.entity_id);
+    var d = domainOf(s.entity_id);
     if (d === 'cover') { return s.state === 'open'; }
     if (d === 'lock') { return s.state === 'unlocked'; }
     if (d === 'climate') { return s.state !== 'off'; }
@@ -1186,7 +1185,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   // Glance style: a big icon (or, for sensors and temperatures, a big number), colour for status, little or no text
   function glanceValue(s) {
-    var d = dom(s.entity_id), a = s.attributes || {}, v;
+    var d = domainOf(s.entity_id), a = s.attributes || {}, v;
     if (d === 'sensor') {
       v = s.state;
       if (v === 'unavailable' || v === 'unknown') { return { t: '\u2013' }; }
@@ -1209,7 +1208,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   function makeTile(s, std) {
-    var d = dom(s.entity_id), cfg = DOM[d], a = s.attributes || {};
+    var d = domainOf(s.entity_id), cfg = DOM[d], a = s.attributes || {};
     var t = el('div', 'tile');
     var cd = card(s.entity_id);
     var sty = cd.style || S.layout.style, gl = sty === 'glance' && !std, mod = sty === 'modern' && !std;     // a card can override the Look setting
@@ -1256,7 +1255,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (gl) {                                   // no controls on the card: tap acts, anything else opens the details pop-up
       if (d === 'camera') { if (s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openLive(s.entity_id, false); } }); } }
       else if (slOn) { t.addEventListener('click', function () { if (!S.noClick) { openSl(s.entity_id); } }); }
-      else if (toggleable && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { tap(s); } }); }
+      else if (toggleable && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { tapCard(s); } }); }
       else { t.addEventListener('click', function () { if (!S.noClick) { openDet(s.entity_id); } }); }
       return t;
     }
@@ -1284,14 +1283,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (d === 'camera' && s.state !== 'unavailable') { t.addEventListener('click', function () { openLive(s.entity_id, false); }); }
     if (slOn) { t.addEventListener('click', function () { openSl(s.entity_id); }); }
     else if (toggleable && s.state !== 'unavailable') {
-      t.addEventListener('click', function () { tap(s); });
+      t.addEventListener('click', function () { tapCard(s); });
     }
     return t;
   }
 
   // a badge: a one-line pill (icon, name, state). Tap does the card's action, press and hold opens the details (wireHold)
   function makeBadge(s) {
-    var id = s.entity_id, d = dom(id), cfg = DOM[d], cd = card(id), pill = el('div', 'tile bpill');
+    var id = s.entity_id, d = domainOf(id), cfg = DOM[d], cd = card(id), pill = el('div', 'tile bpill');
     var usable = s.state !== 'unavailable', slOn = !!cd.slider && SL_DOM.indexOf(d) > -1 && usable;
     pill.setAttribute('data-id', id);
     if (d !== 'scene' && d !== 'script' && d !== 'button' && d !== 'sensor' && d !== 'input_select' && d !== 'select' && d !== 'camera' && d !== 'todo') { pill.className += isOn(s) ? ' on' : ' off'; }
@@ -1304,7 +1303,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (d === 'camera') { if (usable) { openLive(id, false); } }
       else if (d === 'todo' && usable) { openTd([id]); }
       else if (slOn) { openSl(id); }
-      else if (cfg.a && usable) { tap(s); }
+      else if (cfg.a && usable) { tapCard(s); }
       else { openDet(id); }
     });
     return pill;
@@ -1315,12 +1314,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return row;
   }
 
-  function cmp(a, b) {
+  function compareCards(a, b) {
     var oa = S.order[a.entity_id], ob = S.order[b.entity_id];
     if (oa !== undefined && ob !== undefined) { return oa - ob; }
     if (oa !== undefined) { return -1; }
     if (ob !== undefined) { return 1; }
-    var da = ORDER.indexOf(dom(a.entity_id)), db = ORDER.indexOf(dom(b.entity_id));
+    var da = ORDER.indexOf(domainOf(a.entity_id)), db = ORDER.indexOf(domainOf(b.entity_id));
     if (da !== db) { return da - db; }
     return nameOf(a).toLowerCase() < nameOf(b).toLowerCase() ? -1 : 1;
   }
@@ -1331,7 +1330,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (a.o !== undefined) { return -1; }
     if (b.o !== undefined) { return 1; }
     if (!a.card !== !b.card) { return a.card ? -1 : 1; }
-    return a.card ? cmp(a.card, b.card) : a.gi - b.gi;
+    return a.card ? compareCards(a.card, b.card) : a.gi - b.gi;
   }
   // one rule for hiding a card's name: the card's own choice (gname), else the Look setting "Glance names";
   // a badge ignores the Look setting (its name shows unless "Hide the name" is ticked). Only Glance cards and badges use it.
@@ -1398,16 +1397,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var ids = Object.keys(cur), i, id, a, b;
     for (i = 0; i < ids.length; i++) {
       id = ids[i];
-      if (!DOM[dom(id)] || isHidden(id)) { continue; }
+      if (!DOM[domainOf(id)] || isHidden(id)) { continue; }
       a = prev[id]; b = cur[id];
       if (!a || a.state !== b.state || a.last_updated !== b.last_updated) { return true; }
-      if (dom(id) === 'vacuum') {
+      if (domainOf(id) === 'vacuum') {
         var linked = vacLinked(id), j;
         for (j = 0; j < linked.length; j++) { a = prev[linked[j]]; b = cur[linked[j]]; if (!a || !b || a.state !== b.state) { return true; } }
       }
     }
     ids = Object.keys(prev);
-    for (i = 0; i < ids.length; i++) { id = ids[i]; if (DOM[dom(id)] && !isHidden(id) && !cur[id]) { return true; } }
+    for (i = 0; i < ids.length; i++) { id = ids[i]; if (DOM[domainOf(id)] && !isHidden(id) && !cur[id]) { return true; } }
     return false;
   }
 
@@ -1418,7 +1417,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     // momentarily short, and the browser then throws the scroll position back to the top
     var gridW = $('grid').clientWidth, keepY = window.pageYOffset, keepX = $('tabs').scrollLeft;
     for (i = 0; i < ids.length; i++) {
-      var d = dom(ids[i]), st = S.states[ids[i]];
+      var d = domainOf(ids[i]), st = S.states[ids[i]];
       if (!DOM[d]) { continue; }
       if ((!S.edit || S.onlyShown) && isHidden(ids[i])) { continue; }
       if (q && (nameOf(st).toLowerCase() + ' ' + ids[i] + ' ' + integText(ids[i])).indexOf(q) < 0) { continue; }
@@ -1435,11 +1434,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       tabs.appendChild(t);
     });
     var list = vis.filter(function (s) {
-      var d = dom(s.entity_id);
+      var d = domainOf(s.entity_id);
       if (S.filter === 'all') { return q || CONFIG.allTabExclude.indexOf(d) < 0; }
       return S.filter === d;
     });
-    list.sort(cmp);
+    list.sort(compareCards);
     var grid = $('grid'); grid.innerHTML = '';
     S.cols = Math.max(1, Math.floor((gridW + 10) / (SIZES[S.layout.size] + 10)));
     S.shownIds = [];
@@ -1550,7 +1549,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   // Which dropdown-style controls an entity offers
   function selectsOf(s) {
-    var d = dom(s.entity_id), a = s.attributes || {}, out = [];
+    var d = domainOf(s.entity_id), a = s.attributes || {}, out = [];
     function add(label, opts, cur, svc, key) { if (opts && opts.length > 1) { out.push({ label: label, opts: opts, cur: cur, svc: svc, key: key }); } }
     if (d === 'input_select' || d === 'select') { add('Mode', a.options, s.state, d + '/select_option', 'option'); }
     else if (d === 'climate') {
@@ -1676,7 +1675,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     });
   }
   function openCard(id) {
-    var s = S.states[id], c = card(id), d = dom(id);
+    var s = S.states[id], c = card(id), d = domainOf(id);
     S.editId = id;
     $('c_title').textContent = nameOf(s); showSrc(id);
     $('c_name').value = c.name || ''; $('c_icon').value = c.icon || '';
@@ -1735,11 +1734,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (n) { c.name = n; }
     if (ic) { c.icon = ic; }
     var ic2 = $('c_icon2').value.replace(/\s+/g, '');
-    if (ic2 && STATEFUL.indexOf(dom(id)) > -1) { c.iconOff = ic2; }
-    if ($('c_wide').value === '1') { c.size = 'wide'; } else if ($('c_wide').value === '2') { c.size = 'big'; } else if ($('c_wide').value === '3') { c.size = 'badge'; } else if ($('c_wide').value === '0' && dom(id) === 'camera') { c.size = 'normal'; }
+    if (ic2 && STATEFUL.indexOf(domainOf(id)) > -1) { c.iconOff = ic2; }
+    if ($('c_wide').value === '1') { c.size = 'wide'; } else if ($('c_wide').value === '2') { c.size = 'big'; } else if ($('c_wide').value === '3') { c.size = 'badge'; } else if ($('c_wide').value === '0' && domainOf(id) === 'camera') { c.size = 'normal'; }
     var cust = $('c_styling').value === '1';
     if (cust && $('c_modes').value) { c.modes = $('c_modes').value; }
-    if ($('c_sl').value === '1' && SL_DOM.indexOf(dom(id)) > -1) { c.slider = 1; }
+    if ($('c_sl').value === '1' && SL_DOM.indexOf(domainOf(id)) > -1) { c.slider = 1; }
     var g = $('c_group').value;
     if (g === '__new') {
       var gn = $('c_gnew').value.replace(/^\s+|\s+$/g, '');
@@ -1751,7 +1750,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (c.size === 'badge') { if ($('c_bname').checked) { c.gname = 'hide'; } }
     else if (cust && $('c_gname').value) { c.gname = $('c_gname').value; }
     if (cust && $('c_style').value) { c.style = $('c_style').value; }
-    if (dom(id) === 'vacuum') {
+    if (domainOf(id) === 'vacuum') {
       var vk = [], k2;
       for (k2 in (S.vcaTmp || {})) { if (S.vcaTmp[k2]) { vk.push(k2); } }
       if (vk.length) { c.vcAreas = vk; }
@@ -1761,8 +1760,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if ($('c_vroom').value) { c.vcRoom = $('c_vroom').value; }
     }
     var tr = $('c_trig').value;
-    if (tr && dom(id) === 'camera') { c.trig = tr; }
-    if (dom(id) === 'camera' && S.actsTmp && S.actsTmp.length) { c.acts = S.actsTmp; }
+    if (tr && domainOf(id) === 'camera') { c.trig = tr; }
+    if (domainOf(id) === 'camera' && S.actsTmp && S.actsTmp.length) { c.acts = S.actsTmp; }
     if (Object.keys(c).length) { S.cards[id] = c; } else { delete S.cards[id]; }
     setHidden(id, $('c_vis').value === '1');
     saveAll(); $('ced').style.display = 'none'; render(); startWs();
@@ -1807,7 +1806,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var o = document.createElement('option'), ids, sug = [], rest = [];
     sel.innerHTML = '';
     o.value = ''; o.textContent = none; sel.appendChild(o);
-    ids = Object.keys(S.states).filter(function (x) { return domains.indexOf(dom(x)) > -1; })
+    ids = Object.keys(S.states).filter(function (x) { return domains.indexOf(domainOf(x)) > -1; })
       .sort(function (a, b) { return nameOf(S.states[a]).toLowerCase() < nameOf(S.states[b]).toLowerCase() ? -1 : 1; });
     function add(parent, x) { var op = document.createElement('option'); op.value = x; op.textContent = nameOf(S.states[x]) + ' (' + x + ')'; parent.appendChild(op); }
     function group(label, list) { if (!list.length) { return; } var g = document.createElement('optgroup'); g.label = label; list.forEach(function (x) { add(g, x); }); sel.appendChild(g); }
@@ -2090,7 +2089,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return b;
   }
   function actCtl(a) {
-    var st = S.states[a.e], d = dom(a.e), w = el('div', 'arow' + (d === 'select' || d === 'input_select' ? '' : ' one')), nm = a.l || (st ? nameOf(st) : a.e), data = { entity_id: a.e }, opts, b, sl;
+    var st = S.states[a.e], d = domainOf(a.e), w = el('div', 'arow' + (d === 'select' || d === 'input_select' ? '' : ' one')), nm = a.l || (st ? nameOf(st) : a.e), data = { entity_id: a.e }, opts, b, sl;
     if (!st) { w.appendChild(el('div', 'al', nm + ' (not available)')); return w; }
     if (d === 'select' || d === 'input_select') {
       opts = (st.attributes && st.attributes.options) || [];
@@ -2138,7 +2137,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         sw = el('div'), cw = el('label', 'cs'), cb = document.createElement('input'), rm = el('button', 'btn', 'Remove'), o;
     o = document.createElement('option'); o.value = ''; o.textContent = 'Choose an entity\u2026'; es.appendChild(o);
     ACT_GROUPS.forEach(function (g) {
-      var ids = Object.keys(S.states).filter(function (x) { return g[1].indexOf(dom(x)) > -1; })
+      var ids = Object.keys(S.states).filter(function (x) { return g[1].indexOf(domainOf(x)) > -1; })
         .sort(function (x, y) { return nameOf(S.states[x]).toLowerCase() < nameOf(S.states[y]).toLowerCase() ? -1 : 1; });
       if (!ids.length) { return; }
       var og = document.createElement('optgroup'); og.label = g[0];
@@ -2150,14 +2149,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     li.type = 'text'; li.placeholder = 'Button text (optional)'; li.value = a.l || ''; li.setAttribute('autocorrect', 'off');
     [['drop', 'Show as a dropdown'], ['btns', 'Show as buttons']].forEach(function (x) { var op = document.createElement('option'); op.value = x[0]; op.textContent = x[1]; ss.appendChild(op); });
     ss.value = a.s || 'drop'; sw.appendChild(ss);
-    cb.type = 'checkbox'; cb.checked = a.c !== undefined ? !!a.c : dom(a.e || '') === 'lock';
+    cb.type = 'checkbox'; cb.checked = a.c !== undefined ? !!a.c : domainOf(a.e || '') === 'lock';
     cw.appendChild(cb); cw.appendChild(document.createTextNode(' Ask to confirm (tap twice)'));
     function sync() {
-      var d = dom(es.value), isSel = d === 'select' || d === 'input_select';
+      var d = domainOf(es.value), isSel = d === 'select' || d === 'input_select';
       sw.style.display = isSel ? 'block' : 'none';
       cw.style.display = (!isSel || ss.value === 'btns') ? 'block' : 'none';
     }
-    es.addEventListener('change', function () { cb.checked = dom(es.value) === 'lock'; sync(); });
+    es.addEventListener('change', function () { cb.checked = domainOf(es.value) === 'lock'; sync(); });
     ss.addEventListener('change', sync);
     rm.addEventListener('click', function () { r.parentNode.removeChild(r); });
     [es, li, sw, cw, rm].forEach(function (n) { r.appendChild(n); });
@@ -2186,14 +2185,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function watchList() {
     var out = {}, we = S.layout.wakeEnt;
     if (S.layout.camauto) {
-      Object.keys(S.cards).forEach(function (id) { var t = S.cards[id].trig; if (t && dom(id) === 'camera' && S.states[id]) { (out[t] = out[t] || []).push(id); } });
+      Object.keys(S.cards).forEach(function (id) { var t = S.cards[id].trig; if (t && domainOf(id) === 'camera' && S.states[id]) { (out[t] = out[t] || []).push(id); } });
     }
     if (S.layout.dim && we) { out[we] = out[we] || []; }
     return out;
   }
   function isTrig(id, oldS, newS) {
     if (!newS || newS === 'unavailable' || newS === 'unknown') { return false; }
-    if (dom(id) === 'event') { return newS !== oldS; }              // every press stamps a new time
+    if (domainOf(id) === 'event') { return newS !== oldS; }              // every press stamps a new time
     return newS === 'on' && oldS !== 'on';
   }
   function fireTrig(entity) {
@@ -2394,7 +2393,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (c.vcRoom && S.states[c.vcRoom]) { r.room = c.vcRoom; }
     if (!r.room && S.states['sensor.' + pre + '_current_room']) { r.room = 'sensor.' + pre + '_current_room'; }   // Roborock's name
     for (i = 0; i < ids.length; i++) {
-      x = ids[i]; d = dom(x); o = x.split('.')[1];
+      x = ids[i]; d = domainOf(x); o = x.split('.')[1];
       if (o !== pre && o.indexOf(pre + '_') !== 0) { continue; }
       if (!r.mop && d === 'select' && /mop.*(intens|water|humid|wet|level)|water.*(flow|level|volume)/.test(o)) { r.mop = x; }
       if (!r.map && (d === 'image' || d === 'camera') && o.indexOf('map') > -1) { r.map = x; }
@@ -2506,7 +2505,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // chips in Edit for choosing the players and lists
   function drawPicks() {
     [['mbpick', 'media_player', 'mbPlayers'], ['tdpick', 'todo', 'tdLists'], ['timerpick', 'timer', 'timerHelpers', TIMERS_MAX]].forEach(function (x) {
-      var box = $(x[0]), sel = S.layout[x[2]] || [], ids = Object.keys(S.states).filter(function (id) { return dom(id) === x[1]; }).sort(byName), sig = ids.join(',') + '|' + sel.join(',');
+      var box = $(x[0]), sel = S.layout[x[2]] || [], ids = Object.keys(S.states).filter(function (id) { return domainOf(id) === x[1]; }).sort(byName), sig = ids.join(',') + '|' + sel.join(',');
       if (box.getAttribute('data-sig') === sig) { return; }
       box.setAttribute('data-sig', sig); box.innerHTML = '';
       if (!ids.length) { box.appendChild(el('span', '', 'None found')); return; }
@@ -2667,7 +2666,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     return a.media_duration ? Math.min(pos, a.media_duration) : pos;
   }
-  function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + two(t % 60); }
+  function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + twoDigits(t % 60); }
   function mplProgress() {
     var s = S.mplCur && S.states[S.mplCur], fill = $('mpx_fill'), dur, pos;
     if (!s || !fill || document.hidden) { return; }
@@ -2933,11 +2932,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function timersDurationText(ms) {                      // milliseconds to "HH:MM:SS" for timer.start
     var total = Math.max(1, Math.round(ms / 1000));
-    return two(Math.floor(total / 3600)) + ':' + two(Math.floor(total / 60) % 60) + ':' + two(total % 60);
+    return twoDigits(Math.floor(total / 3600)) + ':' + twoDigits(Math.floor(total / 60) % 60) + ':' + twoDigits(total % 60);
   }
   function timersClock(ms) {                             // what people read: "4:32", or "1:04:32" past an hour
     var total = Math.max(0, Math.ceil(ms / 1000)), hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60;
-    return (hours ? hours + ':' + two(minutes) : String(minutes)) + ':' + two(total % 60);
+    return (hours ? hours + ':' + twoDigits(minutes) : String(minutes)) + ':' + twoDigits(total % 60);
   }
   function timersList() {
     var helpers = timersHelperIds(), list = [], i;
@@ -3056,7 +3055,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var speaker = S.layout.timerSpeaker, voice = S.layout.timerVoice, chimeUrl;
     if (!speaker || !S.states[speaker]) { return; }
     if (S.layout.timerSound === 'speech') {
-      if (!voice || !S.states[voice]) { voice = Object.keys(S.states).filter(function (id) { return dom(id) === 'tts'; })[0]; }
+      if (!voice || !S.states[voice]) { voice = Object.keys(S.states).filter(function (id) { return domainOf(id) === 'tts'; })[0]; }
       if (!voice) { setStatus('Timer: no text-to-speech service for the spoken message', true); return; }
       call('tts/speak', { entity_id: voice, media_player_entity_id: speaker, message: timerName + ' finished' });
       return;
@@ -3244,7 +3243,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var old = V.url; V.url = u; $('vm_i').src = u; $('vm_m').textContent = '';
       if (old) { setTimeout(function () { URL.revokeObjectURL(old); }, 2000); }
     }
-    if (dom(V.id) === 'camera') { fetchBlob(V.id, 960, got); return; }
+    if (domainOf(V.id) === 'camera') { fetchBlob(V.id, 960, got); return; }
     pic = (st.attributes || {}).entity_picture;
     if (!pic) { got(null); return; }
     fetch((pic.charAt(0) === '/' ? S.url : '') + pic, { headers: { 'Authorization': 'Bearer ' + S.token }, cache: 'no-store' })
@@ -3396,7 +3395,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
      The value is sent when you let go, not while dragging. */
   var SL_DOM = ['light', 'cover', 'fan', 'climate'];
   function slSpec(s) {
-    var d = dom(s.entity_id), a = s.attributes || {}, f = a.supported_features, m,
+    var d = domainOf(s.entity_id), a = s.attributes || {}, f = a.supported_features, m,
         sp = { d: d, can: false, min: 0, max: 100, step: 1, val: 0, unit: '%', pre: [0, 25, 50, 75, 100] };
     if (d === 'light') {
       m = a.supported_color_modes; sp.can = !!m && !(m.length === 1 && m[0] === 'onoff');
@@ -3454,7 +3453,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function slSend(v) {
     var id = S.sl, s = S.states[id]; if (!s) { return; }
-    var d = dom(id);
+    var d = domainOf(id);
     v = parseFloat(v); S.slHold = new Date().getTime() + 1500;
     if (d === 'light') { if (v <= 0) { call('light/turn_off', { entity_id: id }); } else { call('light/turn_on', { entity_id: id, brightness_pct: Math.round(v) }); } }
     else if (d === 'cover') { call('cover/set_cover_position', { entity_id: id, position: Math.round(v) }); }
@@ -3486,28 +3485,28 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var GRP_ON = ['light', 'switch', 'input_boolean', 'fan', 'cover'];
   function grpItems(name) {
     var items = [];
-    Object.keys(S.states).forEach(function (id) { if (DOM[dom(id)] && groupOf(id) === name && !isHidden(id)) { items.push(S.states[id]); } });
-    items.sort(cmp);
+    Object.keys(S.states).forEach(function (id) { if (DOM[domainOf(id)] && groupOf(id) === name && !isHidden(id)) { items.push(S.states[id]); } });
+    items.sort(compareCards);
     return items;
   }
   function grpAll(items, on) {
     var by = {};
-    items.forEach(function (s) { var d = dom(s.entity_id); if (GRP_ON.indexOf(d) > -1 && s.state !== 'unavailable') { (by[d] = by[d] || []).push(s.entity_id); } });
+    items.forEach(function (s) { var d = domainOf(s.entity_id); if (GRP_ON.indexOf(d) > -1 && s.state !== 'unavailable') { (by[d] = by[d] || []).push(s.entity_id); } });
     Object.keys(by).forEach(function (d) {
       var svc = d === 'cover' ? (on ? 'cover/open_cover' : 'cover/close_cover') : d + (on ? '/turn_on' : '/turn_off');
       call(svc, { entity_id: by[d] });
     });
   }
   function grpToggle(name) {
-    var items = grpItems(name).filter(function (s) { return GRP_ON.indexOf(dom(s.entity_id)) > -1 && s.state !== 'unavailable'; });
+    var items = grpItems(name).filter(function (s) { return GRP_ON.indexOf(domainOf(s.entity_id)) > -1 && s.state !== 'unavailable'; });
     if (!items.length) { openGrp(name); return; }
     grpAll(items, !items.some(function (s) { return isOn(s); }));
   }
   function grpBar(items) {                               // All on / All off for the whole group; "Open all / Close all" when it holds only covers
-    var bar = $('grp_c'), ctl = items.filter(function (s) { return GRP_ON.indexOf(dom(s.entity_id)) > -1 && s.state !== 'unavailable'; }), row, onlyCovers;
+    var bar = $('grp_c'), ctl = items.filter(function (s) { return GRP_ON.indexOf(domainOf(s.entity_id)) > -1 && s.state !== 'unavailable'; }), row, onlyCovers;
     bar.innerHTML = '';
     if (!ctl.length) { return; }
-    onlyCovers = ctl.every(function (s) { return dom(s.entity_id) === 'cover'; });
+    onlyCovers = ctl.every(function (s) { return domainOf(s.entity_id) === 'cover'; });
     row = el('div', 'gct');
     [[onlyCovers ? 'Open all' : 'All on', true], [onlyCovers ? 'Close all' : 'All off', false]].forEach(function (x) { var b = el('button', 'btn', x[0]); b.addEventListener('click', function () { grpAll(ctl, x[1]); }); row.appendChild(b); });
     bar.appendChild(row);
@@ -3522,7 +3521,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function groupStatus(items) {
     var r = { tot: 0, act: 0, segs: [] };
     items.forEach(function (s) {
-      if (ACTIVE_DOMS.indexOf(dom(s.entity_id)) < 0) { return; }
+      if (ACTIVE_DOMS.indexOf(domainOf(s.entity_id)) < 0) { return; }
       var a = s.state !== 'unavailable' && isOn(s);
       r.tot++; if (a) { r.act++; } r.segs.push(a);
     });
@@ -3531,7 +3530,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function groupIcon(name, items, st) {
     var c = S.gcfg[name] || {}, mdi = useMdi(), doms = {}, ks, d;
     if (c.icon) { if (c.icon.indexOf('mdi:') !== 0 || mdi) { return c.icon; } }
-    items.forEach(function (s) { doms[dom(s.entity_id)] = 1; });
+    items.forEach(function (s) { doms[domainOf(s.entity_id)] = 1; });
     ks = Object.keys(doms); d = ks.length === 1 ? ks[0] : '';
     if (mdi) { return 'mdi:' + (d && GIC[d] ? GIC[d][st.act > 0 ? 0 : 1] : 'view-grid-outline'); }
     return d && DOM[d] ? DOM[d].i : '\uD83D\uDCC1';
@@ -3578,7 +3577,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!st) { closeDet(); return; }
     b.innerHTML = ''; $('det_t').textContent = nameOf(st);
     S.curCols = 1; b.appendChild(makeTile(st, true)); S.curCols = prev;
-    if (dom(S.det) === 'media_player') { b.appendChild(mqNode(S.det)); }
+    if (domainOf(S.det) === 'media_player') { b.appendChild(mqNode(S.det)); }
   }
   function openDet(id) { S.det = id; renderDet(); if (S.det) { $('det').style.display = 'block'; } }
   function closeDet() { S.det = null; $('det').style.display = 'none'; $('det_b').innerHTML = ''; }
@@ -3980,7 +3979,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     'switch:off': 'toggle-switch-off', 'input_boolean:off': 'toggle-switch-off' };
   var STATEFUL = ['media_player', 'light', 'switch', 'input_boolean', 'fan', 'cover', 'lock', 'climate', 'automation', 'binary_sensor'];
   function iconFor(s) {
-    var d = dom(s.entity_id), c = card(s.entity_id), a = s.attributes || {};
+    var d = domainOf(s.entity_id), c = card(s.entity_id), a = s.attributes || {};
     var mdi = useMdi();
     var pick = (STATEFUL.indexOf(d) > -1 && !isOn(s) && c.iconOff) ? c.iconOff : c.icon;
     if (pick) {
@@ -4048,12 +4047,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var CAL_COL = ['#5aa9f2', '#f0708f', '#8bd05a', '#f2b134', '#b48cf2', '#3cc7b0'];
   var DN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  function sod(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function dkey(d) { return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
   function pdate(str) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str); return new Date(+m[1], +m[2] - 1, +m[3]); }
   // Accepts {dateTime}, {date} or plain strings, so it copes with different HA versions
-  function pt(v) {
+  function parseEventTime(v) {
     if (!v) { return null; }
     var str = typeof v === 'string' ? v : (v.dateTime || v.date);
     if (!str) { return null; }
@@ -4062,7 +4061,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return isNaN(d.getTime()) ? null : { d: d, all: false };
   }
   function normEv(e, c) {
-    var s = pt(e.start), en = pt(e.end);
+    var s = parseEventTime(e.start), en = parseEventTime(e.end);
     if (!s) { return null; }
     return { title: e.summary || '(No title)', s: s.d, e: en ? en.d : (s.all ? addDays(s.d, 1) : s.d), all: s.all,
       loc: e.location || '', desc: e.description || '', cal: c.name, col: c.col };
@@ -4104,7 +4103,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function refreshMain() {
     if (!S.cals.length) { return; }
-    var today = sod(new Date());
+    var today = startOfDay(new Date());
     S.calDay = dkey(today);
     fetchRange(today, addDays(today, 7)).then(function (ev) { S.evMain = ev; renderCal(); });
   }
@@ -4134,14 +4133,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var v = S.layout.wx;
     if (v === 'off') { return ''; }
     if (v && v !== 'auto' && S.states[v]) { return v; }
-    return Object.keys(S.states).filter(function (x) { return dom(x) === 'weather'; }).sort()[0] || '';
+    return Object.keys(S.states).filter(function (x) { return domainOf(x) === 'weather'; }).sort()[0] || '';
   }
   // forecast dates arrive in different shapes; a UTC midnight means "that calendar date", anything else is converted to local time
   function wxKey(str) {
     var d;
     if (/^\d{4}-\d{2}-\d{2}(T00:00:00(\.0+)?(Z|\+00:00))?$/.test(str)) { return dkey(pdate(str)); }
     d = new Date(String(str).replace(' ', 'T'));
-    return isNaN(d.getTime()) ? '' : dkey(sod(d));
+    return isNaN(d.getTime()) ? '' : dkey(startOfDay(d));
   }
   function wxStore(list) {
     var m = {};
@@ -4221,7 +4220,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       ((o && o.forecast) || []).forEach(function (f) {
         var d = f && f.datetime ? new Date(String(f.datetime).replace(' ', 'T')) : null;
         if (!d || isNaN(d.getTime()) || typeof f.temperature !== 'number') { return; }
-        var k = dkey(sod(d)); (m[k] = m[k] || []).push({ d: d, t: Math.round(f.temperature), c: f.condition, p: typeof f.precipitation_probability === 'number' ? Math.round(f.precipitation_probability) : 0 });
+        var k = dkey(startOfDay(d)); (m[k] = m[k] || []).push({ d: d, t: Math.round(f.temperature), c: f.condition, p: typeof f.precipitation_probability === 'number' ? Math.round(f.precipitation_probability) : 0 });
       });
       S.wxh = { t: new Date().getTime(), map: m, err: !o || !o.forecast };
       cb();
@@ -4247,7 +4246,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var sel = $('l_wx'), cur = S.layout.wx || 'auto';
     sel.innerHTML = '';
     [['auto', 'Automatic'], ['off', 'Off']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
-    Object.keys(S.states).filter(function (x) { return dom(x) === 'weather'; }).sort().forEach(function (x) {
+    Object.keys(S.states).filter(function (x) { return domainOf(x) === 'weather'; }).sort().forEach(function (x) {
       var op = document.createElement('option'); op.value = x; op.textContent = nameOf(S.states[x]) + ' (' + x + ')'; sel.appendChild(op);
     });
     sel.value = cur;
@@ -4262,7 +4261,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   // calendar on the clock line: today's next events, and on wide screens the next six days as small cells
   function renderHead() {
-    var now = new Date(), today = sod(now), list = S.evMain || [], ev = $('hc_ev'), wk = $('hc_wk'), evs = dayEvents(list, today), cap = el('div', 'hcc'), wf = S.wx && S.wx[dkey(today)], i;
+    var now = new Date(), today = startOfDay(now), list = S.evMain || [], ev = $('hc_ev'), wk = $('hc_wk'), evs = dayEvents(list, today), cap = el('div', 'hcc'), wf = S.wx && S.wx[dkey(today)], i;
     ev.innerHTML = ''; wk.innerHTML = '';
     cap.appendChild(el('b', '', 'Today'));
     if (wf) { cap.appendChild(wxNode(wf)); }
@@ -4300,7 +4299,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!S.layout.cal || !S.cals.length) { box.style.display = 'none'; return; }
     if (head) { box.style.display = 'none'; renderHead(); return; }
     box.style.display = 'block';
-    var now = new Date(), today = sod(now), list = S.evMain || [], i;
+    var now = new Date(), today = startOfDay(now), list = S.evMain || [], i;
     $('cal_t').textContent = 'Today \u00B7 ' + fmtDay(today);
     var wxh = $('cal_wx'), wf = S.wx && S.wx[dkey(today)];
     wxh.innerHTML = '';
@@ -4332,7 +4331,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return { start: start, end: addDays(start, 42) };
   }
   function openMonth(day) {
-    S.mSel = sod(day); S.mY = day.getFullYear(); S.mM = day.getMonth();
+    S.mSel = startOfDay(day); S.mY = day.getFullYear(); S.mM = day.getMonth();
     $('calm_add').style.display = writableCals().length ? '' : 'none';
     $('calm').style.display = 'block'; loadMonth();
   }
@@ -4342,8 +4341,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return S.cals.filter(function (c) { var st = S.states[c.id]; return st && ((st.attributes || {}).supported_features & 1); })
       .sort(function (x, y) { return (S.calHidden[x.id] ? 1 : 0) - (S.calHidden[y.id] ? 1 : 0); });
   }
-  function two(n) { return (n < 10 ? '0' : '') + n; }
-  function dateInputValue(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function twoDigits(n) { return (n < 10 ? '0' : '') + n; }
+  function dateInputValue(d) { return d.getFullYear() + '-' + twoDigits(d.getMonth() + 1) + '-' + twoDigits(d.getDate()); }
   function openAddEvent() {
     var sel = $('cae_cal'), cals = writableCals(), now = new Date(), startHour = Math.min(now.getHours() + 1, 22);
     sel.innerHTML = '';
@@ -4351,7 +4350,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (S.caeLast && cals.some(function (c) { return c.id === S.caeLast; })) { sel.value = S.caeLast; }
     $('cae_title').value = ''; $('cae_loc').value = ''; $('cae_notes').value = ''; $('cae_msg').textContent = '';
     $('cae_date').value = dateInputValue(S.mSel || now); $('cae_allday').value = '0'; $('cae_times').style.display = '';
-    $('cae_start').value = two(startHour) + ':00'; $('cae_end').value = two(startHour + 1) + ':00';
+    $('cae_start').value = twoDigits(startHour) + ':00'; $('cae_end').value = twoDigits(startHour + 1) + ':00';
     $('cae_save').disabled = false; $('cae').style.display = 'block';
   }
   function saveAddEvent() {
@@ -4421,7 +4420,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.mM += n;
     if (S.mM < 0) { S.mM = 11; S.mY--; } else if (S.mM > 11) { S.mM = 0; S.mY++; }
     var now = new Date();
-    S.mSel = (now.getFullYear() === S.mY && now.getMonth() === S.mM) ? sod(now) : new Date(S.mY, S.mM, 1);
+    S.mSel = (now.getFullYear() === S.mY && now.getMonth() === S.mM) ? startOfDay(now) : new Date(S.mY, S.mM, 1);
     loadMonth();
   }
 

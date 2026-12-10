@@ -10,9 +10,10 @@ Playwright (Chromium) against a **mock** Home Assistant. They catch script error
 
 ## Run from the repo root
     python tests/smoke.py                       # quick check after every change
-    python tests/regress.py base HEAD           # screenshots of the last commit
-    python tests/regress.py after               # screenshots of the working copy
+    python tests/regress.py tests/out/base HEAD   # screenshots of the last commit
+    python tests/regress.py tests/out/after      # screenshots of the working copy
     python tests/compare.py tests/out/base tests/out/after
+    python tests/themes.py                      # the same 11 screens in all five themes, side by side, in tests/out/themes
 
 Use `tests/out/...` as the output folders (it is git-ignored). Run the baseline twice and compare it with itself first: a few screens can be noisy.
 
