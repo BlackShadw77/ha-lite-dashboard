@@ -176,11 +176,9 @@ html.board .tile:nth-child(4n+4){--sp:#e0f6d8;--ss:#a5e68a}
 html.board .tile.on{background-color:var(--ss)}
 html.board .tile.hot{background-color:#f08c4a}
 html.board .tile.cold{background-color:#5aa9f2}
-/* badges on the whiteboard: small sticky notes cut to an arrow, tilted a little (pills are never dragged, so the tilt is safe) */
+/* badges on the whiteboard: small sticky notes cut to an arrow, kept straight */
 html.board .tile.bpill{border-radius:0;box-shadow:none;padding:5px 20px 5px 9px;-webkit-clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);
   background-image:linear-gradient(to bottom,rgba(0,0,0,.07) 0,rgba(0,0,0,0) 30%)}
-html.board .tile.bpill:nth-child(odd){-webkit-transform:rotate(-1.5deg);transform:rotate(-1.5deg)}
-html.board .tile.bpill:nth-child(even){-webkit-transform:rotate(1deg);transform:rotate(1deg)}
 html.board .tile.camt{background-image:none;background-color:#000}
 html.board .tab{background:transparent;color:var(--text);border:2px solid var(--text);padding:6px 13px;border-radius:14px 5px 16px 6px/6px 16px 5px 14px}
 html.board .tab.sel{background:var(--on);color:var(--ink)}
@@ -547,6 +545,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 #grp_b{display:grid;grid-gap:10px;font-size:16px;margin-top:6px}
 .gn small{font-weight:400;color:var(--muted);margin-left:6px}
 #g_err,#s_err{color:#e5604d;font-size:14px;margin:8px 0 0}
+/* Clear queue floats at the bottom of the queue pop-up while the list scrolls (sticky: no script, no animation) */
+.mq-clear-bar{position:-webkit-sticky;position:sticky;bottom:0;margin:0;padding:10px 0 14px}
+#mq_clear{box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #g_del.armed,#s_del.armed,#mq_clear.armed{background:#e5604d;color:#fff}
 /* stacks: a column of groups and cards that stays together */
 .stk{min-width:0;align-self:stretch;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
@@ -924,7 +925,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div class="ch"><b id="mq_t">Queue</b><button class="btn go" id="mq_close">Close</button></div>
   <p class="evl" id="mq_m"></p>
   <div id="mq_list"></div>
-  <p><button class="btn" id="mq_clear" style="display:none">Clear queue</button></p>
+  <p class="mq-clear-bar"><button class="btn" id="mq_clear" style="display:none">Clear queue</button></p>
 </div></div>
 <div id="vm" class="modal"><div class="box wide">
   <div class="ch"><b id="vm_t"></b><button class="btn go" id="vm_close">Close</button></div>
@@ -953,7 +954,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-09e';
+  var BUILD = '2026-12-10a';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
