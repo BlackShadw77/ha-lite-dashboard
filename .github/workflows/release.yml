@@ -1,0 +1,66 @@
+# Publishes the files in lite-dash/ as a GitHub release whenever the build number changes.
+#   main -> a normal release tagged with the build number (e.g. 2026-12-10f), marked "latest".
+#   beta -> one rolling pre-release tagged "beta", replaced each time beta gets a new build.
+# Each release carries the four files on their own (for the one-tap install) and lite-dash.zip
+# (the whole folder, for copying by hand).
+name: Release
+
+on:
+  push:
+    branches: [main, beta]
+    paths: ['lite-dash/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the build number from the page
+        id: build
+        run: |
+          build=$(sed -n "s/.*var BUILD = '\([^']*\)'.*/\1/p" lite-dash/ha-lite-dashboard.html | head -n 1)
+          if [ -z "$build" ]; then echo "No var BUILD line found in the page"; exit 1; fi
+          echo "Build $build"
+          echo "number=$build" >> "$GITHUB_OUTPUT"
+
+      - name: Pack the folder
+        run: zip -q -r lite-dash.zip lite-dash
+
+      - name: Stable release (main)
+        if: github.ref_name == 'main'
+        env:
+          BUILD: ${{ steps.build.outputs.number }}
+        run: |
+          if gh release view "$BUILD" > /dev/null 2>&1; then
+            echo "Release $BUILD already exists, nothing to do."
+            exit 0
+          fi
+          gh release create "$BUILD" --target "$GITHUB_SHA" --title "$BUILD" --latest \
+            --notes "Copy the lite-dash folder (in lite-dash.zip) into /config/www/ in Home Assistant, or use Install in the dashboard. Changes are listed in PROJECT_NOTES.md." \
+            lite-dash/ha-lite-dashboard.html lite-dash/lite-dash.ico lite-dash/lite-dash.png lite-dash/lite-dash-timer.mp3 lite-dash.zip
+
+      - name: Beta pre-release (beta)
+        if: github.ref_name == 'beta'
+        env:
+          BUILD: ${{ steps.build.outputs.number }}
+        run: |
+          current=$(gh release view beta --json name --jq .name 2> /dev/null || true)
+          if [ "$current" = "Beta $BUILD" ]; then
+            echo "The beta release is already $BUILD, nothing to do."
+            exit 0
+          fi
+          gh release delete beta --yes --cleanup-tag 2> /dev/null || true
+          gh release create beta --target "$GITHUB_SHA" --title "Beta $BUILD" --prerelease \
+            --notes "Testing build $BUILD from the beta branch. It may have bugs; switch the dashboard's Update channel back to Stable to leave." \
+            lite-dash/ha-lite-dashboard.html lite-dash/lite-dash.ico lite-dash/lite-dash.png lite-dash/lite-dash-timer.mp3 lite-dash.zip

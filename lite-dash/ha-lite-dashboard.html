@@ -717,6 +717,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <input id="tok" type="text" autocapitalize="off" autocorrect="off" placeholder="Paste token">
   <p>Create a token in Home Assistant under your profile &rarr; Security. Leave the address blank if this page is served from Home Assistant itself.</p>
   <p><button class="btn" id="reload" style="margin-left:0">Reload latest version</button> <span id="bld"></span></p>
+  <label for="updch">Update channel</label>
+  <select id="updch"><option value="stable">Stable</option><option value="beta">Beta (testing builds)</option></select>
   <p id="ghfail" style="display:none"></p>
   <div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn go" id="save">Save</button></div>
 </div></div>
@@ -966,7 +968,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-10e';
+  var BUILD = '2026-12-10f';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -977,11 +979,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     hiddenEntities: [],            // used when hideByDefault is false, e.g. ['light.garage_strip']
     names:          {},            // e.g. { 'light.lounge_main': 'Lounge' }
     allTabExclude:  [],  // domains always left out of the "All" tab, e.g. ['sensor'].
-    // Optional: tell me when a newer build exists on GitHub (it never installs anything by itself).
-    // updateUrl is the raw file, e.g. 'https://raw.githubusercontent.com/you/ha-lite-dashboard/main/lite-dash/ha-lite-dashboard.html'
-    // repoUrl is where the "Update available" pill links to, e.g. 'https://github.com/you/ha-lite-dashboard'
-    updateUrl:      'https://raw.githubusercontent.com/BlackShadw77/ha-lite-dashboard/main/lite-dash/ha-lite-dashboard.html',
-    repoUrl:        'https://github.com/BlackShadw77/ha-lite-dashboard',
+    // Optional: tell me when a newer release exists on GitHub (it never installs anything by itself).
+    // updateRepo is the GitHub repository as 'owner/name'; '' turns the check off. The Update channel setting
+    // picks the latest normal release (Stable) or the release tagged 'beta' (Beta).
+    updateRepo:     'BlackShadw77/ha-lite-dashboard',
     // Home Assistant's icons are Material Design Icons. This loads them as a font.
     // To work offline, self-host the @mdi/font package and use e.g. '/local/mdi/css/materialdesignicons.min.css'
     mdiCss:         'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css'
@@ -4470,38 +4471,51 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   /* ---------- optional GitHub version check (informational only) ---------- */
+  function updateChannel() { return store('ha_upd_channel') === 'beta' ? 'beta' : 'stable'; }
+  function releasePageUrl() {
+    return 'https://github.com/' + CONFIG.updateRepo + '/releases/' + (updateChannel() === 'beta' ? 'tag/beta' : 'latest');
+  }
   function showGh() {
-    var v = S.ghNew, a = $('gh'), b = $('gh2'), link = CONFIG.repoUrl || CONFIG.updateUrl;
+    var v = S.ghNew, a = $('gh'), b = $('gh2'), link = releasePageUrl();
     var f = $('ghfail'); f.textContent = S.ghErr || ''; f.style.display = S.ghErr ? 'block' : 'none';
     if (!v) { a.style.display = 'none'; b.style.display = 'none'; return; }
-    var tip = 'Latest build ' + v + ' (this page is ' + BUILD + ')';
+    var tip = (updateChannel() === 'beta' ? 'Latest beta build ' : 'Latest build ') + v + ' (this page is ' + BUILD + ')';
     a.href = b.href = link; a.title = b.title = tip;
     a.setAttribute('data-v', v);
     a.style.display = store('ha_gh_skip') === v ? 'none' : 'inline-block';   // header pill can be dismissed
     b.style.display = 'inline-block';                                         // the popup pill always shows
   }
   function checkRepo() {
-    if (!CONFIG.updateUrl || S.ghBusy) { return; }
+    if (!CONFIG.updateRepo || S.ghBusy) { return; }
     S.ghBusy = true; S.ghT = new Date().getTime();
+    var channel = updateChannel();
+    var apiUrl = 'https://api.github.com/repos/' + CONFIG.updateRepo + '/releases/' + (channel === 'beta' ? 'tags/beta' : 'latest');
     // Plain public GET: no token, cookies or login are sent to GitHub.
-    fetch(CONFIG.updateUrl, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
+    fetch(apiUrl, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
       if (!r.ok) { var e = new Error('http'); e.status = r.status; throw e; }
-      return r.text();
-    }).then(function (t) {
+      return r.json();
+    }).then(function (release) {
       S.ghBusy = false; S.ghErr = '';
-      var m = /var BUILD = '([^']+)'/.exec(t);
-      S.ghNew = (m && m[1] > BUILD) ? m[1] : '';
+      if (channel !== updateChannel()) { return; }   // the channel changed while this check was out
+      // Stable releases are tagged with the build number; the beta release is titled 'Beta <build>'.
+      var found = /\d{4}-\d{2}-\d{2}[a-z]*/.exec((release.tag_name || '') + ' ' + (release.name || ''));
+      S.ghNew = (found && found[0] > BUILD) ? found[0] : '';
       showGh();
     }).catch(function (e) {
       S.ghBusy = false;
-      S.ghErr = 'Couldn\u2019t check GitHub for updates: ' + (e && e.status ? 'GitHub answered HTTP ' + e.status + (e.status === 404 ? ' (check updateUrl in CONFIG)' : '') : 'this device couldn\u2019t reach GitHub.');
+      if (channel !== updateChannel()) { return; }
+      var why = 'this device couldn\u2019t reach GitHub.';
+      if (e && e.status === 404) { why = 'no ' + (channel === 'beta' ? 'beta ' : '') + 'release has been published yet.'; }
+      else if (e && e.status === 403) { why = 'GitHub is limiting checks from this network, try again in an hour.'; }
+      else if (e && e.status) { why = 'GitHub answered HTTP ' + e.status + '.'; }
+      S.ghErr = 'Couldn\u2019t check GitHub for updates: ' + why;
       showGh();
     });
   }
 
   /* ---------- settings ---------- */
   function openCfg() {
-    $('url').value = S.url; $('tok').value = S.token; $('cfg').style.display = 'block';
+    $('url').value = S.url; $('tok').value = S.token; $('updch').value = updateChannel(); $('cfg').style.display = 'block';
     showGh();
     if (new Date().getTime() - (S.ghT || 0) > 60000) { checkRepo(); }
   }
@@ -4610,6 +4624,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   setInterval(refreshMain, 5 * 60 * 1000);
   setInterval(loadForecast, 30 * 60 * 1000);
   $('reload').addEventListener('click', function () { goLatest(); });
+  $('updch').addEventListener('change', function () {
+    store('ha_upd_channel', this.value);
+    S.ghNew = ''; S.ghErr = ''; S.ghBusy = false; showGh(); checkRepo();
+  });
   $('bld').textContent = 'Build ' + BUILD;
   (function () {     // one section open at a time keeps the Edit panel short
     var secs = document.querySelectorAll('#editbar details.sec');
