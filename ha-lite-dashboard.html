@@ -954,7 +954,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-10a';
+  var BUILD = '2026-12-10b';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1483,6 +1483,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   /* ---------- layout, modes, card editor ---------- */
   var SIZES = { s: 118, m: 150, l: 200 }, TEXT = { s: 14, m: 16, l: 19 };
   var CAL_SCALE = { s: 0.9, m: 1, l: 1.15, xl: 1.3 };
+  /* Themes. To add one: an entry here, an <option> in the Theme select (#l_theme), and its CSS block (html.<class>{--bg:...} etc.).
+     pageClasses = classes put on <html>; ownColours = the theme sets --on/--ink itself, so the Accent setting is hidden;
+     fontChoice = show the Font setting (for themes with their own font). An unknown theme name falls back to Dark. */
+  var THEMES = {
+    dark:  { pageClasses: '',           ownColours: false, fontChoice: false },
+    light: { pageClasses: 'light',      ownColours: false, fontChoice: false },
+    map:   { pageClasses: 'map',        ownColours: true,  fontChoice: true },     // Parchment (old map)
+    board: { pageClasses: 'board',      ownColours: true,  fontChoice: true },     // Whiteboard (sticky notes)
+    xmas:  { pageClasses: 'light xmas', ownColours: true,  fontChoice: false }     // Christmas builds on Light
+  };
+  function themeSettings(themeName) { return THEMES.hasOwnProperty(themeName) ? THEMES[themeName] : THEMES.dark; }
   var ACC = { amber: ['#f2b134', '#241a05'], teal: ['#3cc7b0', '#04231e'], blue: ['#5aa9f2', '#04182b'], rose: ['#f0708f', '#2b0613'], green: ['#8bd05a', '#102105'] };
   function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', tabs: 'show', font: 'theme', wx: 'auto', timerBubble: true, statuesFreeze: 5 }; }
   function card(id) { return S.cards[id] || {}; }
@@ -1498,14 +1509,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var L = S.layout;
     vis('camhold', L.camauto);
     vis('calmode', L.cal); vis('caltext', L.cal); vis('wk', L.cal); vis('wx', L.cal);
-    vis('glname', L.style === 'glance'); vis('accent', L.theme !== 'map' && L.theme !== 'board' && L.theme !== 'xmas'); vis('font', L.theme === 'map' || L.theme === 'board');
+    vis('glname', L.style === 'glance'); vis('accent', !themeSettings(L.theme).ownColours); vis('font', themeSettings(L.theme).fontChoice);
     ['dimlvl', 'dimfrom', 'dimto', 'dimwake', 'dimEnt', 'wakeEnt'].forEach(function (k) { vis(k, L.dim); });
   }
   function applyLayout() {
     var L = S.layout, r = document.documentElement, a = ACC[L.accent] || ACC.amber, g = $('grid');
     r.style.setProperty('--cs', String(CAL_SCALE[L.caltext] || 1));
-    r.className = (L.theme === 'light' ? 'light' : (L.theme === 'map' ? 'map' : (L.theme === 'board' ? 'board' : (L.theme === 'xmas' ? 'light xmas' : '')))) + (L.font === 'system' ? ' sf' : '');   // Christmas builds on Light
-    if (L.theme === 'map' || L.theme === 'board' || L.theme === 'xmas') { r.style.removeProperty('--on'); r.style.removeProperty('--ink'); }      // these themes have their own colours
+    var theme = themeSettings(L.theme);
+    r.className = theme.pageClasses + (L.font === 'system' ? ' sf' : '');
+    if (theme.ownColours) { r.style.removeProperty('--on'); r.style.removeProperty('--ink'); }
     else { r.style.setProperty('--on', a[0]); r.style.setProperty('--ink', a[1]); }
     g.style.gridTemplateColumns = 'repeat(auto-fill,minmax(' + SIZES[L.size] + 'px,1fr))';
     g.style.fontSize = TEXT[L.text] + 'px'; $('bpstrip').style.fontSize = TEXT[L.text] + 'px';
