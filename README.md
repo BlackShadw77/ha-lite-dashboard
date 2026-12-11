@@ -71,7 +71,24 @@ Open the menu (top right) and choose **Edit**. Tap **Hidden** on a card to show 
 
 ## Updating
 
-Copy the new `lite-dash` folder over the old one in `/config/www/` and press **Reload latest version** on the settings screen. The dashboard can also show an *Update available* pill when GitHub has a newer build. It never installs anything by itself.
+Download `lite-dash.zip` from the [latest release](https://github.com/BlackShadw77/ha-lite-dashboard/releases/latest), copy its `lite-dash` folder over the old one in `/config/www/`, and press **Reload latest version** on the settings screen. The dashboard shows an *Update available* pill when a newer release exists. It never installs anything by itself. **Update channel** on the settings screen switches between Stable and Beta (testing builds, from the `beta` pre-release).
+
+### One-tap install (optional)
+
+The dashboard can install an update itself. It needs Home Assistant OS (or another install with `curl` or `wget`) and a one-off setup by an admin:
+
+1. Copy [`ha-config/lite-dash-update.sh`](ha-config/lite-dash-update.sh) to `/config/lite-dash-update.sh`. Keep it out of `www`, which anyone on your network can read.
+2. Add this to `configuration.yaml`, then restart Home Assistant:
+
+   ```yaml
+   shell_command:
+     lite_dash_install_stable: sh /config/lite-dash-update.sh stable
+     lite_dash_install_beta: sh /config/lite-dash-update.sh beta
+   ```
+
+3. When an update is available, the settings screen shows **Install**. Tap it twice. The page reloads on the new version.
+
+The download addresses are fixed in the script, so the command can only install this project's latest release or beta. The previous version is kept in `/config/lite-dash-previous`. Installing replaces the dashboard for every device that opens it.
 
 **Coming from a build before 2026-12-10e** (page directly in `/config/www/`): copy the `lite-dash` folder in, delete the old `ha-lite-dashboard.html`, `lite-dash.ico`, `lite-dash.png` and `lite-dash-timer.mp3` from `/config/www/`, then open the new address and add it to the Home Screen again. Settings carry over. Old builds show "Couldn't check GitHub for updates (HTTP 404)" because the file moved.
 
@@ -84,7 +101,7 @@ The top of the HTML file has a `CONFIG` block with defaults, including:
 | `hideByDefault` | Cards stay hidden until chosen in Edit mode. |
 | `allTabExclude` | Domains to leave out of the **All** tab. |
 | `mdiCss` | Where the Material Design Icons font loads from (a CDN by default). |
-| `updateUrl`, `repoUrl` | The GitHub update check. |
+| `updateRepo` | The GitHub repository the update check reads releases from (`''` turns it off). |
 
 ## Troubleshooting
 
