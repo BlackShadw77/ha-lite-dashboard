@@ -381,6 +381,10 @@ html.sf .gh{font-style:normal}
 .tile.gl .val.txt{font-size:1.25em;font-weight:500}
 .tile.gl .val small{font-size:.42em;margin-left:3px;opacity:.8}
 .tile.gl.camt{display:block;padding:0;min-height:0;overflow:hidden;background:#000}
+.tile.gl.big .ic{font-size:4.6em}
+.tile.gl.big .nm{font-size:1.1em}
+.tile.gl.big .val{font-size:3.6em}
+.tile.gl.big .val.txt{font-size:1.9em}
 .tile.gl.camt .cam{border-radius:14px}
 .cam .cn{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:20px 10px 6px;font-size:.8em;color:#fff;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:-webkit-linear-gradient(top,rgba(0,0,0,0),rgba(0,0,0,.65));background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.65))}
 #det .tile{margin-top:6px}
@@ -556,7 +560,7 @@ body.haspagebar.hasbar{padding-bottom:170px}
 .rb{width:40px;height:40px;border-radius:20px;padding:0;margin-left:8px;font-size:20px;line-height:1}
 .rb.sm{width:34px;height:34px;border-radius:17px;font-size:17px}
 .rb.pri{background:var(--text);color:var(--bg)}
-.big{font-size:40px;font-weight:200;letter-spacing:-1px;line-height:1;margin-top:4px}
+.bigtemp{font-size:40px;font-weight:200;letter-spacing:-1px;line-height:1;margin-top:4px}     /* the large temperature (Modern climate); not .big, which is a 2x2 card */
 .tgt{font-size:12px;opacity:.75;margin-top:4px}
 .pills{margin-top:10px}
 .pill{display:inline-block;max-width:100%;margin:0 6px 6px 0;padding:6px 12px;border-radius:16px;background:var(--panel2);font-size:13px;white-space:nowrap}
@@ -1048,7 +1052,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11m';
+  var BUILD = '2026-12-11n';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -2670,7 +2674,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       h.className += ' hc';
       var act = a.hvac_action, tg = a.temperature, cur = a.current_temperature, sub;
       g.appendChild(el('div', 'nm', nameOf(s)));
-      var big = el('div', 'big', (cur !== undefined && cur !== null ? cur : (tg !== undefined ? tg : '\u2014')) + '\u00B0');
+      var big = el('div', 'bigtemp', (cur !== undefined && cur !== null ? cur : (tg !== undefined ? tg : '\u2014')) + '\u00B0');
       g.appendChild(big);
       if (s.state === 'off') { sub = 'Off'; }
       else if (tg !== undefined) { sub = (act === 'heating' ? 'Heating to ' : act === 'cooling' ? 'Cooling to ' : 'Set to ') + tg + '\u00B0'; }
