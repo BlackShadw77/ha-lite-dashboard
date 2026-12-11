@@ -245,6 +245,26 @@ with sync_playwright() as p:
     check('Badge size shows Hide the name, not the Glance name option', pg.locator('#c_bname').is_visible() and not pg.locator('#c_gname').is_visible())
     check('no script errors with badges', not errs, errs)
     b.close()
+    # card sizes (2026-12-11o): WxH values, old normal/wide/big converted on load, never wider than the grid or group they sit in
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'light.bedroom': False, 'switch.coffee': False, 'lock.front': False, 'cover.blinds': False},
+          'ha_groups': ['Box'], 'ha_gcfg': {'Box': {'w': 2}}, 'ha_layout': {'style': 'std', 'cal': False},
+          'ha_cards': {'light.kitchen': {'size': 'big'}, 'light.bedroom': {'wide': True}, 'switch.coffee': {'size': '3x1'}, 'lock.front': {'size': '3x2'}, 'cover.blinds': {'size': '3x1', 'group': 'Box'}}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    spans = pg.evaluate("""function(){var out={};[].forEach.call(document.querySelectorAll('#grid .tile'),function(t){out[t.querySelector('.nm')?t.querySelector('.nm').textContent:t.textContent.slice(0,20)]=[t.className,getComputedStyle(t).gridColumnStart,t.parentNode.className];});return out;}""")
+    def find(word): return [v for k, v in spans.items() if word.lower() in k.lower()]
+    coffee, lock, blinds = find('coffee'), find('front'), find('blind')
+    check('3x1 card spans 3 columns', coffee and 'w3' in coffee[0][0] and coffee[0][1] == 'span 3', coffee)
+    check('3x2 card spans 3 columns and 2 rows', lock and 'w3' in lock[0][0] and 'big' in lock[0][0], lock)
+    check('3x1 card in a 2-column group is capped to 2', blinds and 'wide' in blinds[0][0] and 'w3' not in blinds[0][0] and blinds[0][1] == 'span 2', blinds)
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(500)
+    def size_in_editor(word):
+        pg.locator('#grid .tile', has_text=word).first.click(); pg.wait_for_timeout(300)
+        v = pg.locator('#c_size').input_value(); pg.locator('#c_cancel').click(); pg.wait_for_timeout(200); return v
+    kitchen, bedroom, coffee_v = size_in_editor('Kitchen'), size_in_editor('Bedroom'), size_in_editor('Coffee')
+    check('old sizes are converted (big to 2x2, wide flag to 2x1)', kitchen == '2x2' and bedroom == '2x1', (kitchen, bedroom))
+    check('editor shows the 3x1 size', coffee_v == '3x1', coffee_v)
+    check('no script errors with card sizes', not errs, errs)
+    b.close()
     # editing on the dashboard itself (2026-12-11i): real cards with x and pencil, no Hidden cards, choices for grouped cards
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'light.bedroom': False, 'switch.coffee': False, 'lock.front': False, 'cover.blinds': False, 'scene.movie': False},
           'ha_groups': ['Box', 'Tiles'], 'ha_gcfg': {'Tiles': {'mode': 'tile'}}, 'ha_stacks': ['s1'], 'ha_scfg': {'s1': {'name': 'Side'}}, 'ha_layout': {'style': 'std', 'cal': False},
