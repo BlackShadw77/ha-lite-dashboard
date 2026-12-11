@@ -352,6 +352,12 @@ with sync_playwright() as p:
     check('Settings reopens on the tab used last', pg.locator('#cfg_tabs .tab.sel').text_content() == 'Night dimming' and pg.locator('#cfgp_dim').is_visible())
     check('no script errors in the settings pop-up', not errs, errs)
     b.close()
+    # a 2x2 card keeps the page's text size (2026-12-11n: the temperature's .big rule used to make it 40 px); the Modern temperature stays large
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'climate.ac': False}, 'ha_cards': {'light.kitchen': {'size': 'big'}}, 'ha_layout': {'style': 'modern', 'cal': False}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    sizes = pg.evaluate("[getComputedStyle(document.querySelector('.tile.big')).fontSize, getComputedStyle(document.querySelector('.tile.big .nm')).fontSize, getComputedStyle(document.querySelector('.bigtemp')).fontSize]")
+    check('a 2x2 card has normal text with a larger name, and the Modern temperature is still large', sizes == ['16px', '19.2px', '40px'], sizes)
+    b.close()
     # musical statues: switched on in the media pop-up, freezes the music with a banner, the bar's button switches it off
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge']}}
     b, pg, errs = page(p, ls); pg.clock.install(time='2026-12-09T10:00:00'); pg.add_init_script('Math.random = function () { return 0; };'); open_dashboard(pg)
