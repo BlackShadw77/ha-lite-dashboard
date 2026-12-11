@@ -1,6 +1,6 @@
 """Theme review: the same 11 screens (dashboard, menu, media, queue, timers, group, month, Add event, vacuum areas,
-Edit, card editor) in all five themes, plus one sheet per screen with the five side by side (3 on top, 2 below).
-Run from the repo root:  python tests/themes.py      Output: tests/out/themes/sheet_<screen>.png (git-ignored)
+Edit, card editor) in all six themes, plus one sheet per screen with the six side by side (3 on top, 3 below).
+Run from the repo root:  python tests/themes.py [theme ...]  (names limit the run to those themes)      Output: tests/out/themes/sheet_<screen>.png (git-ignored)
 In Christmas the countdown takes the calendar bubble's place, so month and Add event are not taken there."""
 import sys, os, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -10,7 +10,8 @@ from PIL import Image
 
 OUT = os.path.join(harness.ROOT, 'tests', 'out', 'themes')
 os.makedirs(OUT, exist_ok=True)
-THEMES = ['dark', 'light', 'map', 'board', 'xmas']
+THEMES = ['dark', 'light', 'map', 'board', 'xmas', 'yard']
+if sys.argv[1:]: THEMES = sys.argv[1:]
 THUMB_W, THUMB_H = 683, 512
 
 def states():
