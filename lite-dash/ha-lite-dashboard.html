@@ -407,7 +407,7 @@ html.sf .gh{font-style:normal}
 .mcard .mcc{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:8px}
 .mcard .mcc .rb{width:38px;height:38px;border-radius:19px;font-size:20px;margin:0 8px 0 0;-webkit-box-flex:0;-webkit-flex:none;flex:none}
 .mcard .mcc .rb.pri{background:var(--on);color:var(--ink)}
-.tile.mc1{min-height:124px}
+.tile.mc1{min-height:var(--rowh,96px)}     /* one row tall, like the camera cards */
 .mc1 .mca{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;font-size:44px;line-height:110px}
 .mc1 .mci{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;border-bottom-left-radius:inherit;border-bottom-right-radius:inherit;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);
   background:-webkit-linear-gradient(top,rgba(0,0,0,0),rgba(0,0,0,.72));background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.72))}
@@ -456,6 +456,13 @@ html.sf .gh{font-style:normal}
 .tile.gl .val.txt{font-size:1.25em;font-weight:500}
 .tile.gl .val small{font-size:.42em;margin-left:3px;opacity:.8}
 .tile.gl.camt{display:block;padding:0;min-height:0;overflow:hidden;background:#000}
+/* camera cards (every style): the picture fills the card and is as tall as the card's rows (--rowh, set from the Look card size);
+   the whole picture shows (black bars) unless the card has "Fill the frame" (.fill, cropped) */
+.tile.camt{padding:0;min-height:0;background:#000}
+.tile.camt .cam{padding-top:0;height:var(--rowh,96px);border-radius:inherit}
+.tile.camt.big .cam{height:calc(var(--rowh,96px) * 2 + 10px)}
+.tile.camt .cam img,.tile.camt .cam video{object-fit:contain}
+.tile.camt.fill .cam img,.tile.camt.fill .cam video{object-fit:cover}
 .tile.gl.big .ic{font-size:4.6em}
 .tile.gl.big .nm{font-size:1.1em}
 .tile.gl.big .val{font-size:3.6em}
@@ -886,6 +893,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <select id="c_stack"></select></div>
   <label for="c_trig" id="c_trig_l" style="display:none">Open the live view when this triggers (doorbell, motion)</label>
   <select id="c_trig" style="display:none"></select>
+  <label class="cs" id="c_fill_w" style="display:none"><input type="checkbox" id="c_fill"> Fill the frame (crops the picture; off shows all of it)</label>
   <div id="c_actw" style="display:none"><label>Buttons shown in the live view (unlock a door, quick replies, scripts)</label>
   <button class="btn" id="c_acts" style="margin:0 0 4px">Add or change actions…</button></div>
   <label for="c_sl" id="c_sl_l">Tap opens a slider pop-up</label>
@@ -1127,7 +1135,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11u';
+  var BUILD = '2026-12-11v';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1363,13 +1371,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var act = a.hvac_action;
       if (act === 'heating' || (!act && s.state === 'heat')) { t.className += ' hot'; } else if (act === 'cooling' || (!act && s.state === 'cool')) { t.className += ' cold'; }
     }
-    if (d === 'camera') { t.appendChild(camBox(s, gl)); if (gl) { t.className += ' camt'; } }
+    if (d === 'camera') { t.appendChild(camBox(s, !gl || !nameHidden(s.entity_id))); t.className += ' camt' + (cd.fill ? ' fill' : ''); }
     else if (gl && mediaCard) { mediaCardBody(t, s, 'one', true); }
     else if (gl) { glanceBody(t, s, cd); }
     else if (mediaCard) { mediaCardBody(t, s, spanW <= 1 ? 'one' : (span.h > 1 ? 'big' : 'wide')); }
     else if (S.layout.icons && !hd0) { t.appendChild(iconNode(iconFor(s))); }
     if (hd0) { t.appendChild(cardHead(s, d, mod)); }
-    else if (mediaCard) { /* drawn by mediaCardBody */ }
+    else if (mediaCard || d === 'camera') { /* drawn above: mediaCardBody, camBox */ }
     else if (!gl) {
       t.appendChild(el('div', 'nm', nameOf(s)));
       t.appendChild(el('div', 'st', stateText(s)));
@@ -1658,6 +1666,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   /* ---------- layout, modes, card editor ---------- */
+  var ROW_HEIGHTS = { s: 84, m: 96, l: 120 };          // px: one row of a picture card (camera, cover art) for each Look card size
   var SIZES = { s: 118, m: 150, l: 200 }, TEXT = { s: 14, m: 16, l: 19 };
   var CAL_SCALE = { s: 0.9, m: 1, l: 1.15, xl: 1.3 };
   /* Themes. To add one: an entry here, an <option> in the Theme select (#l_theme), and its CSS block (html.<class>{--bg:...} etc.).
@@ -1967,6 +1976,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (theme.ownColours) { r.style.removeProperty('--on'); r.style.removeProperty('--ink'); }
     else { r.style.setProperty('--on', a[0]); r.style.setProperty('--ink', a[1]); }
     g.style.gridTemplateColumns = 'repeat(auto-fill,minmax(' + SIZES[L.size] + 'px,1fr))';
+    document.documentElement.style.setProperty('--rowh', (ROW_HEIGHTS[L.size] || 96) + 'px');
     g.style.fontSize = TEXT[L.text] + 'px'; $('bpstrip').style.fontSize = TEXT[L.text] + 'px';
     $('time').parentNode.style.visibility = L.clock ? 'visible' : 'hidden';
     $('l_size').value = L.size; $('l_text').value = L.text; $('l_theme').value = L.theme; $('l_accent').value = L.accent;
@@ -2126,6 +2136,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_trig').style.display = isCam ? 'block' : 'none'; $('c_trig_l').style.display = isCam ? 'block' : 'none';
     if (isCam) { fillTrig(c.trig); }
     $('c_actw').style.display = isCam ? 'block' : 'none';
+    $('c_fill_w').style.display = isCam ? 'block' : 'none'; $('c_fill').checked = !!c.fill;
     S.actsTmp = JSON.parse(JSON.stringify(c.acts || []));
     $('c_acts').textContent = S.actsTmp.length ? S.actsTmp.length + ' action' + (S.actsTmp.length > 1 ? 's' : '') + ' \u00B7 change\u2026' : 'Add or change actions\u2026';
     var m = ['input_select', 'select', 'climate', 'fan', 'light', 'media_player', 'vacuum'].indexOf(d) > -1;
@@ -2198,6 +2209,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     var tr = $('c_trig').value;
     if (tr && domainOf(id) === 'camera') { c.trig = tr; }
+    if (domainOf(id) === 'camera' && $('c_fill').checked) { c.fill = true; }
     if (domainOf(id) === 'camera' && S.actsTmp && S.actsTmp.length) { c.acts = S.actsTmp; }
     if (Object.keys(c).length) { S.cards[id] = c; } else { delete S.cards[id]; }
     saveAll(); $('ced').style.display = 'none'; render(); startWs();
@@ -2287,12 +2299,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       pre.src = u;
     });
   }
-  function camBox(s, gl) {
+  function camBox(s, showName) {
     var id = s.entity_id, c = S.cam[id] || (S.cam[id] = {}), w = el('div', 'cam'), im = document.createElement('img');
     im.setAttribute('data-cam', id); im.alt = '';
     if (c.url) { im.src = c.url; } else { fetchSnap(id); }
     w.appendChild(im);
-    if (gl && !nameHidden(id)) { w.appendChild(el('div', 'cn', nameOf(s))); }
+    if (showName) { w.appendChild(el('div', 'cn', nameOf(s))); }
     return w;
   }
   function camTick() {
