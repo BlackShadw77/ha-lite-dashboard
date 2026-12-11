@@ -280,7 +280,11 @@ html.sf .gh{font-style:normal}
 .wx .hi{color:var(--text);font-weight:600}
 .wx .lo{margin-left:3px;opacity:.7}
 .wxh{font-size:calc(13px*var(--cs));margin:0 10px;color:var(--muted)}
-@media (max-width:640px){.wd .wx .lo{display:none}}
+/* the forecast moves under the day name when it would be cut off (fitWeekForecast); the low goes only if it still doesn't fit */
+#cal_week.wxwrap .d1{display:block;height:auto}
+#cal_week.wxwrap .d1>span:first-child{display:block;height:calc(15px*var(--cs))}
+#cal_week.wxwrap .d1 .wx{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;height:calc(17px*var(--cs));overflow:hidden}
+#cal_week.wxnolo .wx .lo{display:none}
 .wd .d2{font-size:calc(20px*var(--cs));font-weight:300;line-height:1.2}
 .dots{height:12px;margin-top:3px;line-height:9px;white-space:nowrap;overflow:hidden}
 .dots span{display:inline-block;width:7px;height:7px;border-radius:4px;margin:0 1px}
@@ -972,7 +976,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-10g';
+  var BUILD = '2026-12-11a';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -4286,9 +4290,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       (function (day) {
         var c = el('div', 'hwd'), f = S.wx && S.wx[dkey(day)], t = el('div', 'c');
         c.appendChild(el('div', 'a', DN[day.getDay()].slice(0, 3)));
-        c.appendChild(el('div', 'b', String(day.getDate())));
         if (f) { t.appendChild(wxNode(f)); }
         c.appendChild(t);
+        c.appendChild(el('div', 'b', String(day.getDate())));
         c.appendChild(dotsFor(dayEvents(list, day), 3));
         c.addEventListener('click', function () { openMonth(day); });
         wk.appendChild(c);
@@ -4327,6 +4331,23 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         c.addEventListener('click', function () { openMonth(day); });
         wk.appendChild(c);
       }(addDays(today, i)));
+    }
+    fitWeekForecast();
+  }
+  // If any day box can't fit "Mon <forecast>" on one line, all six put the forecast on its own line;
+  // if even that is too wide, the low temperature is left out. Measured only when the strip is drawn or resized.
+  function fitWeekForecast() {
+    var wk = $('cal_week'), lines = wk.getElementsByClassName('d1'), i, tooWide = false;
+    wk.className = '';
+    for (i = 0; i < lines.length && !tooWide; i++) {
+      var dayName = lines[i].firstChild, forecast = lines[i].getElementsByClassName('wx')[0];
+      if (forecast && dayName.offsetWidth + forecast.offsetWidth > lines[i].clientWidth) { tooWide = true; }
+    }
+    if (!tooWide) { return; }
+    wk.className = 'wxwrap';
+    for (i = 0; i < lines.length; i++) {
+      var wrapped = lines[i].getElementsByClassName('wx')[0];
+      if (wrapped && wrapped.scrollWidth > wrapped.clientWidth) { wk.className = 'wxwrap wxnolo'; return; }
     }
   }
 
@@ -4938,7 +4959,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('hcfg_save').addEventListener('click', hcfgSave);
   $('hcfg_name').addEventListener('input', function () { if (S.hcfgArm && S.hcfgArm.kind === 'save') { clearTimeout(S.hcfgArm.timer); S.hcfgArm = null; $('hcfg_save').textContent = 'Save this layout'; } });
   $('sec_backup').addEventListener('toggle', function () { if (this.open) { hcfgRefresh(); } }, false);
-  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.drag) { render(); } if (S.layout.calmode === 'head') { renderCal(); } }, 250); });
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.drag) { render(); } if (S.layout.calmode === 'head') { renderCal(); } else if ($('cal').style.display === 'block') { fitWeekForecast(); } }, 250); });
   $('c_icon').addEventListener('input', function () { iconSearch('c_icon', 'ic_res'); });
   $('c_icon2').addEventListener('input', function () { iconSearch('c_icon2', 'ic_res2'); });
   loadMdi();
