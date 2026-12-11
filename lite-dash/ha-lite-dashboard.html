@@ -301,6 +301,17 @@ html.yard .tile.bpill.ytoy,html.yard .ytoy .tile.bpill{box-shadow:0 3px 0 var(--
 html.yard .gbox.ytoy{border-color:var(--yc);background:var(--yct)}
 html.yard .gbox.ytoy .gh{color:var(--yc)}
 html.yard .tile.mix.ytoy{box-shadow:inset 0 0 0 3px var(--ycon),0 5px 0 var(--ycs)}
+/* Backyard pop-ups, menu, tabs, calendar cells and Edit markers */
+html.yard .modal{background:rgba(29,79,128,.45)}
+html.yard .modal .box{border:3px solid var(--yline);border-top:14px solid #2a8fd6;border-radius:26px;box-shadow:0 6px 0 var(--yshade)}
+html.yard .modal .box.wide{border-top-color:#f28b2c}
+html.yard #calm .box{border-top-width:3px;padding-top:54px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='52'><path d='M0 4 Q140 36 280 4' fill='none' stroke='%237a5230' stroke-width='2'/><path d='M14.0 7.0 L44.0 12.5 L29.0 35.8 Z' fill='%23f28b2c'/><path d='M58.0 14.5 L88.0 17.8 L73.0 42.2 Z' fill='%232a8fd6'/><path d='M102.0 18.8 L132.0 19.9 L117.0 45.4 Z' fill='%233e9a4e'/><path d='M146.0 20.0 L176.0 18.9 L161.0 45.5 Z' fill='%23e8508a'/><path d='M190.0 18.0 L220.0 14.8 L205.0 42.4 Z' fill='%23f5c518'/><path d='M234.0 12.8 L264.0 7.4 L249.0 36.1 Z' fill='%237a52c7'/></svg>") repeat-x left 4px,var(--panel)}
+html.yard .modal h2,html.yard .modal .ch b{color:var(--yline)}
+html.yard #mnu{border:3px solid var(--yline);border-radius:20px;box-shadow:0 5px 0 var(--yshade)}
+html.yard .tab{border:2px solid var(--yline);color:var(--yline);background:var(--panel);padding:6px 12px}
+html.yard .tab.sel{background:#ffa53a;color:var(--ink);border-color:#c96812}
+html.yard .wd,html.yard .hwd{background:var(--panel);border:2px solid var(--yline);border-radius:14px}
+html.yard .tile .eact{width:34px;height:34px;border-radius:17px;background:#fff;border:2px solid var(--yline);color:var(--yline)}
 html.sf body,html.sf .clock,html.sf .modal h2,html.sf .ch b{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
 html.sf .clock{font-weight:200;letter-spacing:-1px}
 html.sf .gh{font-style:normal}
@@ -1086,7 +1097,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11q';
+  var BUILD = '2026-12-11r';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {

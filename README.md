@@ -21,7 +21,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 - **Timers**: a timer bubble and pop-up, using Home Assistant timer helpers or running on the tablet, with a chime or spoken message on a speaker.
 - **Robot vacuum**: suction, mop intensity, map, clean by area, battery and current room.
 - **Bubbles**: small launcher buttons in a bottom corner for media, to-do lists, timers and the calendar.
-- **Themes**: Dark, Light, Parchment, Whiteboard and a seasonal Christmas theme.
+- **Themes**: Dark, Light, Parchment, Whiteboard, Backyard (bright, chunky and kid-friendly) and a seasonal Christmas theme.
 - **Night dimming**, backup and restore, **layouts saved in Home Assistant**, and a self-update button.
 
 ## Install
