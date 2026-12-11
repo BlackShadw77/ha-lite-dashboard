@@ -84,7 +84,7 @@ with sync_playwright() as p:
     harness.USER_DATA.clear()
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'theme': 'dark'}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
-    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.locator('#sec_backup summary').click(); pg.wait_for_timeout(800)
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.locator('#setbtn').click(); pg.locator('#cfg_tabs [data-tab=bk]').click(); pg.wait_for_timeout(800)
     check('saved layouts list loads', 'Nothing saved yet' in pg.locator('#hcfg_list').text_content(), pg.locator('#hcfg_msg').text_content())
     pg.fill('#hcfg_name', 'iPad landscape'); pg.click('#hcfg_save'); pg.wait_for_timeout(800)
     saved = (harness.USER_DATA.get('ha_lite_dashboard') or {}).get('configs', {}).get('iPad landscape')
@@ -97,7 +97,7 @@ with sync_playwright() as p:
     pg.click('#hcfg_save'); pg.wait_for_timeout(800)
     check('second tap overwrites', harness.USER_DATA['ha_lite_dashboard']['configs']['iPad landscape']['saved'] != first_time)
     pg.evaluate("localStorage.setItem('ha_layout', JSON.stringify({style:'std', cal:false, theme:'light'}))"); pg.reload(); pg.wait_for_timeout(2000)
-    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.locator('#sec_backup summary').click(); pg.wait_for_timeout(800)
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.locator('#setbtn').click(); pg.locator('#cfg_tabs [data-tab=bk]').click(); pg.wait_for_timeout(800)
     load = pg.locator('.hcfg_row').first.get_by_role('button', name='Load'); load.click(); pg.wait_for_timeout(300)
     check('Load asks first', 'light' in (pg.evaluate("document.documentElement.className") or ''))
     pg.locator('.hcfg_row').first.locator('button').first.click(); pg.wait_for_timeout(800)
@@ -331,6 +331,27 @@ with sync_playwright() as p:
     check('after Edit the bar is the real one and the placeholders go', 'Media bar' not in (pg.locator('#bar').text_content() or '') and not pg.locator('#calph').is_visible()
           and 'eoff' not in (pg.locator('#bar').get_attribute('class') or ''))
     check('no script errors with settings in place', not errs, errs)
+    b.close()
+    # the settings pop-up with tabs (2026-12-11l): Settings beside Done in Edit, Look and the rest moved out of the Edit sections
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    check('Settings is not beside the menu outside Edit', not pg.locator('#setbtn').is_visible())
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(400)
+    check('Edit shows Settings beside Done', pg.locator('#setbtn').is_visible() and pg.locator('#done').is_visible())
+    check('the Look, Cameras, Night dimming and Backup sections left Edit', pg.locator('#editbar #l_theme, #editbar #l_camrate, #editbar #l_dim, #editbar #bkbtn').count() == 0
+          and pg.locator('#editbar #l_clock').count() == 1)
+    pg.locator('#setbtn').click(); pg.wait_for_timeout(300)
+    check('Settings opens on Connection the first time', pg.locator('#cfg').is_visible() and pg.locator('#cfgp_conn').is_visible() and pg.locator('#cfg_tabs .tab.sel').text_content() == 'Connection')
+    pg.locator('#cfg_tabs [data-tab=look]').click(); pg.wait_for_timeout(200)
+    check('the Look tab shows the Look settings only', pg.locator('#l_theme').is_visible() and not pg.locator('#url').is_visible() and not pg.locator('#save').is_visible())
+    pg.locator('#l_theme').select_option('light'); pg.wait_for_timeout(300)
+    check('a Look change applies at once', 'light' in (pg.evaluate('document.documentElement.className') or '') and json.loads(pg.evaluate("localStorage.getItem('ha_layout')")).get('theme') == 'light')
+    pg.locator('#cfg_tabs [data-tab=dim]').click(); pg.wait_for_timeout(200)
+    check('Night dimming tab shows its settings', pg.locator('#l_dim').is_visible() and not pg.locator('#l_theme').is_visible())
+    pg.locator('#cfg_done').click(); pg.wait_for_timeout(200)
+    pg.locator('#done').click(); pg.locator('#menu').click(); pg.locator('#gear').click(); pg.wait_for_timeout(300)
+    check('Settings reopens on the tab used last', pg.locator('#cfg_tabs .tab.sel').text_content() == 'Night dimming' and pg.locator('#cfgp_dim').is_visible())
+    check('no script errors in the settings pop-up', not errs, errs)
     b.close()
     # musical statues: switched on in the media pop-up, freezes the music with a banner, the bar's button switches it off
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge']}}

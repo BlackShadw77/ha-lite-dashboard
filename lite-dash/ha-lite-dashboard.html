@@ -25,6 +25,7 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 #tabs{white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -12px 12px;padding:0 12px}
 .tab{display:inline-block;padding:8px 14px;margin-right:8px;border-radius:20px;background:var(--panel);color:var(--muted);font-size:15px}
 .tab.sel{background:var(--text);color:var(--bg)}
+button.tab{border:0;-webkit-appearance:none;font-family:inherit}
 #grid{font-size:16px;align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-gap:10px}
 .tile{min-width:0;background:var(--panel);border-radius:14px;padding:12px;min-height:92px;position:relative;-webkit-user-select:none;user-select:none;-webkit-transition:background .2s;transition:background .2s}
 .tile:active{-webkit-transform:scale(.97);transform:scale(.97)}
@@ -54,9 +55,9 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 .modal .row{margin-top:16px;text-align:right}
 .modal .go{background:var(--on);color:var(--ink);font-weight:600}
 #editbar{display:none;margin-bottom:12px;background:var(--panel);border-radius:12px;padding:10px}
-#editbar p{margin:0 0 8px;font-size:13px;color:var(--muted)}
-#editbar .r{display:-webkit-box;display:-webkit-flex;display:flex}
-#editbar input{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
+#editbar p,#cfg .cfgpane p{margin:0 0 8px;font-size:13px;color:var(--muted)}
+#editbar .r,#cfg .r{display:-webkit-box;display:-webkit-flex;display:flex}
+#editbar input,#cfg .hcfg input{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
 .tile .badge{position:absolute;top:6px;right:6px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.4);color:#fff}
 .tile .badge.on{background:var(--ink);color:var(--on)}
 .tile.hid{opacity:.4;background:var(--panel)}
@@ -90,6 +91,11 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 .dmark.ring{background:transparent;border:3px solid var(--on);border-radius:16px;box-sizing:border-box}
 #ced,#ged,#sed{z-index:10}
 #xask{z-index:11}
+#cfg .ch{margin-bottom:12px}
+.cfgpane{display:none}
+.cfgpane.sel{display:block}
+#cfgp_conn h2{margin-top:4px}
+#setbtn{margin-left:8px}
 #ipm p{margin:10px 0 4px;font-size:13px;color:var(--muted)}
 #ipm_b .lay{margin-top:6px}
 .eph{display:none;margin-bottom:12px;padding:12px 14px;border:2px dashed var(--muted);border-radius:14px;color:var(--muted);font-weight:600;cursor:pointer}
@@ -115,8 +121,8 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 .lay{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px;margin-top:10px}
 .lay label{font-size:12px;color:var(--muted)}
 .lay select{margin-top:3px}
-#editbar .r2{margin-top:10px}
-#editbar .r2 .btn{margin:0 8px 0 0}
+#editbar .r2,#cfg .r2{margin-top:10px}
+#editbar .r2 .btn,#cfg .r2 .btn{margin:0 8px 8px 0}
 .modal select{margin-top:2px}
 .modal textarea{width:100%;height:150px;font:12px/1.3 Menlo,monospace;padding:8px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
 #ic_res,#ic_res2,#ic_res3,#ic_res4{max-height:140px;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
@@ -124,7 +130,7 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 #ic_res small,#ic_res2 small,#ic_res3 small,#ic_res4 small{font-size:13px;color:var(--muted)}
 .hcfg{margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--panel2)}
 .hcfg b{font-size:14px}
-#editbar .hcfg p{margin:4px 0 8px}
+#editbar .hcfg p,#cfg .hcfg p{margin:4px 0 8px}
 .hcfg_row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:6px 0;border-bottom:1px solid var(--panel2)}
 .hcfg_info{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
 .hcfg_info div{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -185,7 +191,7 @@ html.map #bub .bb{background-color:#9b2d1f;color:#f3e2bf;border-radius:48% 52% 5
 html.map #bub .bb.on,html.map #bub .bb.timers-pill{background-color:#c98f2b;color:#241505;text-shadow:0 1px 0 rgba(255,255,255,.3)}
 html.map #bub .bb.timers-pill{border-radius:26px}
 html.map #bub .bb b{background:#241505;color:#f3e2bf;box-shadow:0 0 0 2px #f3e2bf;text-shadow:none}
-html.map select,html.map #editbar input,html.map .modal input,html.map .modal textarea,html.map #mb_f{border-color:#a68a58}
+html.map select,html.map #editbar input,html.map #cfg .hcfg input,html.map .modal input,html.map .modal textarea,html.map #mb_f{border-color:#a68a58}
 html.map select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%237b6040'/></svg>")}
 html.map .btn.act,html.map .btn.go{color:var(--ink)}
 /* Whiteboard theme: marker-pen text on a glossy board, cards as sticky notes. Static CSS only; no rotation (it would upset dragging). */
@@ -239,7 +245,7 @@ html.board #bub .bb:nth-child(4n+4){--sp:#e0f6d8;--ss:#a5e68a}
 html.board #bub .bb.on,html.board #bub .bb.timers-pill{background-color:var(--ss)}
 html.board #bub .bb:nth-child(odd){-webkit-transform:rotate(-2deg);transform:rotate(-2deg)}
 html.board #bub .bb:nth-child(even){-webkit-transform:rotate(1.5deg);transform:rotate(1.5deg)}
-html.board select,html.board #editbar input,html.board .modal input,html.board .modal textarea,html.board #mb_f{border:2px solid #9aa6b8}
+html.board select,html.board #editbar input,html.board #cfg .hcfg input,html.board .modal input,html.board .modal textarea,html.board #mb_f{border:2px solid #9aa6b8}
 html.board #sl_r::-webkit-slider-thumb{border:3px solid var(--ink)}
 /* Font setting "Standard": keep the normal font whatever the theme (must stay after the theme blocks) */
 /* Christmas theme: the Light theme in white and red, with pastel baubles and a string of fairy lights. Static CSS only. */
@@ -662,7 +668,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="hcal"><div id="hc_ev"></div><div id="hc_wk"></div></div>
   <a id="gh" target="_blank" rel="noopener" style="display:none">Update available<b id="ghx">&times;</b></a>
   <span id="status">connecting…</span>
-  <button class="btn act" id="done" style="display:none">Done</button>
+  <button class="btn" id="setbtn" style="display:none">Settings</button><button class="btn act" id="done" style="display:none">Done</button>
   <div id="mw"><button class="btn" id="menu" aria-label="Menu"><i></i><i></i><i></i></button>
     <div id="mnu"><button class="btn" id="edit">Edit</button><button class="btn" id="gear">Settings</button></div></div>
 </header>
@@ -674,24 +680,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 <div id="editbar">
   <p>Press and hold a card to move it. &times; takes it off this page, &#9998; opens its settings. Tap a badge for its settings, and + Add for more cards, a group or a stack.</p>
   <details class="sec">
-    <summary>Look <small>theme, size, icons</small></summary>
-    <div class="lay">
-      <label>Theme<select id="l_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="map">Parchment (old map)</option><option value="board">Whiteboard (sticky notes)</option><option value="xmas">Christmas</option></select></label>
-      <label>Font<select id="l_font"><option value="theme">The theme’s own</option><option value="system">Standard (always)</option></select></label>
-      <label>Accent<select id="l_accent"><option value="amber">Amber</option><option value="teal">Teal</option><option value="blue">Blue</option><option value="rose">Rose</option><option value="green">Green</option></select></label>
-      <label>Card size<select id="l_size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
-      <label>Text size<select id="l_text"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
-      <label>Card style<select id="l_style"><option value="std">Standard</option><option value="modern">Modern</option><option value="glance">Glance</option></select></label>
-      <label>Selector type<select id="l_sel"><option value="drop">Dropdown</option><option value="btns">Buttons</option></select></label>
-      <label>Glance names<select id="l_glname"><option value="show">Show</option><option value="hide">Hide</option></select></label>
-      <label>Icon style<select id="l_iconset"><option value="mdi">Home Assistant</option><option value="emoji">Emoji</option></select></label>
-      <label>Card icons<select id="l_icons"><option value="1">Show</option><option value="0">Hide</option></select></label>
-      <label id="set_clock">Clock<select id="l_clock"><option value="1">Show</option><option value="0">Hide</option></select></label>
-      <label>Swipe between pages<select id="l_swipe"><option value="1">On</option><option value="0">Off</option></select></label>
-    </div>
-  </details>
-  <details class="sec">
     <summary>Calendar</summary>
+    <div class="lay"><label id="set_clock">Clock<select id="l_clock"><option value="1">Show</option><option value="0">Hide</option></select></label></div>
     <div class="lay" id="set_cal">
       <label>Calendar<select id="l_cal"><option value="1">Show</option><option value="0">Hide</option></select></label>
       <label>Layout<select id="l_calmode"><option value="full">Full</option><option value="side">Compact: today beside the week</option><option value="today">Today only</option><option value="head">Beside the clock (wide screens)</option></select></label>
@@ -730,40 +720,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <h4 class="sub">Calendar</h4>
     <p>The calendar bubble shows while the calendar is on (Edit, Calendar). In December, with the Christmas theme on, the countdown tile takes its place.</p>
   </details>
-  <details class="sec">
-    <summary>Cameras <small>pictures and live view</small></summary>
-    <p>Defaults for every camera. A camera’s own trigger and live view buttons are set by tapping its card.</p>
-    <div class="lay">
-      <label>Picture refresh<select id="l_camrate"><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="0">Off</option></select></label>
-      <label>Live view opens as<select id="l_camdef"><option value="video">Video (WebRTC, Sound button)</option><option value="stream">Stream (no sound)</option></select></label>
-      <label>Auto-open live view<select id="l_camauto"><option value="1">On</option><option value="0">Off</option></select></label>
-      <label>Auto-close after<select id="l_camhold"><option value="20">20 seconds</option><option value="45">45 seconds</option><option value="90">90 seconds</option><option value="0">Stay open</option></select></label>
-    </div>
-  </details>
-  <details class="sec">
-    <summary>Night dimming <small>schedule and wake-up</small></summary>
-    <p>Dims the page with a dark layer. Tapping the screen wakes it for a while.</p>
-    <div class="lay">
-      <label>Dimming<select id="l_dim"><option value="0">Off</option><option value="1">On</option></select></label>
-      <label>Dim level<select id="l_dimlvl"><option value="50">50%</option><option value="70">70%</option><option value="85">85%</option><option value="95">95%</option></select></label>
-      <label>Dim from<input type="time" id="l_dimfrom"></label>
-      <label>Dim until<input type="time" id="l_dimto"></label>
-      <label>Wake for<select id="l_dimwake"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
-      <label>Dim while this is on<select id="l_dimEnt"><option value="">Nothing</option></select></label>
-      <label>Wake when this turns on<select id="l_wakeEnt"><option value="">Nothing</option></select></label>
-    </div>
-  </details>
-  <details class="sec" id="sec_backup">
-    <summary>Backup and reset</summary>
-    <div class="r2"><button class="btn" id="bkbtn">Backup / restore</button><button class="btn" id="clnbtn">Clean up unused settings</button><button class="btn" id="rstlay">Reset layout</button></div>
-    <div class="hcfg">
-      <b>Saved in Home Assistant</b>
-      <p>Any device that logs in as the same Home Assistant user can load these. The login and server address are never saved.</p>
-      <div id="hcfg_list"></div>
-      <div class="r"><input id="hcfg_name" type="text" placeholder="Name, e.g. iPad landscape" autocapitalize="off" autocorrect="off" maxlength="60"><button class="btn" id="hcfg_save">Save this layout</button></div>
-      <div id="hcfg_msg"></div>
-    </div>
-  </details>
 </div>
 <div id="statban"><b>FREEZE!</b></div>
 <div id="statnote"></div>
@@ -771,7 +727,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 <div id="grid" data-droot="1"></div>
 <div id="empty" style="display:none"></div>
 
-<div id="cfg" class="modal"><div class="box">
+<div id="cfg" class="modal"><div class="box wide">
+  <div class="ch"><div id="cfg_tabs" class="mpx-tabs"><button class="tab" data-tab="conn">Connection</button><button class="tab" data-tab="look">Look</button><button class="tab" data-tab="cam">Cameras</button><button class="tab" data-tab="dim">Night dimming</button><button class="tab" data-tab="bk">Backup</button></div><button class="btn go" id="cfg_done">Done</button></div>
+  <div class="cfgpane" id="cfgp_conn">
   <a id="gh2" target="_blank" rel="noopener" style="display:none">Update available on GitHub &rarr;</a>
   <div id="ghinst" style="display:none"><button class="btn" id="ghinst_btn" style="margin-left:0"></button><span id="ghinst_msg"></span></div>
   <h2>Connect to Home Assistant</h2>
@@ -787,6 +745,53 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <p id="ghline"><a href="#" id="ghcheck">Check now</a><span id="ghstat"></span></p>
   <p id="ghfail" style="display:none"></p>
   <div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn go" id="save">Save</button></div>
+  </div>
+  <div class="cfgpane" id="cfgp_look">
+    <div class="lay">
+      <label>Theme<select id="l_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="map">Parchment (old map)</option><option value="board">Whiteboard (sticky notes)</option><option value="xmas">Christmas</option></select></label>
+      <label>Font<select id="l_font"><option value="theme">The theme’s own</option><option value="system">Standard (always)</option></select></label>
+      <label>Accent<select id="l_accent"><option value="amber">Amber</option><option value="teal">Teal</option><option value="blue">Blue</option><option value="rose">Rose</option><option value="green">Green</option></select></label>
+      <label>Card size<select id="l_size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
+      <label>Text size<select id="l_text"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
+      <label>Card style<select id="l_style"><option value="std">Standard</option><option value="modern">Modern</option><option value="glance">Glance</option></select></label>
+      <label>Selector type<select id="l_sel"><option value="drop">Dropdown</option><option value="btns">Buttons</option></select></label>
+      <label>Glance names<select id="l_glname"><option value="show">Show</option><option value="hide">Hide</option></select></label>
+      <label>Icon style<select id="l_iconset"><option value="mdi">Home Assistant</option><option value="emoji">Emoji</option></select></label>
+      <label>Card icons<select id="l_icons"><option value="1">Show</option><option value="0">Hide</option></select></label>
+      <label>Swipe between pages<select id="l_swipe"><option value="1">On</option><option value="0">Off</option></select></label>
+    </div>
+  </div>
+  <div class="cfgpane" id="cfgp_cam">
+    <p>Defaults for every camera. A camera’s own trigger and live view buttons are set by tapping its card.</p>
+    <div class="lay">
+      <label>Picture refresh<select id="l_camrate"><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="0">Off</option></select></label>
+      <label>Live view opens as<select id="l_camdef"><option value="video">Video (WebRTC, Sound button)</option><option value="stream">Stream (no sound)</option></select></label>
+      <label>Auto-open live view<select id="l_camauto"><option value="1">On</option><option value="0">Off</option></select></label>
+      <label>Auto-close after<select id="l_camhold"><option value="20">20 seconds</option><option value="45">45 seconds</option><option value="90">90 seconds</option><option value="0">Stay open</option></select></label>
+    </div>
+  </div>
+  <div class="cfgpane" id="cfgp_dim">
+    <p>Dims the page with a dark layer. Tapping the screen wakes it for a while.</p>
+    <div class="lay">
+      <label>Dimming<select id="l_dim"><option value="0">Off</option><option value="1">On</option></select></label>
+      <label>Dim level<select id="l_dimlvl"><option value="50">50%</option><option value="70">70%</option><option value="85">85%</option><option value="95">95%</option></select></label>
+      <label>Dim from<input type="time" id="l_dimfrom"></label>
+      <label>Dim until<input type="time" id="l_dimto"></label>
+      <label>Wake for<select id="l_dimwake"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
+      <label>Dim while this is on<select id="l_dimEnt"><option value="">Nothing</option></select></label>
+      <label>Wake when this turns on<select id="l_wakeEnt"><option value="">Nothing</option></select></label>
+    </div>
+  </div>
+  <div class="cfgpane" id="cfgp_bk">
+    <div class="r2"><button class="btn" id="bkbtn">Backup / restore</button><button class="btn" id="clnbtn">Clean up unused settings</button><button class="btn" id="rstlay">Reset layout</button></div>
+    <div class="hcfg">
+      <b>Saved in Home Assistant</b>
+      <p>Any device that logs in as the same Home Assistant user can load these. The login and server address are never saved.</p>
+      <div id="hcfg_list"></div>
+      <div class="r"><input id="hcfg_name" type="text" placeholder="Name, e.g. iPad landscape" autocapitalize="off" autocorrect="off" maxlength="60"><button class="btn" id="hcfg_save">Save this layout</button></div>
+      <div id="hcfg_msg"></div>
+    </div>
+  </div>
 </div></div>
 
 <div id="ced" class="modal"><div class="box">
@@ -1063,7 +1068,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11k';
+  var BUILD = '2026-12-11l';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1549,7 +1554,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('editbar').style.display = on ? 'block' : 'none';
     $('edit').textContent = on ? 'Done' : 'Edit';
     $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
-    $('done').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
+    $('done').style.display = on ? 'inline-block' : 'none'; $('setbtn').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
     render(); renderCal(); barUpdate(); bubUpdate(); pagesBarDraw();
     if (on) { fillDimEnt(); fillWxEnt(); fillTimerEnts(); loadInteg(function () { if (S.edit && $('addp').style.display === 'block') { addPickerDraw(); } }); }
     dimCheck();
@@ -5267,8 +5272,20 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   /* ---------- settings ---------- */
-  function openCfg() {
+  /* ---------- the settings pop-up: tabs for Connection, Look, Cameras, Night dimming and Backup ----------
+     Opens on the tab used last (Connection the first time, and while there is no token). Only Connection has
+     Cancel / Save; the other tabs save each change straight away, as the Edit sections did. */
+  var CFG_TABS = ['conn', 'look', 'cam', 'dim', 'bk'];
+  function cfgTab(name) {
+    S.cfgTab = name;
+    [].forEach.call($('cfg_tabs').children, function (b) { b.className = 'tab' + (b.getAttribute('data-tab') === name ? ' sel' : ''); });
+    CFG_TABS.forEach(function (k) { $('cfgp_' + k).className = 'cfgpane' + (k === name ? ' sel' : ''); });
+    if (name === 'bk') { hcfgRefresh(); }
+  }
+  function openCfg(tab) {
     $('url').value = S.url; showTokenField(!S.token); $('updch').value = updateChannel(); $('cfg').style.display = 'block';
+    fillDimEnt();
+    cfgTab(tab || (S.token ? (S.cfgTab || 'conn') : 'conn'));
     showGh();
     if (new Date().getTime() - (S.ghT || 0) > 60000) { checkRepo(); }
   }
@@ -5401,6 +5418,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     });
   }());
   $('gear').addEventListener('click', function () { $('mnu').className = ''; openCfg(); });
+  $('setbtn').addEventListener('click', function () { openCfg(); });
+  $('cfg_done').addEventListener('click', closeCfg);
+  [].forEach.call($('cfg_tabs').children, function (b) { b.addEventListener('click', function () { cfgTab(b.getAttribute('data-tab')); }); });
   $('cancel').addEventListener('click', closeCfg);
   $('save').addEventListener('click', saveCfg);
   $('tokreplace').addEventListener('click', replaceToken);
@@ -5649,7 +5669,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   $('hcfg_save').addEventListener('click', hcfgSave);
   $('hcfg_name').addEventListener('input', function () { if (S.hcfgArm && S.hcfgArm.kind === 'save') { clearTimeout(S.hcfgArm.timer); S.hcfgArm = null; $('hcfg_save').textContent = 'Save this layout'; } });
-  $('sec_backup').addEventListener('toggle', function () { if (this.open) { hcfgRefresh(); } }, false);
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.drag) { render(); } if (S.layout.calmode === 'head') { renderCal(); } else if ($('cal').style.display === 'block') { fitWeekForecast(); } }, 250); });
   $('c_icon').addEventListener('input', function () { iconSearch('c_icon', 'ic_res'); });
   $('c_icon2').addEventListener('input', function () { iconSearch('c_icon2', 'ic_res2'); });

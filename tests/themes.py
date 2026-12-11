@@ -35,6 +35,7 @@ SCREENS = [
     ('areas', ['button:has-text("Areas")', 1500]),
     ('edit', ['#menu', '#edit', 700]),
     ('cardeditor', ['#menu', '#edit', 700, '.tile:has-text("Robo")', 1500]),
+    ('settings', ['#menu', '#gear', 500, '#cfg_tabs [data-tab=look]', 300]),
 ]
 
 def open_screen(pg, steps):
