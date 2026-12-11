@@ -665,6 +665,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       <label>Icon style<select id="l_iconset"><option value="mdi">Home Assistant</option><option value="emoji">Emoji</option></select></label>
       <label>Card icons<select id="l_icons"><option value="1">Show</option><option value="0">Hide</option></select></label>
       <label>Clock<select id="l_clock"><option value="1">Show</option><option value="0">Hide</option></select></label>
+      <label>Swipe between pages<select id="l_swipe"><option value="1">On</option><option value="0">Off</option></select></label>
     </div>
   </details>
   <details class="sec">
@@ -1022,7 +1023,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11g';
+  var BUILD = '2026-12-11h';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1519,7 +1520,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   };
   function themeSettings(themeName) { return THEMES.hasOwnProperty(themeName) ? THEMES[themeName] : THEMES.dark; }
   var ACC = { amber: ['#f2b134', '#241a05'], teal: ['#3cc7b0', '#04231e'], blue: ['#5aa9f2', '#04182b'], rose: ['#f0708f', '#2b0613'], green: ['#8bd05a', '#102105'] };
-  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', font: 'theme', wx: 'auto', timerBubble: true, statuesFreeze: 5 }; }
+  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', font: 'theme', wx: 'auto', timerBubble: true, statuesFreeze: 5, swipe: true }; }
   function card(id) { return S.cards[id] || {}; }
   function useMdi() { return S.layout.iconset === 'mdi' && S.mdiOk !== false; }      // the Material Design Icons font is chosen and has not failed to load
   function featHas(f, bit) { return f === undefined || f === null || (f & bit) !== 0; }   // supported_features check; unknown features count as supported
@@ -1747,6 +1748,37 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     document.addEventListener('mousemove', move, false);
     document.addEventListener('mouseup', end, false);
   }
+  // Swiping between pages (touch only): it counts when it is clearly sideways and long enough, and not in Edit,
+  // a pop-up, the media bar, the page bar, a slider, a drop-down, a text box or anything that scrolls sideways.
+  var SWIPE_MIN_PX = 80, SWIPE_MAX_MS = 800;
+  function swipeStartsOnControl(target) {
+    var node = target, style;
+    for (; node && node !== document.body && node.nodeType === 1; node = node.parentNode) {
+      if (/^(SELECT|TEXTAREA)$/.test(node.tagName) || (node.tagName === 'INPUT' && node.type !== 'checkbox')) { return true; }   // sliders are inputs too
+      if (node.id === 'bar' || node.id === 'pagebar' || node.id === 'mnu' || (' ' + node.className + ' ').indexOf(' modal ') > -1) { return true; }
+      if (node.scrollWidth > node.clientWidth + 2) {
+        style = window.getComputedStyle(node);
+        if (style.overflowX === 'auto' || style.overflowX === 'scroll') { return true; }
+      }
+    }
+    return false;
+  }
+  function swipeWire() {
+    var swipe = null;
+    document.addEventListener('touchstart', function (e) {
+      swipe = null;
+      if (S.layout.swipe === false || S.edit || S.pages.length < 2 || e.touches.length !== 1 || swipeStartsOnControl(e.target)) { return; }
+      swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: new Date().getTime() };
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!swipe || !e.changedTouches.length) { swipe = null; return; }
+      var dx = e.changedTouches[0].clientX - swipe.x, dy = e.changedTouches[0].clientY - swipe.y, quick = new Date().getTime() - swipe.time < SWIPE_MAX_MS;
+      swipe = null;
+      if (!quick || Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < 2 * Math.abs(dy)) { return; }
+      pageSwitch(S.pageIndex + (dx < 0 ? 1 : -1));     // left = next page, right = previous; no wrapping round
+    }, { passive: true });
+    document.addEventListener('touchcancel', function () { swipe = null; }, { passive: true });
+  }
   function pagesLoad() {                                // from ha_pages, or converted once from the older separate records
     var pages = loadJ('ha_pages', null);
     S.cards = loadJ('ha_cards', {});
@@ -1788,6 +1820,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('l_font').value = L.font === 'system' ? 'system' : 'theme'; $('l_caltext').value = L.caltext || 'm'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
     $('l_camrate').value = String(L.camrate); $('l_camauto').value = L.camauto ? '1' : '0'; $('l_camhold').value = String(L.camhold); $('l_camdef').value = L.camdef || 'video'; $('l_calmode').value = L.calmode || 'full';
     $('l_dim').value = L.dim ? '1' : '0'; $('l_dimlvl').value = String(L.dimlvl); $('l_dimwake').value = String(L.dimwake);
+    $('l_swipe').value = L.swipe === false ? '0' : '1';
     $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_bside').value = L.bside === 'l' || L.bside === 'off' ? L.bside : 'r'; $('l_mbar').value = L.mbar === false ? '0' : '1'; $('l_statuesFreeze').value = String(L.statuesFreeze || 5); $('l_timerBubble').value = L.timerBubble === false ? '0' : '1'; $('l_timerSound').value = L.timerSound === 'speech' ? 'speech' : 'chime'; $('l_timerVoiceWrap').style.display = L.timerSound === 'speech' ? '' : 'none'; barUpdate(); bubUpdate(); $('l_glname').value = L.glname || 'show';
     syncVis();
     dimCheck();
@@ -5050,14 +5083,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('tokreplace').addEventListener('click', replaceToken);
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
-  pagesLoad(); pagesBarDraw(); pageDragWire();
+  pagesLoad(); pagesBarDraw(); pageDragWire(); swipeWire();
   $('p_save').addEventListener('click', savePageEd);
   $('p_cancel').addEventListener('click', function () { $('ped').style.display = 'none'; });
   $('p_del').addEventListener('click', deletePageTap);
   $('p_icon').addEventListener('input', function () { iconSearch('p_icon', 'ic_res4'); });
-  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice', 'statuesFreeze'].forEach(function (k) {
+  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice', 'statuesFreeze', 'swipe'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
-      S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar' || k === 'timerBubble') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake' || k === 'statuesFreeze') ? parseInt(this.value, 10) : this.value);
+      S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar' || k === 'timerBubble' || k === 'swipe') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake' || k === 'statuesFreeze') ? parseInt(this.value, 10) : this.value);
       saveAll(); applyLayout(); render();
     });
   });

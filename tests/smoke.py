@@ -362,5 +362,37 @@ with sync_playwright() as p:
     check('dragging an icon reorders the pages', [x['name'] for x in pages] == ['Lounge', 'Home'] and not pg.locator('#ped').is_visible() and pages[0]['items'] == ['light.lounge_lamp'], pages)
     check('no script errors with the page bar', not errs, errs)
     b.close()
+    # swiping between pages: clearly sideways and long enough, not from a slider or the media bar, not in Edit, and a Look setting turns it off
+    two = [{'name': 'Home', 'icon': 'mdi:home', 'items': ['light.kitchen', 'media_player.lounge']}, {'name': 'Lounge', 'icon': 'mdi:sofa', 'items': ['light.lounge_lamp']}]
+    b, pg, errs = page(p, {'ha_pages': two, 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge']}}); open_dashboard(pg)
+    pg.evaluate("""window.testSwipe = function (selector, dx, dy) {
+      var target = document.querySelector(selector), box = target.getBoundingClientRect(), x = box.left + 20, y = box.top + box.height / 2;
+      function touch(px, py) { return new Touch({ identifier: 1, target: target, clientX: px, clientY: py }); }
+      target.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(x, y)], changedTouches: [touch(x, y)], bubbles: true }));
+      target.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [touch(x + dx, y + dy)], bubbles: true }));
+    }; 0""")   # ends with 0: Playwright would call a function the script returns
+    def on(): return pg.locator('#pagebar .pb.sel').get_attribute('aria-label')
+    pg.evaluate("testSwipe('#grid', -200, 20)"); pg.wait_for_timeout(200)
+    check('swiping left goes to the next page', on() == 'Lounge')
+    pg.evaluate("testSwipe('#grid', -200, 0)"); pg.wait_for_timeout(200)
+    check('no wrapping round past the last page', on() == 'Lounge')
+    pg.evaluate("testSwipe('#grid', 200, 0)"); pg.wait_for_timeout(200)
+    check('swiping right goes back', on() == 'Home')
+    pg.evaluate("testSwipe('#grid', -50, 0)"); pg.wait_for_timeout(200)
+    check('a short swipe does nothing', on() == 'Home')
+    pg.evaluate("testSwipe('#grid', -150, 120)"); pg.wait_for_timeout(200)
+    check('a slanting swipe does nothing', on() == 'Home')
+    pg.evaluate("testSwipe('#grid input[type=range]', -200, 0)"); pg.wait_for_timeout(200)
+    check('a swipe on a slider does nothing', on() == 'Home')
+    pg.evaluate("testSwipe('#bar', -200, 0)"); pg.wait_for_timeout(200)
+    check('a swipe on the media bar does nothing', on() == 'Home')
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(300)
+    pg.evaluate("testSwipe('#grid', -200, 0)"); pg.wait_for_timeout(200)
+    check('no swiping in Edit', on() == 'Home')
+    pg.locator('#l_swipe').select_option('0', force=True); pg.locator('#done').click(); pg.wait_for_timeout(300)
+    pg.evaluate("testSwipe('#grid', -200, 0)"); pg.wait_for_timeout(200)
+    check('the Look setting turns swiping off', on() == 'Home' and json.loads(pg.evaluate("localStorage.getItem('ha_layout')")).get('swipe') is False)
+    check('no script errors with swiping', not errs, errs)
+    b.close()
 print('\n%d failed' % len(failures) if failures else '\nall passed')
 sys.exit(1 if failures else 0)
