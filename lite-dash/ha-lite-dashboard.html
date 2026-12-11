@@ -68,12 +68,25 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 #bpstrip,.bprow{text-align:center}
 #bpstrip{margin:0 0 4px}
 .tile.hid.on{background:var(--panel);color:var(--text)}
-.tile.edt>*:not(.eact):not(.eadd){pointer-events:none}
+.tile.edt>*:not(.eact){pointer-events:none}
 .tile .eact{position:absolute;top:-6px;z-index:2;width:30px;height:30px;padding:0;border:0;border-radius:15px;background:var(--panel2);color:var(--text);font-size:17px;line-height:30px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.45);-webkit-appearance:none}
 .tile .eact.ex{left:-4px}
 .tile .eact.epen{right:-4px}
 .tile.bpill .eact{display:none}
-.tile .eadd{position:absolute;top:6px;right:6px;z-index:2;font-size:13px;font-weight:600;padding:6px 12px;border:0;border-radius:14px;background:var(--ink);color:var(--on);-webkit-appearance:none}
+.addtile{min-height:92px;border:2px dashed var(--muted);border-radius:14px;color:var(--muted);font-weight:600;cursor:pointer;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
+.addtile .addplus{font-size:2em;line-height:1}
+.addnew .btn{margin:0 8px 10px 0}
+#addp_msg{min-height:18px;margin:6px 0 4px;font-size:13px;color:var(--muted)}
+.addsec{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--panel2);background:transparent;color:var(--text);font-size:15px;font-weight:600;padding:11px 4px;-webkit-appearance:none}
+.addsec:before{content:'\25B8\00A0\00A0'}
+.addsec.open:before{content:'\25BE\00A0\00A0'}
+.addsec small{color:var(--muted);font-weight:400}
+.addrow{width:100%;text-align:left;border:0;border-radius:10px;background:var(--panel2);color:var(--text);padding:8px 10px;margin:0 0 6px;-webkit-appearance:none;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+.addrow .ic{width:30px;margin-right:10px;font-size:1.4em;text-align:center;-webkit-flex-shrink:0;flex-shrink:0}
+.addtx{min-width:0;-webkit-box-flex:1;-webkit-flex:1;flex:1}
+.addtx b,.addtx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addtx b{font-size:15px}
+.addtx small{font-size:12px;color:var(--muted)}
 .dmark.ring{background:transparent;border:3px solid var(--on);border-radius:16px;box-sizing:border-box}
 #ced,#ged,#sed{z-index:10}
 #xask{z-index:11}
@@ -102,7 +115,6 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 #ic_res,#ic_res2,#ic_res3,#ic_res4{max-height:140px;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
 #ic_res span,#ic_res2 span,#ic_res3 span,#ic_res4 span{display:inline-block;width:40px;height:40px;line-height:40px;text-align:center;font-size:24px;border-radius:8px;background:var(--panel2);margin:0 6px 6px 0}
 #ic_res small,#ic_res2 small,#ic_res3 small,#ic_res4 small{font-size:13px;color:var(--muted)}
-#editbar .cbar{margin-bottom:4px}
 .hcfg{margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--panel2)}
 .hcfg b{font-size:14px}
 #editbar .hcfg p{margin:4px 0 8px}
@@ -113,9 +125,6 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 .hcfg .r{margin-top:10px}
 #hcfg_msg{font-size:13px;color:var(--muted);margin-top:8px;min-height:1em}
 #hcfg_msg.bad{color:#e5604d}
-#editbar .cbn{margin-top:6px;font-size:12px;color:var(--muted)}
-#editbar .cbchk{display:inline-block;margin-left:4px;font-size:15px;white-space:nowrap}
-#editbar .cbchk input{width:20px;height:20px;vertical-align:-4px;margin:0 8px 0 0;-webkit-appearance:checkbox}
 #editbar .chk{display:block;margin-top:10px;font-size:15px}
 #editbar .chk input{width:20px;height:20px;vertical-align:-4px;margin:0 8px 0 0;-webkit-appearance:checkbox}
 .tile.big{grid-column:span 2;grid-row:span 2;align-self:stretch}
@@ -655,10 +664,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="cal_body"><div id="cal_today"></div><div id="cal_week"></div></div>
 </div>
 <div id="editbar">
-  <p>Press and hold a card to move it. &times; takes it off this page, &#9998; opens its settings. Tap a badge for its settings.</p>
-  <div class="cbar">
-    <div class="r"><input id="q" type="search" placeholder="Find a card to add" autocapitalize="off" autocorrect="off"><button class="btn" id="addgroup">Add group</button><button class="btn" id="addstack">Add stack</button></div>
-  </div>
+  <p>Press and hold a card to move it. &times; takes it off this page, &#9998; opens its settings. Tap a badge for its settings, and + Add for more cards, a group or a stack.</p>
   <details class="sec">
     <summary>Look <small>theme, size, icons</small></summary>
     <div class="lay">
@@ -948,6 +954,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="grp_c"></div>
   <div id="grp_b" data-droot="1"></div>
 </div></div>
+<div id="addp" class="modal"><div class="box">
+  <div class="ch"><b>Add to this page</b><button class="btn go" id="addp_close">Done</button></div>
+  <div class="addnew"><button class="btn" id="addgroup">New group</button><button class="btn" id="addstack">New stack</button></div>
+  <input id="q" type="search" placeholder="Search devices not on this page" autocapitalize="off" autocorrect="off">
+  <p id="addp_msg"></p>
+  <div id="addp_l"></div>
+</div></div>
 <div id="xask" class="modal"><div class="box">
   <h2 id="xask_t"></h2>
   <p id="xask_p"></p>
@@ -1036,7 +1049,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11i';
+  var BUILD = '2026-12-11j';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1331,14 +1344,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function editTile(t, id) {
     t.className += ' edt'; t.setAttribute('data-id', id);
-    if (isHidden(id)) {                          // a search result that is not on this page yet (until the + Add tile replaces the search)
-      var addButton = el('button', 'eadd', '+ Add');
-      t.className += ' hid';
-      addButton.addEventListener('click', function (e) { e.stopPropagation(); if (S.noClick) { return; } setHidden(id, false); saveAll(); render(); });
-      t.appendChild(addButton);
-    } else {
-      editButtons(t, function () { cardRemoveAsk(id); }, function () { openCard(id); });
-    }
+    editButtons(t, function () { cardRemoveAsk(id); }, function () { openCard(id); });
     t.addEventListener('click', function () { if (!S.noClick) { openCard(id); } });
     return t;
   }
@@ -1470,15 +1476,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   function render() {
     if (S.edit) { drawPicks(); }
-    var ids = Object.keys(S.states), vis = [], i, q = S.edit ? S.q.toLowerCase() : '';
+    var ids = Object.keys(S.states), vis = [], i;
     // measure and remember BEFORE anything is emptied: asking for the width of an emptied grid makes the page
     // momentarily short, and the browser then throws the scroll position back to the top
     var gridW = $('grid').clientWidth, keepY = window.pageYOffset;
     for (i = 0; i < ids.length; i++) {
       var d = domainOf(ids[i]), st = S.states[ids[i]];
       if (!DOM[d]) { continue; }
-      if (isHidden(ids[i]) && !q) { continue; }                        // while searching in Edit, cards not on this page show too (to add them)
-      if (q && (nameOf(st).toLowerCase() + ' ' + ids[i] + ' ' + integText(ids[i])).indexOf(q) < 0) { continue; }
+      if (isHidden(ids[i])) { continue; }
       vis.push(st);
     }
     var list = vis;
@@ -1493,11 +1498,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     list.forEach(function (s) {
       var g = groupOf(s.entity_id), sk = g ? '' : stackOf(s.entity_id);
       if (g) { byG[g].push(s); }
-      else if (isBadge(s.entity_id) && !isHidden(s.entity_id)) { stripBadges.push(s); }  // not in a group: the strip above the cards
+      else if (isBadge(s.entity_id)) { stripBadges.push(s); }  // not in a group: the strip above the cards
       else if (sk) { byS[sk].push({ k: s.entity_id, o: S.order[s.entity_id], card: s }); }
       else { loose.push(s); }
     });
-    var showEmpty = S.edit && !q;
+    var showEmpty = S.edit;
     var units = loose.map(function (s) { return { k: s.entity_id, o: S.order[s.entity_id], card: s }; });
     S.groups.forEach(function (g) {
       if (!byG[g].length && !showEmpty) { return; }
@@ -1512,6 +1517,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       else if ((S.gcfg[u.g] || {}).mode === 'tile') { grid.appendChild(makeGroupTile(u.g, byG[u.g])); }
       else { grid.appendChild(makeGroupBox(u.g, byG[u.g])); }
     });
+    if (S.edit) { grid.appendChild(addTile()); }
     var strip = $('bpstrip'); strip.innerHTML = '';
     if (stripBadges.length) { strip.appendChild(badgeRow(stripBadges, 'bprow')); }
     strip.style.display = stripBadges.length ? '' : 'none';
@@ -1519,7 +1525,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     em.style.display = list.length ? 'none' : 'block';
     if (S.det && !S.drag) { renderDet(); }
     if (S.grp && !S.drag) { renderGrp(); }
-    em.textContent = list.length ? '' : (S.edit ? (q ? 'No matching entities.' : 'Nothing on this page yet. Search above for cards to add.') : 'Nothing on this page yet. Tap Edit to add cards. (Check Settings if no cards can be found.)');
+    em.textContent = list.length ? '' : (S.edit ? 'Nothing on this page yet. Tap + Add for cards.' : 'Nothing on this page yet. Tap Edit to add cards. (Check Settings if no cards can be found.)');
     if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); }
   }
 
@@ -1530,7 +1536,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
     $('done').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
     render(); renderCal(); barUpdate(); bubUpdate(); pagesBarDraw();
-    if (on) { fillDimEnt(); fillWxEnt(); fillTimerEnts(); loadInteg(function () { if (S.edit && S.q) { render(); } }); }
+    if (on) { fillDimEnt(); fillWxEnt(); fillTimerEnts(); loadInteg(function () { if (S.edit && $('addp').style.display === 'block') { addPickerDraw(); } }); }
     dimCheck();
   }
 
@@ -4012,7 +4018,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var it = dragItem(target), n = target;
     if (!it) { return; }
     while (n && n !== it) { if (n.tagName === 'BUTTON' || n.tagName === 'SELECT') { return; } n = n.parentNode; }
-    if (hasCls(target, 'eact') || hasCls(target, 'eadd')) { return; }
     var groupTile = hasCls(it, 'gtile');
     DR = { it: it, kind: (hasCls(it, 'gh') || groupTile) ? 'group' : (hasCls(it, 'sh') ? 'stack' : 'card'), groupTile: groupTile, local: groupTile ? null : localDragArea(it),
       mouse: !!mouse, x0: x, y0: y, x: x, y: y, on: false, dir: 0, raf: 0, tgt: null };
@@ -4062,6 +4067,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     for (i = 0; i < kids.length; i++) {
       k = kids[i];
+      if (hasCls(k, 'addtile')) { continue; }
       if (hasCls(k, 'stk')) {
         r = k.getBoundingClientRect();
         u = { el: k, stack: true, sid: k.getAttribute('data-s'), l: r.left + sx, t: r.top + sy, r: r.right + sx, b: r.bottom + sy, members: [] };
@@ -4375,11 +4381,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var n = 1, nm;
     while (S.groups.indexOf('Group ' + n) > -1) { n++; }
     nm = 'Group ' + n; S.groups.push(nm); S.gcfg[nm] = { mode: 'box', w: 1 };
-    S.q = ''; $('q').value = '';      // empty groups only show without a search
+    closeAddPicker();
     saveAll(); render(); openGroupEd(nm);
   }
   function addStack() {
-    S.q = ''; $('q').value = '';
+    closeAddPicker();
     var n = 1, sid = 's' + new Date().getTime().toString(36);
     while (stackNameTaken('Stack ' + n)) { n++; }
     S.stacks.push(sid); S.scfg[sid] = { name: 'Stack ' + n, w: 1 };
@@ -4414,6 +4420,59 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     delete S.scfg[sid]; delete S.order['s:' + sid];
     Object.keys(S.cards).forEach(function (id) { if (S.cards[id].stack === sid) { delete S.cards[id].stack; if (!Object.keys(S.cards[id]).length) { delete S.cards[id]; } } });
     Object.keys(S.gcfg).forEach(function (g) { if (S.gcfg[g].stack === sid) { delete S.gcfg[g].stack; } });
+    saveAll(); render();
+  }
+
+  /* ---------- the + Add tile (Edit): a pop-up with New group, New stack and the devices not on this page ----------
+     With the search box empty, devices are listed under their type, each type folded until tapped (keeps a big
+     Home Assistant light on the A7); a search lists every match. A tap adds the card at the end of the page. */
+  function addTile() {
+    var t = el('div', 'addtile');
+    t.appendChild(el('span', 'addplus', '+')); t.appendChild(el('span', '', 'Add'));
+    t.addEventListener('click', function () { if (!S.noClick) { openAddPicker(); } });
+    return t;
+  }
+  function openAddPicker() {
+    S.addOpenTypes = {}; S.q = ''; $('q').value = ''; $('addp_msg').textContent = '';
+    addPickerDraw();
+    $('addp').style.display = 'block';
+  }
+  function closeAddPicker() { $('addp').style.display = 'none'; $('addp_l').innerHTML = ''; }
+  function addPickerDraw() {
+    var query = S.q.toLowerCase().replace(/^\s+|\s+$/g, ''), byType = {}, list = $('addp_l');
+    list.innerHTML = '';
+    Object.keys(S.states).forEach(function (id) {
+      var type = domainOf(id), s = S.states[id];
+      if (!DOM[type] || !isHidden(id)) { return; }
+      if (query && (nameOf(s).toLowerCase() + ' ' + id + ' ' + integText(id)).indexOf(query) < 0) { return; }
+      if (!byType[type]) { byType[type] = []; }
+      byType[type].push(s);
+    });
+    ORDER.forEach(function (type) {
+      var items = byType[type], open = !!query || !!S.addOpenTypes[type], head;
+      if (!items) { return; }
+      items.sort(function (a, b) { return nameOf(a).toLowerCase() < nameOf(b).toLowerCase() ? -1 : 1; });
+      head = el('button', 'addsec' + (open ? ' open' : ''), DOM[type].n + ' ');
+      head.appendChild(el('small', '', String(items.length)));
+      head.addEventListener('click', function () { if (!query) { S.addOpenTypes[type] = !S.addOpenTypes[type]; addPickerDraw(); } });
+      list.appendChild(head);
+      if (open) { items.forEach(function (s) { list.appendChild(addPickerRow(s)); }); }
+    });
+    if (!list.children.length) { list.appendChild(el('p', '', query ? 'Nothing matches.' : 'Every device is already on this page.')); }
+  }
+  function addPickerRow(s) {
+    var id = s.entity_id, row = el('button', 'addrow'), text = el('span', 'addtx'), source = integLabel(id);
+    row.appendChild(iconNode(iconFor(s)));
+    text.appendChild(el('b', '', nameOf(s)));
+    text.appendChild(el('small', '', id + (source ? ' \u00B7 ' + source : '')));
+    row.appendChild(text);
+    row.addEventListener('click', function () { cardAddToPage(id); $('addp_msg').textContent = 'Added ' + nameOf(s) + '.'; addPickerDraw(); });
+    return row;
+  }
+  function cardAddToPage(id) {                     // at the end of the page, after every card, group and stack
+    var last = 0;
+    Object.keys(S.order).forEach(function (key) { if (S.order[key] > last) { last = S.order[key]; } });
+    setHidden(id, false); S.order[id] = last + 10;
     saveAll(); render();
   }
 
@@ -5183,7 +5242,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   });
   $('live').addEventListener('touchstart', liveTouched, false);
   $('live').addEventListener('mousedown', liveTouched, false);
-  $('q').addEventListener('input', function () { S.q = this.value; render(); });
+  $('q').addEventListener('input', function () { S.q = this.value; addPickerDraw(); });
+  $('addp_close').addEventListener('click', closeAddPicker);
   S.calHidden = loadJ('ha_calhid', {});
   $('cal_month').addEventListener('click', function () { openMonth(new Date()); });
   $('cal_choose').addEventListener('click', openCalSel);
