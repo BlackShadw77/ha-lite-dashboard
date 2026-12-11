@@ -277,7 +277,7 @@ html.yard .clock{font-weight:400;letter-spacing:0;color:var(--yline)}
 html.yard .tile{border:3px solid var(--yline);border-radius:22px;padding:15px;min-height:108px;box-shadow:0 5px 0 var(--yshade)}
 html.yard .tile.on{background:var(--on);border-color:#c96812;box-shadow:0 5px 0 rgba(201,104,18,.35)}
 html.yard .tile.on .st,html.yard .tile.on .ml{color:rgba(58,29,0,.78)}
-html.yard .tile.bpill{border-width:2px;border-radius:20px;padding:7px 15px;box-shadow:0 3px 0 var(--yshade)}
+html.yard .tile.bpill{min-height:0;border-width:2px;border-radius:20px;padding:7px 15px;box-shadow:0 3px 0 var(--yshade)}
 html.yard .tile.camt{border-color:var(--yline);background:#000}
 html.yard .gbox{background:rgba(255,255,255,.35);border:3px dashed #3e9a4e;border-radius:24px;padding:12px}
 html.yard .gh{color:#2f7d3d}
@@ -1097,7 +1097,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11r';
+  var BUILD = '2026-12-11s';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {

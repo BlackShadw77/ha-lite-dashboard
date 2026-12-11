@@ -245,6 +245,14 @@ with sync_playwright() as p:
     check('Badge size shows Hide the name, not the Glance name option', pg.locator('#c_bname').is_visible() and not pg.locator('#c_gname').is_visible())
     check('no script errors with badges', not errs, errs)
     b.close()
+    # Backyard theme (2026-12-11s): its card minimum height must not reach badges
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'sensor.temp': False}, 'ha_groups': ['Box'], 'ha_layout': {'style': 'std', 'cal': False, 'theme': 'yard'},
+          'ha_cards': {'light.kitchen': {'size': 'badge'}, 'sensor.temp': {'size': 'badge', 'group': 'Box'}}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    heights = pg.evaluate("function(){return [].map.call(document.querySelectorAll('.bpill'),function(t){return Math.round(t.getBoundingClientRect().height);});}")
+    check('Backyard badges stay one line tall', len(heights) == 2 and max(heights) < 50, heights)
+    check('no script errors with Backyard badges', not errs, errs)
+    b.close()
     # card sizes (2026-12-11o): WxH values, old normal/wide/big converted on load, never wider than the grid or group they sit in
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'light.bedroom': False, 'switch.coffee': False, 'lock.front': False, 'cover.blinds': False},
           'ha_groups': ['Box'], 'ha_gcfg': {'Box': {'w': 2}}, 'ha_layout': {'style': 'std', 'cal': False},
