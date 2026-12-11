@@ -253,6 +253,7 @@ html.sf .gh{font-style:normal}
 .modal #ghinst{margin:0 0 12px}
 #ghline{margin:6px 0 0;font-size:13px;color:var(--muted)}
 #ghcheck{color:var(--text);text-decoration:underline;margin-right:8px}
+.modal #tokline{margin:4px 0 8px}
 .modal #ghinst_msg{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
 #ghinst_btn.armed{background:#e5604d;color:#fff}
 .modal #gh2{display:inline-block;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--ink);background:var(--on);border-radius:14px;padding:5px 12px;text-decoration:none}
@@ -724,6 +725,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <label for="url">Address</label>
   <input id="url" type="url" autocapitalize="off" autocorrect="off" placeholder="http://homeassistant.local:8123">
   <label for="tok">Long-lived access token</label>
+  <p id="tokline" style="display:none"><span id="toksaved"></span> <button class="btn" id="tokreplace">Replace token</button></p>
   <input id="tok" type="text" autocapitalize="off" autocorrect="off" placeholder="Paste token">
   <p>Create a token in Home Assistant under your profile &rarr; Security. Leave the address blank if this page is served from Home Assistant itself.</p>
   <p><button class="btn" id="reload" style="margin-left:0">Reload latest version</button> <span id="bld"></span></p>
@@ -979,7 +981,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11b';
+  var BUILD = '2026-12-11c';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -4616,14 +4618,24 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   /* ---------- settings ---------- */
   function openCfg() {
-    $('url').value = S.url; $('tok').value = S.token; $('updch').value = updateChannel(); $('cfg').style.display = 'block';
+    $('url').value = S.url; showTokenField(!S.token); $('updch').value = updateChannel(); $('cfg').style.display = 'block';
     showGh();
     if (new Date().getTime() - (S.ghT || 0) > 60000) { checkRepo(); }
   }
+  // Once saved, the token is never shown again: only its last four characters.
+  function showTokenField(wantField) {
+    $('tok').value = '';
+    $('tok').style.display = wantField ? '' : 'none';
+    $('tokline').style.display = wantField ? 'none' : '';
+    $('toksaved').textContent = 'Token saved (ends \u2026' + S.token.slice(-4) + ')';
+  }
+  function replaceToken() { showTokenField(true); $('tok').focus(); }
   function closeCfg() { $('cfg').style.display = 'none'; }
   function saveCfg() {
     S.url = $('url').value.replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
-    S.token = $('tok').value.replace(/\s+/g, '');
+    var pastedToken = $('tok').value.replace(/\s+/g, '');
+    if (pastedToken) { S.token = pastedToken; }
+    $('tok').value = '';
     store('ha_url', S.url); store('ha_token', S.token);
     closeCfg(); setStatus('connecting…'); S.busy = false; S.calInit = false; poll(); startWs();
   }
@@ -4741,6 +4753,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('gear').addEventListener('click', function () { $('mnu').className = ''; openCfg(); });
   $('cancel').addEventListener('click', closeCfg);
   $('save').addEventListener('click', saveCfg);
+  $('tokreplace').addEventListener('click', replaceToken);
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
   S.cards = loadJ('ha_cards', {}); S.order = loadJ('ha_order', {}); S.groups = loadJ('ha_groups', []); S.gcfg = loadJ('ha_gcfg', {}); S.stacks = loadJ('ha_stacks', []); S.scfg = loadJ('ha_scfg', {}); ensureGroups();
