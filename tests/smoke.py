@@ -300,6 +300,38 @@ with sync_playwright() as p:
     pg.locator('#g_cancel').click() if pg.locator('#g_cancel').count() else None
     check('no script errors while editing on the dashboard', not errs, errs)
     b.close()
+    # settings in place while editing (2026-12-11k): pencils on the calendar, the corner buttons and a placeholder media bar
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': True, 'mbPlayers': ['media_player.lounge']}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(600)
+    check('Edit shows every corner button with a pencil', pg.locator('#bub .bb').count() == 4 and pg.locator('#bub .bb .bpen').count() == 4)
+    check('Edit shows the media bar as a placeholder', pg.locator('#bar').is_visible() and 'Media bar' in pg.locator('#bar').text_content())
+    check('the calendar has a pencil in Edit', pg.locator('#cal_pen').is_visible() and not pg.locator('#calph').is_visible())
+    pg.locator('#bub .bb[aria-label="Timers settings"]').click(); pg.wait_for_timeout(300)
+    check('the timer pencil opens the timer settings with the corner position', pg.locator('#ipm').is_visible() and pg.locator('#ipm_t').text_content() == 'Timers'
+          and pg.locator('#ipm #l_timerBubble').count() == 1 and pg.locator('#ipm #l_bside').count() == 1)
+    pg.locator('#l_timerBubble').select_option('0'); pg.wait_for_timeout(300)
+    check('a corner button switched off shows faintly', 'eoff' in (pg.locator('#bub .bb[aria-label="Timers settings"]').get_attribute('class') or ''))
+    pg.locator('#ipm_close').click(); pg.wait_for_timeout(200)
+    check('closing puts the controls back in the Edit section', pg.locator('#editbar #l_timerBubble').count() == 1 and pg.locator('#editbar #l_bside').count() == 1 and pg.locator('#ipm_b').inner_html() == '')
+    pg.locator('#bar').click(); pg.wait_for_timeout(300)
+    check('tapping the media bar opens the media settings', pg.locator('#ipm_t').text_content() == 'Media' and pg.locator('#ipm #l_mbar').count() == 1 and pg.locator('#ipm #mbpick').count() == 1)
+    pg.locator('#l_mbar').select_option('0'); pg.wait_for_timeout(300)
+    check('the media bar placeholder is faint when off', 'eoff' in (pg.locator('#bar').get_attribute('class') or '') and 'Off' in pg.locator('#bar').text_content())
+    pg.locator('#l_mbar').select_option('1'); pg.locator('#ipm_close').click(); pg.locator('#cal_pen').click(); pg.wait_for_timeout(300)
+    check('the calendar pencil opens calendar and clock settings', pg.locator('#ipm_t').text_content() == 'Calendar and clock' and pg.locator('#ipm #l_calmode').count() == 1 and pg.locator('#ipm #l_clock').count() == 1)
+    pg.locator('#ipm_calpage').uncheck(); pg.wait_for_timeout(300)
+    pages = pg.evaluate('JSON.parse(localStorage.getItem("ha_pages"))')
+    check('Show the calendar on this page saves to the page', pages[0].get('calendar') is False, pages[0])
+    pg.locator('#ipm_close').click(); pg.wait_for_timeout(200)
+    check('a hidden calendar leaves a placeholder in Edit', pg.locator('#calph').is_visible() and 'hidden on this page' in pg.locator('#calph').text_content() and not pg.locator('#cal').is_visible())
+    pg.locator('#calph').click(); pg.wait_for_timeout(200)
+    check('the placeholder opens the calendar settings', pg.locator('#ipm').is_visible() and pg.locator('#ipm_calpage').is_visible())
+    pg.locator('#ipm_close').click(); pg.locator('#done').click(); pg.wait_for_timeout(500)
+    check('after Edit the bar is the real one and the placeholders go', 'Media bar' not in (pg.locator('#bar').text_content() or '') and not pg.locator('#calph').is_visible()
+          and 'eoff' not in (pg.locator('#bar').get_attribute('class') or ''))
+    check('no script errors with settings in place', not errs, errs)
+    b.close()
     # musical statues: switched on in the media pop-up, freezes the music with a banner, the bar's button switches it off
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge']}}
     b, pg, errs = page(p, ls); pg.clock.install(time='2026-12-09T10:00:00'); pg.add_init_script('Math.random = function () { return 0; };'); open_dashboard(pg)

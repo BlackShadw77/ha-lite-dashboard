@@ -90,6 +90,13 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 .dmark.ring{background:transparent;border:3px solid var(--on);border-radius:16px;box-sizing:border-box}
 #ced,#ged,#sed{z-index:10}
 #xask{z-index:11}
+#ipm p{margin:10px 0 4px;font-size:13px;color:var(--muted)}
+#ipm_b .lay{margin-top:6px}
+.eph{display:none;margin-bottom:12px;padding:12px 14px;border:2px dashed var(--muted);border-radius:14px;color:var(--muted);font-weight:600;cursor:pointer}
+.eph .eph_pen{float:right}
+#bub .bb.eoff,#bar.eoff{opacity:.45}
+#bub .bb .bpen{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:11px;background:var(--panel);color:var(--text);font-size:13px;line-height:22px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+#bar .bpen{margin-left:8px}
 #xask_b .btn{display:block;width:100%;margin:0 0 10px;text-align:left}
 #xask_b .btn.armed{background:#e5604d;color:#fff}
 .btn.act{background:var(--on);color:var(--ink);font-weight:600}
@@ -659,8 +666,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="mw"><button class="btn" id="menu" aria-label="Menu"><i></i><i></i><i></i></button>
     <div id="mnu"><button class="btn" id="edit">Edit</button><button class="btn" id="gear">Settings</button></div></div>
 </header>
+<div id="calph" class="eph"></div>
 <div id="cal">
-  <div class="ch"><b id="cal_t">Today</b><span id="cal_wx" class="wxh"></span><button class="btn" id="cal_choose" style="display:none">Calendars</button><button class="btn" id="cal_month">Month</button></div>
+  <div class="ch"><b id="cal_t">Today</b><span id="cal_wx" class="wxh"></span><button class="btn" id="cal_pen" style="display:none" aria-label="Calendar settings">&#9998;</button><button class="btn" id="cal_choose" style="display:none">Calendars</button><button class="btn" id="cal_month">Month</button></div>
   <div id="cal_body"><div id="cal_today"></div><div id="cal_week"></div></div>
 </div>
 <div id="editbar">
@@ -678,13 +686,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       <label>Glance names<select id="l_glname"><option value="show">Show</option><option value="hide">Hide</option></select></label>
       <label>Icon style<select id="l_iconset"><option value="mdi">Home Assistant</option><option value="emoji">Emoji</option></select></label>
       <label>Card icons<select id="l_icons"><option value="1">Show</option><option value="0">Hide</option></select></label>
-      <label>Clock<select id="l_clock"><option value="1">Show</option><option value="0">Hide</option></select></label>
+      <label id="set_clock">Clock<select id="l_clock"><option value="1">Show</option><option value="0">Hide</option></select></label>
       <label>Swipe between pages<select id="l_swipe"><option value="1">On</option><option value="0">Off</option></select></label>
     </div>
   </details>
   <details class="sec">
     <summary>Calendar</summary>
-    <div class="lay">
+    <div class="lay" id="set_cal">
       <label>Calendar<select id="l_cal"><option value="1">Show</option><option value="0">Hide</option></select></label>
       <label>Layout<select id="l_calmode"><option value="full">Full</option><option value="side">Compact: today beside the week</option><option value="today">Today only</option><option value="head">Beside the clock (wide screens)</option></select></label>
       <label>Text size<select id="l_caltext"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></label>
@@ -696,21 +704,21 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <summary>Bubbles, media and timers <small>corner buttons, now playing, to-do lists, timers</small></summary>
     <h4 class="sub">Bubbles</h4>
     <p>Small round buttons in a bottom corner. Each one shows only when it has something to open, as explained under each heading below.</p>
-    <div class="lay">
-      <label>Position<select id="l_bside"><option value="r">Right side</option><option value="l">Left side</option><option value="off">Hidden</option></select></label>
+    <div class="lay" id="set_bside">
+      <label>Corner buttons<select id="l_bside"><option value="r">Right side</option><option value="l">Left side</option><option value="off">Hidden</option></select></label>
     </div>
     <h4 class="sub">Media</h4>
-    <p>The media bubble and the media bar use the players picked here. Pick none to hide both. The bar slides up while a picked player is playing.</p>
+    <div id="set_media"><p>The media bubble and the media bar use the players picked here. Pick none to hide both. The bar slides up while a picked player is playing.</p>
     <div class="lay">
       <label>Media bar<select id="l_mbar"><option value="1">Show while playing</option><option value="0">Off</option></select></label>
       <label>Musical statues freeze<select id="l_statuesFreeze"><option value="3">3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option><option value="6">6 seconds</option><option value="7">7 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label>
     </div>
-    <div id="mbpick" class="chips"></div>
+    <div id="mbpick" class="chips"></div></div>
     <h4 class="sub">To-do lists</h4>
-    <p>The to-do bubble opens the lists picked here. Pick none to hide it; to-do cards still work.</p>
-    <div id="tdpick" class="chips"></div>
+    <div id="set_todo"><p>The to-do bubble opens the lists picked here. Pick none to hide it; to-do cards still work.</p>
+    <div id="tdpick" class="chips"></div></div>
     <h4 class="sub">Timers</h4>
-    <p>Timers use the Home Assistant timer helpers picked here (up to 3; an admin makes them in Settings, Devices and services, Helpers). With none picked, up to 3 timers run on this device only. The bubble shows the time left while a timer runs.</p>
+    <div id="set_timers"><p>Timers use the Home Assistant timer helpers picked here (up to 3; an admin makes them in Settings, Devices and services, Helpers). With none picked, up to 3 timers run on this device only. The bubble shows the time left while a timer runs.</p>
     <div class="lay">
       <label>Timer bubble<select id="l_timerBubble"><option value="1">Show</option><option value="0">Off</option></select></label>
       <label>Speaker when done<select id="l_timerSpeaker"></select></label>
@@ -718,7 +726,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       <label id="l_timerVoiceWrap">Voice<select id="l_timerVoice"></select></label>
     </div>
     <div id="timerpick" class="chips"></div>
-    <p>The chime needs <b>lite-dash-timer.mp3</b> beside this page (in the <b>lite-dash</b> folder in Home Assistant's www folder). The speaker plays only while a dashboard is open, and only from the device that started the timer.</p>
+    <p>The chime needs <b>lite-dash-timer.mp3</b> beside this page (in the <b>lite-dash</b> folder in Home Assistant's www folder). The speaker plays only while a dashboard is open, and only from the device that started the timer.</p></div>
     <h4 class="sub">Calendar</h4>
     <p>The calendar bubble shows while the calendar is on (Edit, Calendar). In December, with the Christmas theme on, the countdown tile takes its place.</p>
   </details>
@@ -961,6 +969,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <p id="addp_msg"></p>
   <div id="addp_l"></div>
 </div></div>
+<div id="ipm" class="modal"><div class="box">
+  <div class="ch"><b id="ipm_t"></b><button class="btn go" id="ipm_close">Done</button></div>
+  <label class="cs" id="ipm_calpage_w"><input type="checkbox" id="ipm_calpage"> Show the calendar on this page</label>
+  <div id="ipm_b"></div>
+  <div class="lay" id="ipm_clock"></div>
+</div></div>
 <div id="xask" class="modal"><div class="box">
   <h2 id="xask_t"></h2>
   <p id="xask_p"></p>
@@ -1049,7 +1063,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11j';
+  var BUILD = '2026-12-11k';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1531,6 +1545,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   function setEdit(on) {
     S.edit = on; S.q = ''; $('q').value = '';
+    if (!on) { inPlaceClose(); }
     $('editbar').style.display = on ? 'block' : 'none';
     $('edit').textContent = on ? 'Done' : 'Edit';
     $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
@@ -2840,10 +2855,27 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   // the media bar: shows while a chosen player is playing; the cross hides it until that player next starts
   S.barDis = {}; S.barCur = null;
+  // while editing the media bar is a placeholder (faint when off or with no players picked); a tap opens its settings
+  function barEditDraw(bar, mediaIds) {
+    var off = S.layout.mbar === false || !mediaIds.length, sig = 'edit|' + off + '|' + (useMdi() ? 1 : 0), art, text;
+    if (bar.getAttribute('data-sig') !== sig) {
+      bar.setAttribute('data-sig', sig); bar.innerHTML = '';
+      art = el('div', 'art', '\u266A'); text = el('div', 'tx');
+      text.appendChild(el('b', '', 'Media bar'));
+      text.appendChild(el('span', '', S.layout.mbar === false ? 'Off' : (mediaIds.length ? 'Shows while a picked player is playing' : 'No players picked')));
+      bar.appendChild(art); bar.appendChild(text);
+      bar.appendChild(rbtn('sm bpen', 'pencil', '\u270E', 'Media bar settings', function () { inPlaceOpen('media'); }));
+      bar.onclick = function () { if (S.edit) { inPlaceOpen('media'); } };
+    }
+    if (off) { bar.classList.add('eoff'); } else { bar.classList.remove('eoff'); }
+    bar.style.display = '-webkit-flex'; bar.style.display = 'flex'; document.body.classList.add('hasbar');
+  }
   function barUpdate() {
     var bar = $('bar'), vis = [], ids = mbIds(), id, i, s, a, cur, sig, tx, art, sw;
     for (id in S.barDis) { if (S.barDis.hasOwnProperty(id) && !(S.states[id] && S.states[id].state === 'playing')) { delete S.barDis[id]; } }
-    if (S.layout.mbar !== false && !S.edit) {
+    if (S.edit) { barEditDraw(bar, ids); return; }
+    bar.classList.remove('eoff');
+    if (S.layout.mbar !== false) {
       for (i = 0; i < ids.length; i++) { if ((S.states[ids[i]].state === 'playing' || statuesOn(ids[i])) && !S.barDis[ids[i]]) { vis.push(ids[i]); } }
     }
     if (!vis.length) { bar.style.display = 'none'; document.body.classList.remove('hasbar'); S.barCur = null; return; }
@@ -2871,9 +2903,28 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   // bubbles: a launcher for the media pop-up and the to-do lists
+  // while editing every corner button shows, faint when it is off, with a pencil; a tap opens its settings (inPlaceOpen)
+  function bubEditDraw(b, side, mediaIds, todoIds) {
+    var off = { mb: !mediaIds.length, td: !todoIds.length, timers: S.layout.timerBubble === false, cal: !(S.layout.cal && S.cals.length) },
+        kinds = { mb: 'media', td: 'todo', timers: 'timers', cal: 'calendar' }, sig = 'edit|' + side + '|' + JSON.stringify(off) + '|' + (useMdi() ? 1 : 0);
+    if (b.getAttribute('data-sig') !== sig) {
+      b.setAttribute('data-sig', sig); b.innerHTML = ''; b.className = side === 'l' ? 'l' : 'r';
+      ['mb', 'td', 'timers', 'cal'].forEach(function (k) {
+        var look = { mb: ['Media', 'music', '\u266A'], td: ['To-do lists', 'format-list-checks', '\u2611'], timers: ['Timers', 'timer-outline', '\u23F1'], cal: ['Calendar', 'calendar-month', '\uD83D\uDCC5'] }[k],
+            x = el('button', 'bb' + (off[k] || side === 'off' ? ' eoff' : ''));
+        x.setAttribute('aria-label', look[0] + ' settings');
+        if (useMdi()) { x.appendChild(el('i', 'mdi mdi-' + look[1])); } else { x.textContent = look[2]; }
+        x.appendChild(el('span', 'bpen', '\u270E'));
+        x.addEventListener('click', function () { inPlaceOpen(kinds[k]); });
+        b.appendChild(x);
+      });
+    }
+    b.style.display = '-webkit-flex'; b.style.display = 'flex'; document.body.classList.add('hasbub');
+  }
   function bubUpdate() {
     var b = $('bub'), side = S.layout.bside === 'l' || S.layout.bside === 'off' ? S.layout.bside : 'r', list = [], cnt = 0, playing = false, mp = mbIds(), tl = tdIds(), i, sig, xmasLeft = null;
-    if (side !== 'off' && !S.edit) {
+    if (S.edit) { bubEditDraw(b, side, mp, tl); return; }
+    if (side !== 'off') {
       if (mp.length) { list.push('mb'); }
       if (tl.length) { list.push('td'); }
       if (S.layout.timerBubble !== false) { list.push('timers'); }
@@ -4423,6 +4474,42 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     saveAll(); render();
   }
 
+  /* ---------- settings in place (Edit): the pencils on the calendar, the corner buttons and the media bar ----------
+     One pop-up (#ipm) borrows the matching parts of the Edit sections (their wiring stays as it is) and puts them back
+     when it closes, so the same controls work in both places until the settings pop-up replaces the sections. */
+  var IN_PLACE_PARTS = {
+    calendar: { title: 'Calendar and clock', parts: [['set_cal', 'ipm_b'], ['set_clock', 'ipm_clock']] },
+    media:    { title: 'Media', parts: [['set_media', 'ipm_b'], ['set_bside', 'ipm_b']] },
+    todo:     { title: 'To-do lists', parts: [['set_todo', 'ipm_b'], ['set_bside', 'ipm_b']] },
+    timers:   { title: 'Timers', parts: [['set_timers', 'ipm_b'], ['set_bside', 'ipm_b']] }
+  };
+  function inPlaceOpen(kind) {
+    var plan = IN_PLACE_PARTS[kind], page = S.pages[S.pageIndex];
+    inPlaceClose();
+    S.inPlaceMoved = [];
+    $('ipm_t').textContent = plan.title;
+    $('ipm_calpage_w').style.display = kind === 'calendar' ? 'block' : 'none';
+    $('ipm_calpage').checked = !(page && page.calendar === false);
+    plan.parts.forEach(function (x) {
+      var part = $(x[0]);
+      S.inPlaceMoved.push({ part: part, parent: part.parentNode, next: part.nextSibling });
+      $(x[1]).appendChild(part);
+    });
+    $('ipm_clock').style.display = kind === 'calendar' ? '' : 'none';
+    $('ipm').style.display = 'block';
+  }
+  function inPlaceClose() {
+    var moved;
+    while (S.inPlaceMoved && S.inPlaceMoved.length) { moved = S.inPlaceMoved.pop(); moved.parent.insertBefore(moved.part, moved.next); }
+    $('ipm').style.display = 'none';
+  }
+  function inPlaceCalPage() {                       // the page's own "show the calendar" choice, as in the page settings
+    var page = S.pages[S.pageIndex];
+    if (!page) { return; }
+    if ($('ipm_calpage').checked) { delete page.calendar; } else { page.calendar = false; }
+    saveAll(); renderCal(); bubUpdate();
+  }
+
   /* ---------- the + Add tile (Edit): a pop-up with New group, New stack and the devices not on this page ----------
      With the search box empty, devices are listed under their type, each type folded until tapped (keeps a big
      Home Assistant light on the A7); a search lists every match. A tap adds the card at the end of the page. */
@@ -4823,7 +4910,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     cap.appendChild(el('b', '', 'Today'));
     if (wf) { cap.appendChild(wxNode(wf)); }
     cap.addEventListener('click', function () { openMonth(today); });
-    if (S.edit) { var ch = el('button', 'btn', 'Calendars'); ch.addEventListener('click', function (e) { e.stopPropagation(); $('cal_choose').click(); }); cap.appendChild(ch); }
+    if (S.edit) {
+      var ch = el('button', 'btn', 'Calendars'), pen = el('button', 'btn', '\u270E');
+      ch.addEventListener('click', function (e) { e.stopPropagation(); $('cal_choose').click(); }); cap.appendChild(ch);
+      pen.setAttribute('aria-label', 'Calendar settings');
+      pen.addEventListener('click', function (e) { e.stopPropagation(); inPlaceOpen('calendar'); }); cap.appendChild(pen);
+    }
     ev.appendChild(cap);
     if (S.evMain === null) { ev.appendChild(el('div', 'hcc', 'Loading\u2026')); }
     else if (!evs.length) { ev.appendChild(el('div', 'hcc', 'Nothing on today.')); }
@@ -4847,8 +4939,22 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       }(addDays(today, i)));
     }
   }
+  // while editing: a pencil on the calendar, or a dashed placeholder where it would be, to reach its settings
+  function calEditMark() {
+    var holder = $('calph'), why = '';
+    $('cal_pen').style.display = S.edit ? 'inline-block' : 'none';
+    if (S.edit) {
+      if (!S.layout.cal) { why = 'Calendar off'; }
+      else if (!calShownHere()) { why = 'Calendar hidden on this page'; }
+      else if (!S.cals.length) { why = 'No calendars found'; }
+    }
+    holder.style.display = why ? 'block' : 'none';
+    holder.innerHTML = '';
+    if (why) { holder.appendChild(el('span', 'eph_pen', '\u270E')); holder.appendChild(document.createTextNode(why)); }
+  }
   function calShownHere() { var page = S.pages[S.pageIndex]; return !!S.layout.cal && !(page && page.calendar === false); }
   function renderCal() {
+    calEditMark();
     var box = $('cal'), mode = S.layout.calmode || 'full', narrow = (window.innerWidth || document.documentElement.clientWidth) < 700, head = mode === 'head' && !narrow;
     if (mode === 'head') { mode = narrow ? 'side' : 'full'; }
     box.className = 'cm-' + mode;
@@ -5244,6 +5350,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('live').addEventListener('mousedown', liveTouched, false);
   $('q').addEventListener('input', function () { S.q = this.value; addPickerDraw(); });
   $('addp_close').addEventListener('click', closeAddPicker);
+  $('ipm_close').addEventListener('click', inPlaceClose);
+  $('ipm_calpage').addEventListener('change', inPlaceCalPage);
+  $('cal_pen').addEventListener('click', function () { inPlaceOpen('calendar'); });
+  $('calph').addEventListener('click', function () { inPlaceOpen('calendar'); });
   S.calHidden = loadJ('ha_calhid', {});
   $('cal_month').addEventListener('click', function () { openMonth(new Date()); });
   $('cal_choose').addEventListener('click', openCalSel);
