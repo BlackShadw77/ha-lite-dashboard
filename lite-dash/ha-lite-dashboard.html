@@ -89,9 +89,9 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 #editbar .r2 .btn{margin:0 8px 0 0}
 .modal select{margin-top:2px}
 .modal textarea{width:100%;height:150px;font:12px/1.3 Menlo,monospace;padding:8px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
-#ic_res,#ic_res2,#ic_res3{max-height:140px;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
-#ic_res span,#ic_res2 span,#ic_res3 span{display:inline-block;width:40px;height:40px;line-height:40px;text-align:center;font-size:24px;border-radius:8px;background:var(--panel2);margin:0 6px 6px 0}
-#ic_res small,#ic_res2 small,#ic_res3 small{font-size:13px;color:var(--muted)}
+#ic_res,#ic_res2,#ic_res3,#ic_res4{max-height:140px;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+#ic_res span,#ic_res2 span,#ic_res3 span,#ic_res4 span{display:inline-block;width:40px;height:40px;line-height:40px;text-align:center;font-size:24px;border-radius:8px;background:var(--panel2);margin:0 6px 6px 0}
+#ic_res small,#ic_res2 small,#ic_res3 small,#ic_res4 small{font-size:13px;color:var(--muted)}
 #editbar .cbar{margin-bottom:4px}
 .hcfg{margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--panel2)}
 .hcfg b{font-size:14px}
@@ -419,6 +419,28 @@ body.hasbar #bub{bottom:calc(88px + constant(safe-area-inset-bottom));bottom:cal
 #bub .bb b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;line-height:20px;text-align:center}
 body.hasbub{padding-bottom:90px}
 body.hasbar{padding-bottom:104px}
+/* the page bar: floating in the middle at the bottom; a fixed strip along the bottom edge in Parchment and Whiteboard */
+#pagebar{display:none;position:fixed;z-index:6;left:50%;bottom:calc(10px + constant(safe-area-inset-bottom));bottom:calc(10px + env(safe-area-inset-bottom));-webkit-transform:translateX(-50%);transform:translateX(-50%);padding:6px 8px;border-radius:28px;background:var(--panel);box-shadow:0 2px 12px rgba(0,0,0,.5);white-space:nowrap;max-width:calc(100% - 24px);overflow-x:auto;-webkit-overflow-scrolling:touch;-webkit-user-select:none;user-select:none}
+#pagebar .pb{display:inline-block;vertical-align:middle;width:48px;height:44px;line-height:44px;margin:0 2px;padding:0;border:0;border-radius:22px;background:none;color:var(--muted);font-size:24px;text-align:center;-webkit-appearance:none}
+#pagebar .pb.sel{background:var(--on);color:var(--ink)}
+#pagebar .pb.add{font-size:28px;color:var(--text)}
+#pagebar .pb.dragging{opacity:.55}
+#pagebar.editing .pb.sel{box-shadow:0 0 0 2px var(--text)}
+html.map #pagebar,html.board #pagebar{left:0;right:0;bottom:0;-webkit-transform:none;transform:none;max-width:none;border-radius:0;text-align:center;padding-bottom:calc(6px + constant(safe-area-inset-bottom));padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+html.map #pagebar{background:linear-gradient(to bottom,#7a5630 0,#c9a46c 25%,#e8d2a2 50%,#b48a52 78%,#6b4826 100%);box-shadow:0 -2px 10px rgba(30,18,5,.45)}
+html.map #pagebar .pb{color:#3a2713}
+html.map #pagebar .pb.sel{background:#9b2d1f;color:#f3e2bf}
+html.board #pagebar{background:linear-gradient(to bottom,#f4f6f8 0,#c9d0d7 45%,#9aa3ad 100%);border-top:1px solid #fff;box-shadow:0 -2px 8px rgba(31,42,68,.3)}
+html.board #pagebar .pb{color:#1f2a44}
+html.board #pagebar .pb.sel{background:#ffe14d;color:#1f2a44;border-radius:2px}
+#pagename{display:none;position:fixed;z-index:6;left:50%;bottom:calc(76px + constant(safe-area-inset-bottom));bottom:calc(76px + env(safe-area-inset-bottom));-webkit-transform:translateX(-50%);transform:translateX(-50%);padding:6px 14px;border-radius:14px;background:var(--panel2);color:var(--text);font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
+body.haspagebar #bar{bottom:calc(76px + constant(safe-area-inset-bottom));bottom:calc(76px + env(safe-area-inset-bottom))}
+body.haspagebar #bub{bottom:calc(80px + constant(safe-area-inset-bottom));bottom:calc(80px + env(safe-area-inset-bottom))}
+body.haspagebar.hasbar #bub{bottom:calc(154px + constant(safe-area-inset-bottom));bottom:calc(154px + env(safe-area-inset-bottom))}
+body.haspagebar.hasbar #pagename{bottom:calc(150px + constant(safe-area-inset-bottom));bottom:calc(150px + env(safe-area-inset-bottom))}
+body.haspagebar{padding-bottom:80px}
+body.haspagebar.hasbub{padding-bottom:156px}
+body.haspagebar.hasbar{padding-bottom:170px}
 #bar{position:fixed;z-index:7;left:12px;right:12px;bottom:calc(10px + constant(safe-area-inset-bottom));bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 10px;border-radius:16px;background:var(--panel);box-shadow:0 2px 12px rgba(0,0,0,.5);-webkit-box-align:center;-webkit-align-items:center;align-items:center}
 #bar .art{width:48px;height:48px;border-radius:8px;margin-right:10px;background:var(--panel2);overflow:hidden;font-size:24px;text-align:center;line-height:48px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
 #bar .art img{display:block;width:48px;height:48px}
@@ -578,7 +600,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 /* Clear queue floats at the bottom of the queue pop-up while the list scrolls (sticky: no script, no animation) */
 .mq-clear-bar{position:-webkit-sticky;position:sticky;bottom:0;margin:0;padding:10px 0 14px}
 #mq_clear{box-shadow:0 2px 8px rgba(0,0,0,.35)}
-#g_del.armed,#s_del.armed,#mq_clear.armed{background:#e5604d;color:#fff}
+#g_del.armed,#s_del.armed,#mq_clear.armed,#p_del.armed{background:#e5604d;color:#fff}
 /* stacks: a column of groups and cards that stays together */
 .stk{min-width:0;align-self:stretch;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
 .stk.ed{border:1px dashed var(--muted);border-radius:16px;padding:8px}
@@ -605,6 +627,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 </head>
 <body>
 <div id="bar" style="display:none"></div>
+<div id="pagebar"></div>
+<div id="pagename"></div>
 <div id="bub" style="display:none"></div>
 <div id="upd"><span>A newer copy of this page is ready on your server.</span><button class="btn" id="updgo">Reload</button></div>
 <header>
@@ -898,6 +922,18 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <p id="g_err"></p>
   <div class="row"><button class="btn" id="g_del">Delete group</button><button class="btn" id="g_cancel">Cancel</button><button class="btn go" id="g_save">Save</button></div>
 </div></div>
+
+<div id="ped" class="modal"><div class="box">
+  <h2>Page</h2>
+  <label for="p_name">Name</label>
+  <input id="p_name" type="text" maxlength="40" autocorrect="off">
+  <label for="p_icon">Icon: search by name (e.g. sofa), or type an mdi: name or an emoji.</label>
+  <input id="p_icon" type="text" maxlength="60" autocapitalize="off" autocorrect="off">
+  <div id="ic_res4"></div>
+  <label class="cs"><input type="checkbox" id="p_cal"> Show the calendar on this page</label>
+  <p>Drag the icons in the page bar to change the order.</p>
+  <div class="row"><button class="btn" id="p_del">Delete page</button><button class="btn" id="p_cancel">Cancel</button><button class="btn go" id="p_save">Save</button></div>
+</div></div>
 <div id="grp" class="modal"><div class="box wide">
   <div class="ch"><b id="grp_t"></b><button class="btn go" id="grp_close">Close</button></div>
   <div id="grp_bp" class="bprow"></div>
@@ -986,7 +1022,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11f';
+  var BUILD = '2026-12-11g';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1462,7 +1498,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('edit').textContent = on ? 'Done' : 'Edit';
     $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
     $('done').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
-    render(); renderCal(); barUpdate(); bubUpdate();
+    render(); renderCal(); barUpdate(); bubUpdate(); pagesBarDraw();
     if (on) { fillDimEnt(); fillWxEnt(); fillTimerEnts(); loadInteg(function () { if (S.edit && S.q) { render(); } }); }
     dimCheck();
   }
@@ -1589,6 +1625,127 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function pageStoreCurrent() {
     if (!S.pages.length) { S.pages.push(pageDefault()); }
     S.pages[S.pageIndex].items = pagePackItems();
+  }
+  function pageIconNode(icon) {
+    var node = el('span');
+    if (icon.indexOf('mdi:') === 0 && useMdi()) { node.appendChild(el('i', 'mdi mdi-' + icon.slice(4).replace(/[^a-z0-9-]/gi, ''))); }
+    else { node.textContent = icon.indexOf('mdi:') === 0 ? '\u25CF' : icon; }   // a dot when the icon font is off
+    return node;
+  }
+  function pagesBarDraw() {                             // hidden with only one page, except while editing (to add one)
+    var bar = $('pagebar'), show = S.pages.length > 1 || S.edit;
+    bar.innerHTML = ''; bar.className = S.edit ? 'editing' : '';
+    bar.style.display = show ? 'block' : 'none';
+    if (show) { document.body.classList.add('haspagebar'); } else { document.body.classList.remove('haspagebar'); }
+    if (!show) { return; }
+    S.pages.forEach(function (page, index) {
+      var button = el('button', 'pb' + (index === S.pageIndex ? ' sel' : ''));
+      button.setAttribute('data-page', index); button.setAttribute('aria-label', page.name); button.title = page.name;
+      button.appendChild(pageIconNode(page.icon || 'mdi:file-outline'));
+      button.addEventListener('click', function () {
+        if (S.pageDragged) { S.pageDragged = false; return; }
+        pageSwitch(index);
+        if (S.edit) { openPageEd(); }
+      });
+      bar.appendChild(button);
+    });
+    if (S.edit) {
+      var add = el('button', 'pb add', '+'); add.setAttribute('aria-label', 'Add a page'); add.title = 'Add a page';
+      add.addEventListener('click', pageAdd); bar.appendChild(add);
+    }
+  }
+  function pageNameFlash() {
+    var box = $('pagename');
+    box.textContent = S.pages[S.pageIndex].name; box.style.display = 'block';
+    clearTimeout(S.pageNameTimer); S.pageNameTimer = setTimeout(function () { box.style.display = 'none'; }, 1500);
+  }
+  function pageShow(index) {                            // unpack another page without saving the one on screen first
+    S.pageIndex = index; store('ha_page', String(index));
+    pageUnpack(S.pages[index]);
+    render(); renderCal(); pagesBarDraw(); window.scrollTo(0, 0);
+  }
+  function pageSwitch(index) {
+    if (index === S.pageIndex || !S.pages[index]) { return; }
+    saveAll(); pageShow(index); pageNameFlash();
+  }
+  function pageAdd() {
+    saveAll();
+    S.pages.push({ name: 'Page ' + (S.pages.length + 1), icon: 'mdi:star-outline', items: [] });
+    pageShow(S.pages.length - 1); saveAll(); openPageEd();
+  }
+  function openPageEd() {
+    var page = S.pages[S.pageIndex];
+    $('p_name').value = page.name; $('p_icon').value = page.icon || ''; $('ic_res4').innerHTML = '';
+    $('p_cal').checked = page.calendar !== false;
+    S.pageDelArm = false; clearTimeout(S.pageDelTimer); $('p_del').textContent = 'Delete page'; $('p_del').className = 'btn';
+    $('p_del').style.display = S.pages.length > 1 ? '' : 'none';
+    $('ped').style.display = 'block';
+  }
+  function savePageEd() {
+    var page = S.pages[S.pageIndex], name = $('p_name').value.replace(/^\s+|\s+$/g, ''), icon = $('p_icon').value.replace(/^\s+|\s+$/g, '');
+    page.name = name || 'Page ' + (S.pageIndex + 1);
+    page.icon = icon || 'mdi:file-outline';
+    if ($('p_cal').checked) { delete page.calendar; } else { page.calendar = false; }
+    $('ped').style.display = 'none';
+    saveAll(); pagesBarDraw(); renderCal();
+  }
+  function deletePageTap() {                            // two taps
+    var button = $('p_del');
+    if (!S.pageDelArm) {
+      S.pageDelArm = true; button.textContent = 'Tap again to delete'; button.className = 'btn armed';
+      clearTimeout(S.pageDelTimer); S.pageDelTimer = setTimeout(function () { S.pageDelArm = false; button.textContent = 'Delete page'; button.className = 'btn'; }, 3500);
+      return;
+    }
+    S.pageDelArm = false; clearTimeout(S.pageDelTimer);
+    if (S.pages.length < 2) { return; }
+    S.pages.splice(S.pageIndex, 1);
+    $('ped').style.display = 'none';
+    pageShow(Math.max(0, S.pageIndex - 1)); saveAll();
+  }
+  // Reorder pages by dragging their icons in the page bar while editing (touch or mouse). A press that moves
+  // less than 8 px sideways is a tap.
+  function pageDragWire() {
+    var bar = $('pagebar'), drag = null;
+    function pointX(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
+    function start(e) {
+      if (!S.edit) { return; }
+      var button = e.target.closest ? e.target.closest('.pb') : null;
+      if (!button || button.className.indexOf('add') > -1) { return; }
+      drag = { button: button, startX: pointX(e), moving: false };
+    }
+    function move(e) {
+      if (!drag) { return; }
+      var x = pointX(e);
+      if (!drag.moving && Math.abs(x - drag.startX) < 8) { return; }
+      drag.moving = true; drag.button.className += drag.button.className.indexOf('dragging') < 0 ? ' dragging' : '';
+      if (e.cancelable) { e.preventDefault(); }
+      var buttons = bar.querySelectorAll('.pb:not(.add)'), i, box;
+      for (i = 0; i < buttons.length; i++) {
+        if (buttons[i] === drag.button) { continue; }
+        box = buttons[i].getBoundingClientRect();
+        if (x > box.left && x < box.right) {
+          bar.insertBefore(drag.button, x < box.left + box.width / 2 ? buttons[i] : buttons[i].nextSibling);
+          break;
+        }
+      }
+    }
+    function end() {
+      if (!drag) { return; }
+      var moved = drag.moving; drag = null;
+      if (!moved) { return; }
+      S.pageDragged = true; setTimeout(function () { S.pageDragged = false; }, 400);
+      saveAll();
+      var current = S.pages[S.pageIndex], order = [], buttons = bar.querySelectorAll('.pb:not(.add)'), i;
+      for (i = 0; i < buttons.length; i++) { order.push(S.pages[parseInt(buttons[i].getAttribute('data-page'), 10)]); }
+      S.pages = order; S.pageIndex = order.indexOf(current); store('ha_page', String(S.pageIndex));
+      saveAll(); pagesBarDraw();
+    }
+    bar.addEventListener('touchstart', start, false);
+    bar.addEventListener('touchmove', move, { passive: false });
+    bar.addEventListener('touchend', end, false);
+    bar.addEventListener('mousedown', start, false);
+    document.addEventListener('mousemove', move, false);
+    document.addEventListener('mouseup', end, false);
   }
   function pagesLoad() {                                // from ha_pages, or converted once from the older separate records
     var pages = loadJ('ha_pages', null);
@@ -4158,7 +4315,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = CONFIG.mdiCss;
     l.onload = function () { S.mdiOk = true; };
-    l.onerror = function () { S.mdiOk = false; render(); };
+    l.onerror = function () { S.mdiOk = false; render(); pagesBarDraw(); };
     document.head.appendChild(l);
   }
   // Icon names are read from the same stylesheet, so search works for any icon the font has
@@ -4442,13 +4599,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       }(addDays(today, i)));
     }
   }
+  function calShownHere() { var page = S.pages[S.pageIndex]; return !!S.layout.cal && !(page && page.calendar === false); }
   function renderCal() {
     var box = $('cal'), mode = S.layout.calmode || 'full', narrow = (window.innerWidth || document.documentElement.clientWidth) < 700, head = mode === 'head' && !narrow;
     if (mode === 'head') { mode = narrow ? 'side' : 'full'; }
     box.className = 'cm-' + mode;
-    $('hcal').className = head && S.layout.cal && S.cals.length ? 'on' + ((CAL_SCALE[S.layout.caltext] || 1) >= 1.3 ? ' big' : '') : '';
+    $('hcal').className = head && calShownHere() && S.cals.length ? 'on' + ((CAL_SCALE[S.layout.caltext] || 1) >= 1.3 ? ' big' : '') : '';
     document.getElementsByTagName('header')[0].className = $('hcal').className ? 'hd' : '';
-    if (!S.layout.cal || !S.cals.length) { box.style.display = 'none'; return; }
+    if (!calShownHere() || !S.cals.length) { box.style.display = 'none'; return; }
     if (head) { box.style.display = 'none'; renderHead(); return; }
     box.style.display = 'block';
     var now = new Date(), today = startOfDay(now), list = S.evMain || [], i;
@@ -4625,7 +4783,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       S.chk = false;
       var m = /var BUILD = '([^']+)'/.exec(t);
       if (!m || m[1] === BUILD) { return; }
-      var open = S.edit || $('cfg').style.display === 'block' || $('ced').style.display === 'block' || $('bk').style.display === 'block' || $('calm').style.display === 'block' || $('cev').style.display === 'block' || $('calsel').style.display === 'block' || $('live').style.display === 'block' || $('det').style.display === 'block' || $('grp').style.display === 'block' || $('ged').style.display === 'block' || $('sed').style.display === 'block' || $('aed').style.display === 'block';
+      var open = S.edit || $('cfg').style.display === 'block' || $('ped').style.display === 'block' || $('ced').style.display === 'block' || $('bk').style.display === 'block' || $('calm').style.display === 'block' || $('cev').style.display === 'block' || $('calsel').style.display === 'block' || $('live').style.display === 'block' || $('det').style.display === 'block' || $('grp').style.display === 'block' || $('ged').style.display === 'block' || $('sed').style.display === 'block' || $('aed').style.display === 'block';
       var tried = null;
       try { tried = sessionStorage.getItem('ha_upd'); } catch (e) {}
       if (!open && tried !== m[1]) {
@@ -4892,7 +5050,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('tokreplace').addEventListener('click', replaceToken);
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
-  pagesLoad();
+  pagesLoad(); pagesBarDraw(); pageDragWire();
+  $('p_save').addEventListener('click', savePageEd);
+  $('p_cancel').addEventListener('click', function () { $('ped').style.display = 'none'; });
+  $('p_del').addEventListener('click', deletePageTap);
+  $('p_icon').addEventListener('input', function () { iconSearch('p_icon', 'ic_res4'); });
   ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice', 'statuesFreeze'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
       S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar' || k === 'timerBubble') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake' || k === 'statuesFreeze') ? parseInt(this.value, 10) : this.value);
@@ -5016,7 +5178,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         S.pages = [pageDefault()]; S.pageIndex = 0;
       }
       store('ha_page', '0');
-    saveAll(); applyLayout(); render();
+    saveAll(); applyLayout(); render(); renderCal(); pagesBarDraw();
   }
   $('bkbtn').addEventListener('click', function () {
     $('bk_t').value = JSON.stringify(backupData());
