@@ -281,12 +281,23 @@ with sync_playwright() as p:
         check('%s media card uses the %s layout with cover art' % (size, layout), card.count() == 1 and layout in card.get_attribute('class') and card.locator('.mca img').count() == 1)
         check('%s media card has a search button' % size, card.locator('.rb[title="Search"]').count() == 1)
         if size == '2x2': check('2x2 media card has a volume slider', card.locator('input[type=range]').count() == 1)
+        if size == '2x2': check('2x2 media card has a progress bar', card.locator('.mcp .mpx-fill').count() == 1)
         if size == '1x1':
             check('off player card shows no search (not Music Assistant)', pg.locator('.tile:has-text("Living room TV") .mpbtn:has-text("Search")').count() == 0)
             card.click(position={'x': 20, 'y': 100}); pg.wait_for_timeout(500)
             check('tapping a media card opens the media pop-up on it', pg.locator('#mpl').is_visible() and 'Golden Hour' in pg.locator('#mpl').inner_text())
         check('no script errors with %s media card' % size, not errs, errs)
         b.close()
+    # Glance media tile with a song (2026-12-11u): art behind the name, no controls, tap opens the pop-up
+    ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_layout': {'style': 'glance', 'cal': False}, 'ha_cards': {}}
+    b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(600)
+    tile = pg.locator('.tile.gl.mcard')
+    check('Glance media tile shows the cover art and no controls', tile.count() == 1 and tile.locator('.mca img').count() == 1 and tile.locator('button').count() == 0)
+    check('Glance media tile is a normal height', tile.bounding_box()['height'] > 90)
+    tile.click(); pg.wait_for_timeout(500)
+    check('tapping a Glance media tile opens the media pop-up', pg.locator('#mpl').is_visible())
+    check('no script errors with a Glance media tile', not errs, errs)
+    b.close()
     # editing on the dashboard itself (2026-12-11i): real cards with x and pencil, no Hidden cards, choices for grouped cards
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'light.bedroom': False, 'switch.coffee': False, 'lock.front': False, 'cover.blinds': False, 'scene.movie': False},
           'ha_groups': ['Box', 'Tiles'], 'ha_gcfg': {'Tiles': {'mode': 'tile'}}, 'ha_stacks': ['s1'], 'ha_scfg': {'s1': {'name': 'Side'}}, 'ha_layout': {'style': 'std', 'cal': False},

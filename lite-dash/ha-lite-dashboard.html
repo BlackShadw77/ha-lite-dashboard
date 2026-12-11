@@ -424,6 +424,9 @@ html.sf .gh{font-style:normal}
 .mcb .mcc .rb{width:44px;height:44px;border-radius:22px;font-size:22px;margin:0 6px}
 .mcb .mcc .rb.pri{width:58px;height:58px;border-radius:29px;font-size:28px}
 .mcb input[type=range]{margin-top:10px}
+.mcb .mcp{margin-top:10px}
+.mcb .mcp .mpx-times{font-size:11px}
+.tile.gl.mc1{display:block;min-height:110px}     /* Glance media tile with a song: the art fills it (children are absolutely placed) */
 .tile .np{font-size:.82em;margin-top:3px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile.wide .np,.tile.big .np{white-space:normal}
 .mpbtn{display:block;width:100%;margin-top:8px;padding:8px 0;font-size:14px}
@@ -1124,7 +1127,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11t';
+  var BUILD = '2026-12-11u';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1350,8 +1353,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!S.inGroup) { t.className += toyColourClass('', s.entity_id); }   // inside a group the group's colour applies
     var toggleable = !!cfg.a;
     var slOn = !!cd.slider && SL_DOM.indexOf(d) > -1 && s.state !== 'unavailable';
-    var on = isOn(s), mediaCard = d === 'media_player' && !gl && !std && mediaShowsSong(s);   // a playing card shows its cover art (mediaCardBody)
-    if (mediaCard) { t.className += ' mcard ' + (spanW <= 1 ? 'mc1' : (span.h > 1 ? 'mcb' : 'mcw')); }
+    var on = isOn(s), mediaCard = d === 'media_player' && !std && mediaShowsSong(s);   // a playing card shows its cover art (mediaCardBody)
+    if (mediaCard) { t.className += ' mcard ' + (gl || spanW <= 1 ? 'mc1' : (span.h > 1 ? 'mcb' : 'mcw')); }     // Glance: art behind the name, no controls
     else if (d !== 'scene' && d !== 'script' && d !== 'button' && d !== 'sensor' && d !== 'input_select' && d !== 'select' && d !== 'camera' && d !== 'todo') { t.className += on ? ' on' : ' off'; }
     if (s.state === 'unavailable') { t.className += ' off'; }
     if (!toggleable) { t.className += ' ro'; }
@@ -1361,6 +1364,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (act === 'heating' || (!act && s.state === 'heat')) { t.className += ' hot'; } else if (act === 'cooling' || (!act && s.state === 'cool')) { t.className += ' cold'; }
     }
     if (d === 'camera') { t.appendChild(camBox(s, gl)); if (gl) { t.className += ' camt'; } }
+    else if (gl && mediaCard) { mediaCardBody(t, s, 'one', true); }
     else if (gl) { glanceBody(t, s, cd); }
     else if (mediaCard) { mediaCardBody(t, s, spanW <= 1 ? 'one' : (span.h > 1 ? 'big' : 'wide')); }
     else if (S.layout.icons && !hd0) { t.appendChild(iconNode(iconFor(s))); }
@@ -1375,6 +1379,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (d === 'todo' && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openTd([s.entity_id]); } }); return t; }
     if (gl) {                                   // no controls on the card: tap acts, anything else opens the details pop-up
       if (d === 'camera') { if (s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openLive(s.entity_id, false); } }); } }
+      else if (d === 'media_player' && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openMpl(s.entity_id); } }); }
       else if (slOn) { t.addEventListener('click', function () { if (!S.noClick) { openSl(s.entity_id); } }); }
       else if (toggleable && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { tapCard(s); } }); }
       else { t.addEventListener('click', function () { if (!S.noClick) { openDet(s.entity_id); } }); }
@@ -2720,7 +2725,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return r;
   }
   // the card's body while a song shows. layout: 'one' (1 column), 'wide' (1 row, 2-3 columns), 'big' (2 rows)
-  function mediaCardBody(t, s, layout) {
+  function mediaCardBody(t, s, layout, noControls) {
     var a = s.attributes || {}, f = a.supported_features, url = mplPicUrl(a), playing = s.state === 'playing' || s.state === 'buffering';
     function has(bit) { return featHas(f, bit); }
     function svc(name) { call('media_player/' + name, { entity_id: s.entity_id }); }
@@ -2739,12 +2744,37 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var search = mediaSearchButton(s, true);
     if (search) { ctl.appendChild(search); }
     [].forEach.call(ctl.childNodes, function (b) { b.className = 'rb' + (b.className === 'pri' ? ' pri' : ''); });
-    if (layout === 'one') { t.appendChild(art); t.appendChild(info); t.appendChild(ctl); }
+    if (layout === 'one') { t.appendChild(art); t.appendChild(info); if (!noControls) { t.appendChild(ctl); } }
     else if (layout === 'wide') { var body = el('div', 'mcbody'); info.appendChild(ctl); body.appendChild(art); body.appendChild(info); t.appendChild(body); }
     else {
-      var top = el('div', 'mctop'); top.appendChild(art); top.appendChild(info); t.appendChild(top); t.appendChild(ctl);
+      var top = el('div', 'mctop'); top.appendChild(art); top.appendChild(info); t.appendChild(top);
+      if (a.media_duration) { t.appendChild(mediaCardProgressBar(s)); }
+      t.appendChild(ctl);
       if (has(MP.vol) && typeof a.volume_level === 'number') { t.appendChild(volumeSlider(s)); }
     }
+  }
+  function mediaCardProgressBar(s) {
+    var bar = el('div', 'mcp'), track = el('div', 'mpx-track'), fill = el('div', 'mpx-fill'), times = el('div', 'mpx-times');
+    bar.setAttribute('data-id', s.entity_id);
+    track.appendChild(fill); bar.appendChild(track);
+    times.appendChild(el('span', '', '')); times.appendChild(el('span', '', ''));
+    bar.appendChild(times);
+    mediaCardProgressTick(bar);
+    if (!S.mediaCardTimer && s.state === 'playing') { S.mediaCardTimer = setInterval(mediaCardProgressAll, 1000); }
+    return bar;
+  }
+  function mediaCardProgressTick(bar) {
+    var s = S.states[bar.getAttribute('data-id')], dur = s && (s.attributes || {}).media_duration, pos = s ? mplPosition(s) : null;
+    if (pos === null || !dur) { return false; }
+    bar.firstChild.firstChild.style.width = Math.round(pos / dur * 1000) / 10 + '%';
+    bar.lastChild.firstChild.textContent = mmss(pos); bar.lastChild.lastChild.textContent = mmss(dur);
+    return s.state === 'playing';
+  }
+  function mediaCardProgressAll() {                     // runs while a playing two-row media card is on the page, then stops itself
+    var bars = document.querySelectorAll('.mcp'), anyPlaying = false, i;
+    if (document.hidden) { return; }
+    for (i = 0; i < bars.length; i++) { if (mediaCardProgressTick(bars[i])) { anyPlaying = true; } }
+    if (!anyPlaying) { clearInterval(S.mediaCardTimer); S.mediaCardTimer = 0; }
   }
   function mediaControls(s) {
     var a = s.attributes || {}, f = a.supported_features, st = s.state, out = [], k;
