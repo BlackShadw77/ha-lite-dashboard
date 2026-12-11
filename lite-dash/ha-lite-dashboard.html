@@ -112,6 +112,7 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 .tile select{border:0;margin-top:6px;font-size:14px;padding:7px 26px 7px 8px;background-color:var(--panel2)}
 .tile.on select{background-color:rgba(36,26,5,.15);color:var(--ink)}
 .tile.wide{grid-column:span 2}
+.tile.w3{grid-column:span 3}     /* 3x1 and 3x2: .wide means 2 or more columns (1 row), .big means 2 rows */
 .tile .ml{font-size:11px;color:var(--muted);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .ml+select{margin-top:2px}
 .chips{margin-top:8px}
@@ -791,8 +792,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <input id="c_icon2" type="text" maxlength="60" autocapitalize="off" autocorrect="off">
     <div id="ic_res2"></div>
   </div>
-  <label for="c_wide">Size</label>
-  <select id="c_wide"><option value="0">Normal</option><option value="1">Wide (2 columns)</option><option value="2">Large (2 columns, 2 rows)</option><option value="3">Badge (a small pill above the cards)</option></select>
+  <label for="c_size">Size <small>(width × height, in columns and rows)</small></label>
+  <select id="c_size"><option value="1x1">1×1</option><option value="2x1">2×1</option><option value="3x1">3×1</option><option value="2x2">2×2</option><option value="3x2">3×2</option><option value="badge">Badge (a small pill above the cards)</option></select>
   <label class="cs" id="c_bname_w" style="display:none"><input type="checkbox" id="c_bname"> Hide the name</label>
   <label for="c_styling">Styling</label>
   <select id="c_styling"><option value="">Follow the master settings (Look)</option><option value="1">Custom for this card</option></select>
@@ -1052,7 +1053,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11n';
+  var BUILD = '2026-12-11o';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1272,9 +1273,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (gl) { t.className += ' gl'; t.setAttribute('data-id', s.entity_id); }
     if (mod) { t.className += ' mod'; }
     var hd0 = !gl && (d === 'vacuum' || d === 'climate');          // these two have a compact header with their main controls in it
-    var sz = cd.size || (cd.wide ? 'wide' : (d === 'camera' ? 'wide' : ''));
-    if (sz === 'badge') { sz = ''; }                                       // a badge shows as a normal card wherever makeTile draws it
-    if (sz && sz !== 'normal' && S.curCols > 1) { t.className += sz === 'big' ? ' big' : ' wide'; }
+    var span = cardSpan(s.entity_id), spanW = Math.min(span.w, S.curCols);  // never wider than the grid it sits in (screen or group)
+    if (spanW > 1) { t.className += span.h > 1 ? ' big' : ' wide'; if (spanW > 2) { t.className += ' w3'; } }
     else if (S.curCols > 1) { t.className += ' nar'; }                    // one narrow column: controls stack instead of sitting side by side
     var toggleable = !!cfg.a;
     var slOn = !!cd.slider && SL_DOM.indexOf(d) > -1 && s.state !== 'unavailable';
@@ -1403,6 +1403,28 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var c = card(id);
     if (c.size === 'badge') { return c.gname === 'hide'; }
     return (c.gname || S.layout.glname) === 'hide';
+  }
+  // card sizes are stored as 'WxH' (columns x rows) or 'badge'; no size = 1x1, except cameras, which default to 2x1
+  var CARD_SIZES = ['1x1', '2x1', '3x1', '2x2', '3x2'];
+  function cardSizeName(id) {
+    var c = S.cards[id] || {};
+    if (c.size === 'badge' || CARD_SIZES.indexOf(c.size) > -1) { return c.size; }
+    return domainOf(id) === 'camera' ? '2x1' : '1x1';
+  }
+  function cardSpan(id) {                               // { w, h } in columns and rows; a badge counts as 1x1 wherever makeTile draws it
+    var name = cardSizeName(id);
+    if (name === 'badge') { return { w: 1, h: 1 }; }
+    return { w: parseInt(name.charAt(0), 10), h: parseInt(name.charAt(2), 10) };
+  }
+  function convertOldSizes(cards) {                     // builds before 2026-12-11o: normal / wide / big, and the even older wide flag
+    var OLD = { normal: '1x1', wide: '2x1', big: '2x2' };
+    Object.keys(cards || {}).forEach(function (id) {
+      var c = cards[id];
+      if (!c || typeof c !== 'object') { return; }
+      if (OLD[c.size]) { c.size = OLD[c.size]; }
+      if (c.wide) { if (!c.size) { c.size = '2x1'; } delete c.wide; }
+    });
+    return cards || {};
   }
   function isBadge(id) { var c = S.cards[id]; return !!c && c.size === 'badge'; }
   function stackOf(id) { var c = S.cards[id]; return c && c.size !== 'badge' && c.stack && S.stacks.indexOf(c.stack) > -1 ? c.stack : ''; }
@@ -1820,7 +1842,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function pagesLoad() {                                // from ha_pages, or converted once from the older separate records
     var pages = loadJ('ha_pages', null);
-    S.cards = loadJ('ha_cards', {});
+    S.cards = convertOldSizes(loadJ('ha_cards', {}));
     if (pages && pages.length) {
       S.pages = pages;
       S.pageIndex = Math.max(0, Math.min(pages.length - 1, parseInt(store('ha_page'), 10) || 0));
@@ -2001,7 +2023,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.editId = id;
     $('c_title').textContent = nameOf(s); showSrc(id);
     $('c_name').value = c.name || ''; $('c_icon').value = c.icon || '';
-    $('c_wide').value = c.size === 'badge' ? '3' : c.size === 'big' ? '2' : (c.size === 'wide' || c.wide || (d === 'camera' && !c.size)) ? '1' : '0'; $('c_modes').value = c.modes || '';
+    $('c_size').value = cardSizeName(id); $('c_modes').value = c.modes || '';
     $('c_remove').style.display = isHidden(id) ? 'none' : 'block';
     fillGroups(groupOf(id));
     fillStackSelect($('c_stack'), stackOf(id)); updSizeOpts();
@@ -2038,7 +2060,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // choosing Badge: the Stack option hides and clears (a badge can't sit in a stack on its own),
   // and "Hide the name" shows in place of Custom's "Name in Glance style" (both are the card's gname)
   function updSizeOpts() {
-    var badge = $('c_wide').value === '3';
+    var badge = $('c_size').value === 'badge';
     if (badge) { $('c_stack').value = ''; }
     $('c_swrap').style.display = S.stacks.length && !badge ? 'block' : 'none';
     $('c_bname_w').style.display = badge ? 'block' : 'none';
@@ -2046,7 +2068,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   // Styling: cards follow the master (Look) settings unless Custom is chosen; the custom options only show then
   function updCust() {
-    var on = $('c_styling').value === '1', g = ($('c_style').value || S.layout.style) === 'glance' && $('c_wide').value !== '3';
+    var on = $('c_styling').value === '1', g = ($('c_style').value || S.layout.style) === 'glance' && $('c_size').value !== 'badge';
     $('c_cust').style.display = on ? 'block' : 'none';
     $('c_gname').style.display = g ? 'block' : 'none'; $('c_gname_l').style.display = g ? 'block' : 'none';
   }
@@ -2057,7 +2079,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (ic) { c.icon = ic; }
     var ic2 = $('c_icon2').value.replace(/\s+/g, '');
     if (ic2 && STATEFUL.indexOf(domainOf(id)) > -1) { c.iconOff = ic2; }
-    if ($('c_wide').value === '1') { c.size = 'wide'; } else if ($('c_wide').value === '2') { c.size = 'big'; } else if ($('c_wide').value === '3') { c.size = 'badge'; } else if ($('c_wide').value === '0' && domainOf(id) === 'camera') { c.size = 'normal'; }
+    var size = $('c_size').value;
+    if (size !== '1x1' || domainOf(id) === 'camera') { c.size = size; }   // 1x1 is the default, except for cameras (2x1)
     var cust = $('c_styling').value === '1';
     if (cust && $('c_modes').value) { c.modes = $('c_modes').value; }
     if ($('c_sl').value === '1' && SL_DOM.indexOf(domainOf(id)) > -1) { c.slider = 1; }
@@ -2158,7 +2181,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var c = S.cam[id] || (S.cam[id] = {});
     if (c.busy) { return; }
     c.busy = true;
-    fetchBlob(id, card(id).size === 'big' ? 960 : 640, function (u) {
+    fetchBlob(id, cardSpan(id).w > 2 || cardSpan(id).h > 1 ? 960 : 640, function (u) {
       c.busy = false;
       if (!u) { return; }
       var pre = new Image();
@@ -5505,7 +5528,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.rstArm = false; clearTimeout(S.rstT); b.textContent = 'Reset layout';
     S.layout = defLayout(); saveAll(); applyLayout(); render();
   });
-  $('c_wide').addEventListener('change', updSizeOpts);
+  $('c_size').addEventListener('change', updSizeOpts);
   $('c_group').addEventListener('change', function () { var n = this.value === '__new'; $('c_gnew').style.display = n ? 'block' : 'none'; if (n) { $('c_gnew').focus(); } });
   $('c_save').addEventListener('click', saveCard);
   $('c_cancel').addEventListener('click', function () { $('ced').style.display = 'none'; });
@@ -5521,7 +5544,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!o || typeof o !== 'object') { throw new Error('not a backup'); }
     S.layout = defLayout();
       for (k in (o.layout || {})) { S.layout[k] = o.layout[k]; }
-      S.cards = o.cards || {};
+      S.cards = convertOldSizes(o.cards || {});
       if (o.pages && o.pages.length) {
         S.pages = o.pages; S.pageIndex = 0; pageUnpack(S.pages[0]);
       } else {                                         // from a build before pages: it becomes page 1
