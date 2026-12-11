@@ -251,6 +251,8 @@ html.sf .gh{font-style:normal}
 #gh{font-size:12px;color:var(--muted);border:1px solid var(--panel2);border-radius:12px;padding:3px 4px 3px 10px;margin-right:8px;text-decoration:none;white-space:nowrap}
 #gh b{font-weight:400;margin-left:4px;padding:0 6px;font-size:15px}
 .modal #ghinst{margin:0 0 12px}
+#ghline{margin:6px 0 0;font-size:13px;color:var(--muted)}
+#ghcheck{color:var(--text);text-decoration:underline;margin-right:8px}
 .modal #ghinst_msg{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
 #ghinst_btn.armed{background:#e5604d;color:#fff}
 .modal #gh2{display:inline-block;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--ink);background:var(--on);border-radius:14px;padding:5px 12px;text-decoration:none}
@@ -727,6 +729,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <p><button class="btn" id="reload" style="margin-left:0">Reload latest version</button> <span id="bld"></span></p>
   <label for="updch">Update channel</label>
   <select id="updch"><option value="stable">Stable</option><option value="beta">Beta (testing builds)</option></select>
+  <p id="ghline"><a href="#" id="ghcheck">Check now</a><span id="ghstat"></span></p>
   <p id="ghfail" style="display:none"></p>
   <div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn go" id="save">Save</button></div>
 </div></div>
@@ -976,7 +979,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11a';
+  var BUILD = '2026-12-11b';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -4503,6 +4506,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function showGh() {
     var v = S.ghNew, a = $('gh'), b = $('gh2'), link = releasePageUrl();
     var f = $('ghfail'); f.textContent = S.ghErr || ''; f.style.display = S.ghErr ? 'block' : 'none';
+    $('ghstat').textContent = ghStatusText();
     showInstall();
     if (!v) { a.style.display = 'none'; b.style.display = 'none'; return; }
     var tip = (updateChannel() === 'beta' ? 'Latest beta build ' : 'Latest build ') + v + ' (this page is ' + BUILD + ')';
@@ -4511,11 +4515,21 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     a.style.display = store('ha_gh_skip') === v ? 'none' : 'inline-block';   // header pill can be dismissed
     b.style.display = 'inline-block';                                         // the popup pill always shows
   }
+  // one line under Update channel saying what the last check found, so "no pill" can be told apart from "not checked"
+  function ghStatusText() {
+    var latest = S.ghLatest, kind = updateChannel() === 'beta' ? 'beta' : 'stable';
+    if (S.ghBusy) { return 'Checking GitHub\u2026'; }
+    if (S.ghErr || !latest) { return ''; }
+    if (latest === BUILD) { return 'Up to date: latest ' + kind + ' is ' + latest + '.'; }
+    if (latest > BUILD) { return 'Newer ' + kind + ' build: ' + latest + '.'; }
+    return 'Latest ' + kind + ' is ' + latest + ', older than this page.';
+  }
   function checkRepo() {
     if (!CONFIG.updateRepo || S.ghBusy) { return; }
     S.ghBusy = true; S.ghT = new Date().getTime();
     var channel = updateChannel();
-    var apiUrl = 'https://api.github.com/repos/' + CONFIG.updateRepo + '/releases/' + (channel === 'beta' ? 'tags/beta' : 'latest');
+    var apiUrl = 'https://api.github.com/repos/' + CONFIG.updateRepo + '/releases/' + (channel === 'beta' ? 'tags/beta' : 'latest') + '?t=' + S.ghT;
+    $('ghstat').textContent = ghStatusText();
     // Plain public GET: no token, cookies or login are sent to GitHub.
     fetch(apiUrl, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
       if (!r.ok) { var e = new Error('http'); e.status = r.status; throw e; }
@@ -4536,6 +4550,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       else if (e && e.status === 403) { why = 'GitHub is limiting checks from this network, try again in an hour.'; }
       else if (e && e.status) { why = 'GitHub answered HTTP ' + e.status + '.'; }
       S.ghErr = 'Couldn\u2019t check GitHub for updates: ' + why;
+      S.ghNew = ''; S.ghLatest = '';                    // don't keep offering a build the last check can't vouch for
       showGh();
     });
   }
@@ -4711,6 +4726,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   setInterval(loadForecast, 30 * 60 * 1000);
   $('reload').addEventListener('click', function () { goLatest(); });
   $('ghinst_btn').addEventListener('click', installTap);
+  $('ghcheck').addEventListener('click', function (e) { e.preventDefault(); S.ghErr = ''; checkRepo(); });
   $('updch').addEventListener('change', function () {
     store('ha_upd_channel', this.value);
     S.ghNew = ''; S.ghLatest = ''; S.ghErr = ''; S.ghBusy = false; installDisarm(); $('ghinst_msg').textContent = ''; showGh(); checkRepo();

@@ -1,6 +1,6 @@
 # Publishes the files in lite-dash/ as a GitHub release whenever the build number changes.
 #   main -> a normal release tagged with the build number (e.g. 2026-12-10f), marked "latest".
-#   beta -> one rolling pre-release tagged "beta", replaced each time beta gets a new build.
+#   beta -> one rolling pre-release tagged "beta", updated in place each time beta gets a new build.
 # Each release carries the four files on their own (for the one-tap install) and lite-dash.zip
 # (the whole folder, for copying by hand).
 name: Release
@@ -55,12 +55,20 @@ jobs:
         env:
           BUILD: ${{ steps.build.outputs.number }}
         run: |
-          current=$(gh release view beta --json name --jq .name 2> /dev/null || true)
+          files="lite-dash/ha-lite-dashboard.html lite-dash/lite-dash.ico lite-dash/lite-dash.png lite-dash/lite-dash-timer.mp3 lite-dash.zip"
+          notes="Testing build $BUILD from the beta branch. It may have bugs; switch the dashboard's Update channel back to Stable to leave."
+          if ! gh release view beta > /dev/null 2>&1; then
+            gh release create beta --target "$GITHUB_SHA" --title "Beta $BUILD" --prerelease --notes "$notes" $files
+            exit 0
+          fi
+          current=$(gh release view beta --json name --jq .name)
           if [ "$current" = "Beta $BUILD" ]; then
             echo "The beta release is already $BUILD, nothing to do."
             exit 0
           fi
-          gh release delete beta --yes --cleanup-tag 2> /dev/null || true
-          gh release create beta --target "$GITHUB_SHA" --title "Beta $BUILD" --prerelease \
-            --notes "Testing build $BUILD from the beta branch. It may have bugs; switch the dashboard's Update channel back to Stable to leave." \
-            lite-dash/ha-lite-dashboard.html lite-dash/lite-dash.ico lite-dash/lite-dash.png lite-dash/lite-dash-timer.mp3 lite-dash.zip
+          # Update in place so the release never disappears: files first, then the tag, then the title.
+          # The dashboard reads the build from the title, so it only offers the new build once its files are up.
+          gh release upload beta --clobber $files
+          git tag -f beta "$GITHUB_SHA"
+          git push -f origin refs/tags/beta
+          gh release edit beta --title "Beta $BUILD" --notes "$notes" --prerelease
