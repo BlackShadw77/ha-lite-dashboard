@@ -312,6 +312,28 @@ with sync_playwright() as p:
         b.close()
     check('1-row cameras are the same height at 2 and 3 wide', heights['2x1'] == heights['3x1'], heights)
     check('a 2-row camera is two rows tall', heights['2x2'] == heights['2x1'] * 2 + 10, heights)
+    # 3x2 spans 3 columns and 2 rows (2026-12-11w: .big later in the file used to win and make it 2 wide)
+    ls = {'ha_defhid': '1', 'ha_hidden': {'switch.coffee': False}, 'ha_layout': {'style': 'std', 'cal': False}, 'ha_cards': {'switch.coffee': {'size': '3x2'}}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    spans = pg.evaluate("function(){var t=document.querySelector('#grid .tile.big');var c=getComputedStyle(t);return [c.gridColumnStart,c.gridRowStart];}")
+    check('3x2 card spans 3 columns and 2 rows', spans == ['span 3', 'span 2'], spans)
+    b.close()
+    # What's new (2026-12-11w): after an update, not on a new device, never in the Backyard theme
+    for name, extra, expect in [('after an update', {'ha_seen_build': '2026-12-11t'}, True), ('on a new device', {'ha_seen_build': None}, False),
+                                ('in the Backyard theme', {'ha_seen_build': '2026-12-11t', 'ha_layout': {'style': 'std', 'cal': False, 'theme': 'yard'}}, False)]:
+        ls = {'ha_defhid': '1', 'ha_hidden': {'switch.coffee': False}, 'ha_layout': {'style': 'std', 'cal': False}}
+        ls.update(extra)
+        if extra.get('ha_seen_build', '') is None:
+            ls.pop('ha_seen_build'); ls.pop('ha_layout'); ls['ha_seen_build'] = ''
+        b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(400)
+        shown = pg.locator('#wn').is_visible()
+        check('What\'s new %s %s' % ('shows' if expect else 'stays hidden', name), shown == expect, shown)
+        if expect:
+            items = pg.locator('#wn_l li').count()
+            check('What\'s new lists only builds newer than the last one seen', items == 3, items)
+            pg.locator('#wn_close').click()
+        check('no script errors with What\'s new %s' % name, not errs, errs)
+        b.close()
     # editing on the dashboard itself (2026-12-11i): real cards with x and pencil, no Hidden cards, choices for grouped cards
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'light.bedroom': False, 'switch.coffee': False, 'lock.front': False, 'cover.blinds': False, 'scene.movie': False},
           'ha_groups': ['Box', 'Tiles'], 'ha_gcfg': {'Tiles': {'mode': 'tile'}}, 'ha_stacks': ['s1'], 'ha_scfg': {'s1': {'name': 'Side'}}, 'ha_layout': {'style': 'std', 'cal': False},
