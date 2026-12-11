@@ -98,14 +98,12 @@ The top of the HTML file has a `CONFIG` block with defaults, including:
 
 | Setting | What it does |
 |---|---|
-| `hideByDefault` | Cards stay hidden until chosen in Edit mode. |
-| `allTabExclude` | Domains to leave out of the **All** tab. |
 | `mdiCss` | Where the Material Design Icons font loads from (a CDN by default). |
 | `updateRepo` | The GitHub repository the update check reads releases from (`''` turns it off). |
 
 ## Troubleshooting
 
-- **A card is missing.** Everything is hidden by default; open Edit mode and show it.
+- **A card is missing.** A card only shows on the pages it was added to; open Edit mode and show it.
 - **No icons, only emoji.** The icon font didn't load. Self-host it with `mdiCss`.
 - **"Couldn't check GitHub for updates"** is harmless: the tablet couldn't reach GitHub.
 - **"Couldn't read the saved layouts"** means Home Assistant couldn't be reached or refused; the message says why.
