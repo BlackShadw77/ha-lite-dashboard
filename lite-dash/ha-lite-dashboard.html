@@ -404,7 +404,15 @@ body.hasbar #bub{bottom:calc(88px + constant(safe-area-inset-bottom));bottom:cal
 .timers-row.paused .timers-left{color:var(--muted)}
 .timers-row .btn,.timers-quick .btn{margin:0 6px 6px 0}
 .timers-row .btn.armed{background:#e5604d;color:#fff}
-#timers_value{font-size:44px;font-weight:600;text-align:center;margin:10px 0}
+.timers-wheels{text-align:center;white-space:nowrap;margin:10px 0 12px}
+.timers-wheel-col{display:inline-block;vertical-align:top;margin:0 6px;font-size:13px;color:var(--muted)}
+.timers-wheel-frame{position:relative;width:76px;height:120px;margin-bottom:4px;border-radius:12px;background:var(--panel2);overflow:hidden}
+.timers-wheel{height:120px;overflow-y:scroll;-webkit-overflow-scrolling:touch;-webkit-scroll-snap-type:y mandatory;scroll-snap-type:y mandatory;scrollbar-width:none}
+.timers-wheel::-webkit-scrollbar{display:none}
+.timers-wheel div{height:40px;line-height:40px;font-size:26px;text-align:center;color:var(--muted);scroll-snap-align:center}
+.timers-wheel div.sel{color:var(--text);font-weight:600}
+.timers-wheel-band{position:absolute;left:6px;right:6px;top:40px;height:38px;border-top:1px solid var(--muted);border-bottom:1px solid var(--muted);pointer-events:none}
+#timers_start[disabled]{opacity:.4}
 .timers-quick{text-align:center}
 #timers_speaker_wrap{text-align:center;margin:8px 0 0}
 #timers_speaker{width:auto;margin-right:8px}
@@ -935,9 +943,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div class="ch"><b>Timers</b><button class="btn go" id="timers_close">Close</button></div>
   <div id="timers_running"></div>
   <div id="timers_setter">
-    <div id="timers_value">5:00</div>
+    <div class="timers-wheels" id="timers_wheels"></div>
     <div class="timers-quick" id="timers_quick"></div>
-    <div class="timers-quick" id="timers_adjust"></div>
     <label id="timers_speaker_wrap"><input type="checkbox" id="timers_speaker">Play on <span id="timers_speaker_name"></span></label>
     <div class="row"><button class="btn go" id="timers_start">Start</button></div>
   </div>
@@ -981,7 +988,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11c';
+  var BUILD = '2026-12-11d';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -2932,7 +2939,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
      timersList() gives one plain object per slot: { key, name, isHelper, state: idle | active | paused, endsAt, remainingMs }.
      While any timer runs, a one-second tick (S.timersTick) only rewrites the time texts in the bubble and the pop-up. */
   var TIMERS_MAX = 3;
-  var TIMERS_QUICK_MINUTES = [1, 5, 10, 15, 30];
+  var TIMERS_QUICK_MINUTES = [5, 15, 30];
+  var TIMERS_WHEEL_ROW_PX = 40;                          // must match .timers-wheel div height
+  var TIMERS_MIN_MS = 10000, TIMERS_MAX_MS = 24 * 3600000 - 1000;
   S.timersLocal = loadJ('ha_timers_local', []);         // this device's own timers (not part of the layout)
   S.timersSetMs = 5 * 60000;                             // the time shown in the pop-up's setter
   S.timersFired = {};                                    // key + end time of timers already announced as done
@@ -3093,7 +3102,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function timersDraw(force) {
     var list = timersList(), running = timersRunning(), box = $('timers_running'), free = list.filter(function (t) { return t.state === 'idle'; }).length;
     var sig = running.map(function (t) { return t.key + t.state + t.endsAt + t.remainingMs; }).join(',') + '|' + free + '|' + (S.timersArm || '');
+    var setterWasHidden = $('timers_setter').style.display === 'none';
     $('timers_setter').style.display = free ? '' : 'none';
+    if (free && setterWasHidden && $('timers_quick').childNodes.length) { timersWheelsShow(); }   // hidden wheels lose their scroll place
     if (!free) { $('timers_msg').textContent = 'All ' + list.length + ' timers are running.'; }
     else if (/^All /.test($('timers_msg').textContent)) { $('timers_msg').textContent = ''; }
     if (!force && sig === S.timersSig) { return; }
@@ -3110,20 +3121,75 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       box.appendChild(row);
     });
   }
+  // Spin wheels for hours, minutes and seconds. Each wheel is a scrolling list that snaps to a row;
+  // the row in the middle band is the value. No wrapping round.
+  var TIMERS_WHEEL_PARTS = [['hours', 24, 3600000, 'h'], ['minutes', 60, 60000, 'min'], ['seconds', 60, 1000, 's']];
+  function timersWheelValues(ms) {
+    var totalSeconds = Math.round(ms / 1000);
+    return { hours: Math.floor(totalSeconds / 3600), minutes: Math.floor(totalSeconds / 60) % 60, seconds: totalSeconds % 60 };
+  }
+  function timersWheelsBuild() {
+    var holder = $('timers_wheels');
+    TIMERS_WHEEL_PARTS.forEach(function (part) {
+      var column = el('div', 'timers-wheel-col'), frame = el('div', 'timers-wheel-frame'), wheel = el('div', 'timers-wheel');
+      wheel.id = 'timers_wheel_' + part[0];
+      wheel.appendChild(el('div', '', ''));                  // spacer so the first number can sit in the middle
+      for (var number = 0; number < part[1]; number++) {
+        var row = el('div', '', number < 10 ? '0' + number : String(number));
+        row.setAttribute('data-value', number);
+        wheel.appendChild(row);
+      }
+      wheel.appendChild(el('div', '', ''));                  // spacer for the last number
+      wheel.addEventListener('scroll', function () {
+        clearTimeout(wheel.settleTimer);
+        wheel.settleTimer = setTimeout(function () { timersWheelSettled(wheel); }, 120);
+      });
+      wheel.addEventListener('click', function (e) {         // a tap on a number turns the wheel to it
+        var value = e.target.getAttribute('data-value');
+        if (value !== null) { timersWheelTurn(wheel, parseInt(value, 10)); timersWheelSettled(wheel); }
+      });
+      frame.appendChild(wheel); frame.appendChild(el('div', 'timers-wheel-band', ''));
+      column.appendChild(frame); column.appendChild(el('div', '', part[3]));
+      holder.appendChild(column);
+    });
+  }
+  function timersWheelTurn(wheel, value) { wheel.scrollTop = value * TIMERS_WHEEL_ROW_PX; }
+  function timersWheelValue(wheel) {
+    var count = wheel.childNodes.length - 2;
+    return Math.max(0, Math.min(count - 1, Math.round(wheel.scrollTop / TIMERS_WHEEL_ROW_PX)));
+  }
+  function timersWheelSettled(wheel) {                   // after scrolling stops: line up exactly and read the time
+    var value = timersWheelValue(wheel);
+    if (Math.abs(wheel.scrollTop - value * TIMERS_WHEEL_ROW_PX) > 1) { timersWheelTurn(wheel, value); }
+    var totalMs = 0;
+    TIMERS_WHEEL_PARTS.forEach(function (part) { totalMs += timersWheelValue($('timers_wheel_' + part[0])) * part[2]; });
+    S.timersSetMs = Math.min(TIMERS_MAX_MS, totalMs);
+    timersWheelsMark();
+  }
+  function timersWheelsMark() {                          // highlight the chosen numbers; Start is off under 10 seconds
+    var values = timersWheelValues(S.timersSetMs);
+    TIMERS_WHEEL_PARTS.forEach(function (part) {
+      var rows = $('timers_wheel_' + part[0]).childNodes;
+      for (var index = 1; index < rows.length - 1; index++) { rows[index].className = index - 1 === values[part[0]] ? 'sel' : ''; }
+    });
+    $('timers_start').disabled = S.timersSetMs < TIMERS_MIN_MS;
+  }
+  function timersWheelsShow() {                          // turn every wheel to S.timersSetMs (the pop-up must be visible)
+    var values = timersWheelValues(S.timersSetMs);
+    TIMERS_WHEEL_PARTS.forEach(function (part) { timersWheelTurn($('timers_wheel_' + part[0]), values[part[0]]); });
+    timersWheelsMark();
+  }
   function timersDrawSetter() {
-    var quick = $('timers_quick'), adjust = $('timers_adjust');
-    $('timers_value').textContent = timersClock(S.timersSetMs);
+    var quick = $('timers_quick');
     $('timers_speaker_wrap').style.display = S.layout.timerSpeaker && S.states[S.layout.timerSpeaker] ? '' : 'none';
     $('timers_speaker_name').textContent = S.layout.timerSpeaker && S.states[S.layout.timerSpeaker] ? nameOf(S.states[S.layout.timerSpeaker]) : '';
-    if (quick.childNodes.length) { return; }               // the buttons are made once
-    TIMERS_QUICK_MINUTES.forEach(function (minutes) {
-      var b = el('button', 'btn', minutes + ' min'); b.addEventListener('click', function () { S.timersSetMs = minutes * 60000; timersDrawSetter(); }); quick.appendChild(b);
-    });
-    [['− 1 min', -60000], ['+ 1 min', 60000], ['− 10 s', -10000], ['+ 10 s', 10000]].forEach(function (x) {
-      var b = el('button', 'btn', x[0]);
-      b.addEventListener('click', function () { S.timersSetMs = Math.min(24 * 3600000 - 1000, Math.max(10000, S.timersSetMs + x[1])); timersDrawSetter(); });
-      adjust.appendChild(b);
-    });
+    if (!quick.childNodes.length) {                        // the wheels and preset buttons are made once
+      timersWheelsBuild();
+      TIMERS_QUICK_MINUTES.forEach(function (minutes) {
+        var b = el('button', 'btn', minutes + ' min'); b.addEventListener('click', function () { S.timersSetMs = minutes * 60000; timersWheelsShow(); }); quick.appendChild(b);
+      });
+    }
+    timersWheelsShow();
   }
   function timersHelperCall(service, data) {             // like call(), but says what went wrong in the pop-up
     return api('POST', '/api/services/timer/' + service, data).then(function () { setTimeout(poll, 400); })
@@ -3132,7 +3198,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function timersLocalIndex(t) { return parseInt(t.key.replace('local', ''), 10); }
   function timersStartTap() {
     var free = timersList().filter(function (t) { return t.state === 'idle'; })[0], ms = S.timersSetMs;
-    if (!free) { return; }
+    if (!free || ms < TIMERS_MIN_MS) { return; }
     $('timers_msg').textContent = '';
     timersSoundUnlock();                                   // this tap lets iOS play the beep later
     if (S.layout.timerSpeaker && $('timers_speaker').checked) { S.timersSpeakerFor[free.key] = true; } else { delete S.timersSpeakerFor[free.key]; }
