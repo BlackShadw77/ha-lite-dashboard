@@ -15,6 +15,7 @@ A single-file HTML dashboard for Home Assistant (`lite-dash/ha-lite-dashboard.ht
 ## Technical rules
 - iOS 12 safe: ES5 only (`var`, `function`; no arrow functions, `let`/`const`, template strings, `?.`, `??`, spread), no flex `gap`, no `aspect-ratio`, no `inset`. Use `-webkit-` prefixes where the file already does.
 - Bump `var BUILD = '...'` on every change; it must sort higher as text than the previous build. Build numbers are date-based (`2026-12-04a`, next `2026-12-04b`).
+- Add one short, plain line for the people using the panel to the top of `WHATS_NEW` (next to `BUILD`) for each build they would notice; keep about 30 entries. Fixes can share a line with the next feature.
 - Before adding a top-level `var` or `function`, search the script for the name. A duplicate `var MP` once removed every media player's controls.
 - No browser dialogs (`alert/confirm/prompt`); use in-page pop-ups. Destructive buttons take two taps.
 - Keep it light for the A7 chip: no always-running animation, redraw only when something visible changed.

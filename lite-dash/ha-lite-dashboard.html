@@ -112,7 +112,7 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 .tile select{border:0;margin-top:6px;font-size:14px;padding:7px 26px 7px 8px;background-color:var(--panel2)}
 .tile.on select{background-color:rgba(36,26,5,.15);color:var(--ink)}
 .tile.wide{grid-column:span 2}
-.tile.w3{grid-column:span 3}     /* 3x1 and 3x2: .wide means 2 or more columns (1 row), .big means 2 rows */
+.tile.w3,.tile.big.w3{grid-column:span 3}     /* .big.w3 because .big (later in the file) sets span 2; 3x1 and 3x2: .wide means 2 or more columns (1 row), .big means 2 rows */
 .tile .ml{font-size:11px;color:var(--muted);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .ml+select{margin-top:2px}
 .chips{margin-top:8px}
@@ -427,6 +427,10 @@ html.sf .gh{font-style:normal}
 .mcb .mcp{margin-top:10px}
 .mcb .mcp .mpx-times{font-size:11px}
 .tile.gl.mc1{display:block;min-height:110px}     /* Glance media tile with a song: the art fills it (children are absolutely placed) */
+#wn_l{margin:0;padding:0;list-style:none;max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch}
+#wn_l li{padding:8px 0;border-bottom:1px solid var(--panel2);line-height:1.35}
+#wn_l li:last-child{border-bottom:0}
+#wn_l small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
 .tile .np{font-size:.82em;margin-top:3px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile.wide .np,.tile.big .np{white-space:normal}
 .mpbtn{display:block;width:100%;margin-top:8px;padding:8px 0;font-size:14px}
@@ -595,10 +599,18 @@ body.haspagebar.hasbar{padding-bottom:170px}
 .mpx-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:12px;background:var(--text)}
 .mpx-more{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:14px}
 .mpx-more .btn{margin:0 8px 8px 0}
+.mpx-more .btn.ico{font-size:20px;padding:6px 12px;line-height:1}
+#mvq_l .mvqp{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;width:100%;margin:0 0 8px;padding:10px 12px;text-align:left;border:0;border-radius:12px;background:var(--panel2);color:var(--text);font:inherit;-webkit-appearance:none}
+#mvq_l .mvqp .ic{font-size:24px;line-height:1;width:36px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
+#mvq_l .mvqp>div:last-child{min-width:0}
+#mvq_l .mvqp span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mvq_l .mvqp small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mvq_l .mvqp.sel{box-shadow:inset 0 0 0 2px var(--on)}
+#mvq_c p{margin:6px 0 10px;font-size:16px}
 .mpx-more select{width:auto;margin:0 8px 8px 0}
 #mpl .mqn{margin:10px 0 0}
 /* Music Assistant search */
-#ms{z-index:11}
+#ms,#mvq{z-index:11}     /* opened from the media pop-up (z-index 10), so they sit above it */
 #ms .msr{display:-webkit-box;display:-webkit-flex;display:flex;margin:4px 0 8px}
 #ms .msr input{-webkit-box-flex:1;-webkit-flex:1;flex:1;width:auto;margin-right:8px}
 #ms .tab{display:inline-block;margin:0 6px 6px 0}
@@ -805,7 +817,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <p id="tokline" style="display:none"><span id="toksaved"></span> <button class="btn" id="tokreplace">Replace token</button></p>
   <input id="tok" type="text" autocapitalize="off" autocorrect="off" placeholder="Paste token">
   <p>Create a token in Home Assistant under your profile &rarr; Security. Leave the address blank if this page is served from Home Assistant itself.</p>
-  <p><button class="btn" id="reload" style="margin-left:0">Reload latest version</button> <span id="bld"></span></p>
+  <p><button class="btn" id="reload" style="margin-left:0">Reload latest version</button> <button class="btn" id="wn_open">What’s new</button> <span id="bld"></span></p>
   <label for="updch">Update channel</label>
   <select id="updch"><option value="stable">Stable</option><option value="beta">Beta (testing builds)</option></select>
   <p id="ghline"><a href="#" id="ghcheck">Check now</a><span id="ghstat"></span></p>
@@ -941,6 +953,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <p>Choose which calendars appear on the dashboard.</p>
   <div id="calsel_l"></div>
   <div class="row"><button class="btn go" id="calsel_done">Done</button></div>
+</div></div>
+<div id="wn" class="modal"><div class="box">
+  <h2>What’s new</h2>
+  <ul id="wn_l"></ul>
+  <div class="row"><button class="btn go" id="wn_close">Close</button></div>
 </div></div>
 <div id="xm" class="modal"><div class="box">
   <h2 id="xm_t"></h2>
@@ -1079,6 +1096,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div class="ch"><div id="mpl_tabs" class="mpx-tabs"></div><button class="btn go" id="mpl_close">Close</button></div>
   <div id="mpl_b"></div>
 </div></div>
+<div id="mvq" class="modal"><div class="box">
+  <div class="ch"><b id="mvq_t">Move the queue to…</b><button class="btn go" id="mvq_close">Close</button></div>
+  <div id="mvq_l"></div>
+  <div id="mvq_c" style="display:none"><p id="mvq_q"></p>
+    <div class="row"><button class="btn" id="mvq_no">Leave them be</button><button class="btn go" id="mvq_yes">Move it</button></div></div>
+  <p class="evl" id="mvq_m"></p>
+</div></div>
 <div id="ms" class="modal"><div class="box wide">
   <div class="ch"><b id="ms_t">Search</b><button class="btn go" id="ms_close">Close</button></div>
   <div class="msr"><input id="ms_q" type="search" placeholder="Song, artist, album or playlist" autocapitalize="off" autocorrect="off"><button class="btn go" id="ms_go">Search</button></div>
@@ -1135,7 +1159,24 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11v';
+  var BUILD = '2026-12-11x';
+  /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
+     After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
+     Not on a device that was just set up, and never in the Backyard (kids) theme. */
+  var WHATS_NEW = [
+    ['2026-12-11x', 'Move what\u2019s playing to another Music Assistant speaker: tap the speakers button in the player pop-up.'],
+    ['2026-12-11w', '3\u00D72 cards are 3 columns wide again. And this pop-up, which lists what changed after each update (also under Settings > Connection).'],
+    ['2026-12-11v', 'Camera cards follow their size: one row or two rows tall. They show the whole picture; tick \u201CFill the frame\u201D in a camera\u2019s settings to crop it to the card instead.'],
+    ['2026-12-11u', '2-row media cards have a progress bar, and Glance media tiles show the album art.'],
+    ['2026-12-11t', 'Media cards show the album art with round controls, laid out to suit the card\u2019s size. Tap a media card to open its player. Music Assistant players get a search button.'],
+    ['2026-12-11s', 'Badges are one line again in the Backyard theme.'],
+    ['2026-12-11r', 'New Backyard (kids) theme: a sunny sky, bunting, bright toy-box colours and bigger buttons. Pick it in Settings > Look.'],
+    ['2026-12-11o', 'More card sizes: 1\u00D71, 2\u00D71, 3\u00D71, 2\u00D72 and 3\u00D72. A card is never wider than the screen or group it sits in.'],
+    ['2026-12-11n', 'Text on 2\u00D72 cards is the right size again.'],
+    ['2026-12-11m', 'Settings has its own pop-up with tabs: Connection, Look, Cameras, Night dimming and Backup.'],
+    ['2026-12-11k', 'Edit right on the dashboard: \u00D7 takes a card off, \u270E opens its settings, press and hold to move it, and + Add for new cards, groups and stacks.']
+  ];
+  var LAYOUT_SAVED_BEFORE_LOAD = !!store('ha_layout');   // false on a device being set up for the first time
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1257,6 +1298,23 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function setStatus(msg, bad) { var s = $('status'); s.textContent = msg; s.className = bad ? 'bad' : ''; }
 
+  function whatsNewList(newerThan) {
+    var list = $('wn_l');
+    list.innerHTML = '';
+    WHATS_NEW.forEach(function (entry) {
+      if (newerThan && entry[0] <= newerThan) { return; }
+      var item = el('li'); item.appendChild(el('small', '', 'Build ' + entry[0])); item.appendChild(document.createTextNode(entry[1])); list.appendChild(item);
+    });
+    return list.childNodes.length;
+  }
+  function whatsNewCheck() {                            // once, after the first successful load
+    var seen = store('ha_seen_build');
+    store('ha_seen_build', BUILD);
+    if (seen && seen >= BUILD) { return; }
+    if (!seen && !LAYOUT_SAVED_BEFORE_LOAD) { return; }  // a new device: everything is new, so no list
+    if (S.layout.theme === 'yard') { return; }           // the kids panel never shows it
+    if (whatsNewList(seen || '')) { $('wn').style.display = 'block'; }
+  }
   function poll() {
     if (!S.token || S.busy || S.drag) { return; }
     S.busy = true;
@@ -1271,7 +1329,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (S.live) { renderLiveActs(); }
       if (S.sl) { slSync(); }
       timersRefresh(); statuesCheck(); dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); }
-      if (!S.calInit) { S.calInit = true; loadCals(); loadForecast(); }
+      if (!S.calInit) { S.calInit = true; loadCals(); loadForecast(); whatsNewCheck(); }
     }).catch(function (e) {
       S.busy = false;
       setStatus(e.message === 'Token rejected' ? 'Token rejected' : 'Can\u2019t reach Home Assistant', true);
@@ -3300,6 +3358,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     var more = el('div', 'mpx-more'), entry = maEntryFor(s.entity_id);
     if (entry) { var sb = el('button', 'btn', 'Search'); sb.addEventListener('click', function () { openMs(s.entity_id); }); more.appendChild(sb); }
+    if (entry && mediaShowsSong(s)) {                  // Music Assistant: move what is playing to another player
+      var mv = el('button', 'btn ico'); mv.title = 'Move the queue to another player'; mv.setAttribute('aria-label', mv.title);
+      var moveIcon = 'speaker-multiple';
+      if (useMdi()) { mv.appendChild(el('i', 'mdi mdi-' + moveIcon)); } else { mv.textContent = '\u21C4'; }
+      mv.addEventListener('click', function () { openMoveQueue(s.entity_id); }); more.appendChild(mv);
+    }
+    mbIds().forEach(maEntryFor);                        // learn which media bar players are Music Assistant ones, for the move list
     if (featHas(f, MP.browse) && f !== undefined && f !== null) { var bb = el('button', 'btn', 'Browse'); bb.addEventListener('click', function () { mbOpen(s.entity_id); }); more.appendChild(bb); }
     if (has(MPX.source) && a.source_list && a.source_list.length) {
       var sel = document.createElement('select'), none = document.createElement('option');
@@ -3332,6 +3397,54 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }, tpl);
     return '';
   }
+  /* ---------- move the queue (music_assistant.transfer_queue) ----------
+     Targets: the media bar players (Settings) that are Music Assistant players, except the one playing. A busy target asks first. */
+  function moveQueueTargets(fromId) {
+    return mbIds().filter(function (id) { return id !== fromId && !!S.maEntry[id]; });
+  }
+  function openMoveQueue(fromId) {
+    S.moveQueue = { from: fromId, to: '' };
+    $('mvq_m').textContent = ''; $('mvq_c').style.display = 'none';
+    moveQueueDraw(); $('mvq').style.display = 'block';
+  }
+  function moveQueueDraw() {
+    var list = $('mvq_l'), targets = moveQueueTargets(S.moveQueue.from);
+    list.innerHTML = '';
+    if (!targets.length) { list.appendChild(el('p', 'evl', 'No other Music Assistant players are picked for the media bar (Settings).')); return; }
+    targets.forEach(function (id) {
+      var st = S.states[id], a = st.attributes || {}, row = el('button', 'mvqp' + (S.moveQueue.to === id ? ' sel' : '')), text = el('div', '');
+      var playing = st.state === 'playing' || st.state === 'buffering';
+      row.appendChild(iconNode(iconFor(st)));
+      text.appendChild(el('span', '', nameOf(st)));
+      text.appendChild(el('small', '', playing ? 'Playing' + (a.media_title ? ': ' + a.media_title : '') : (st.state === 'paused' ? 'Paused' : stateText(st))));
+      row.appendChild(text);
+      row.addEventListener('click', function () { moveQueuePick(id); });
+      list.appendChild(row);
+    });
+  }
+  function moveQueuePick(toId) {
+    var st = S.states[toId], a = (st && st.attributes) || {};
+    S.moveQueue.to = toId; moveQueueDraw();
+    if (st && (st.state === 'playing' || st.state === 'buffering')) {
+      $('mvq_q').textContent = nameOf(st) + ' is already rocking to ' + (a.media_title ? '\u201C' + a.media_title + '\u201D' : 'something') + '\u2026 Spoil their fun?';
+      $('mvq_c').style.display = 'block';
+      return;
+    }
+    moveQueueGo();
+  }
+  function moveQueueGo() {
+    var job = S.moveQueue;
+    $('mvq_c').style.display = 'none'; $('mvq_m').textContent = 'Moving\u2026';
+    haPost('music_assistant/transfer_queue', { entity_id: job.to, source_player: job.from, auto_play: true }).then(function () {
+      if (S.moveQueue !== job) { return; }
+      closeMoveQueue();
+      if (S.mpl) { S.mplCur = job.to; S.mplSig = ''; mplDraw(true); }
+      setTimeout(poll, 800); setTimeout(poll, 2500);
+    }).catch(function (e) {
+      if (S.moveQueue === job) { $('mvq_m').textContent = 'Couldn\u2019t move the queue: ' + e.message; }
+    });
+  }
+  function closeMoveQueue() { S.moveQueue = null; $('mvq').style.display = 'none'; }
   // a service call that reports Home Assistant's own error text; resolves with the service response, if any
   function haPost(service, data, wantResponse) {
     return fetch(S.url + '/api/services/' + service + (wantResponse ? '?return_response' : ''), { method: 'POST', headers: { 'Authorization': 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -4086,6 +4199,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('sl_close').addEventListener('click', closeSl);
     $('vc_close').addEventListener('click', closeVc);
     $('td_close').addEventListener('click', closeTd); $('mpl_close').addEventListener('click', closeMpl);
+    $('mvq_close').addEventListener('click', closeMoveQueue);
+    $('mvq_no').addEventListener('click', function () { S.moveQueue.to = ''; $('mvq_c').style.display = 'none'; moveQueueDraw(); });
+    $('mvq_yes').addEventListener('click', moveQueueGo);
     $('ms_close').addEventListener('click', closeMs); $('ms_go').addEventListener('click', msSearch);
     $('ms_q').addEventListener('keydown', function (e) { if (e.keyCode === 13) { msSearch(); } }); $('mq_close').addEventListener('click', closeMq); $('mq_clear').addEventListener('click', mqClearTap);
     $('td_addb').addEventListener('click', tdAdd);
@@ -5575,8 +5691,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // Only the pop-ups listed here; the Edit-menu pop-ups, Add event and the Christmas question need a button press.
   // The press must start and end on the dark area, so a drag that starts in the box (a slider, selecting text) never closes it.
   var TAP_OUTSIDE_CLOSE_BUTTONS = { calm: 'calm_close', cev: 'cev_close', grp: 'grp_close', sl: 'sl_close', vc: 'vc_close', td: 'td_close',
-    mpl: 'mpl_close', ms: 'ms_close', timers: 'timers_close', timers_done: 'timers_done_ok', mq: 'mq_close', vm: 'vm_close',
-    mb: 'mb_close', det: 'det_close', live: 'live_close' };
+    mpl: 'mpl_close', ms: 'ms_close', mvq: 'mvq_close', timers: 'timers_close', timers_done: 'timers_done_ok', mq: 'mq_close', vm: 'vm_close',
+    mb: 'mb_close', det: 'det_close', live: 'live_close', wn: 'wn_close' };
   Object.keys(TAP_OUTSIDE_CLOSE_BUTTONS).forEach(function (modalId) {
     var modal = $(modalId), pressStartedOnBackdrop = false;
     function notePressStart(event) { pressStartedOnBackdrop = event.target === modal; }
@@ -5598,6 +5714,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.ghNew = ''; S.ghLatest = ''; S.ghErr = ''; S.ghBusy = false; installDisarm(); $('ghinst_msg').textContent = ''; showGh(); checkRepo();
   });
   $('bld').textContent = 'Build ' + BUILD;
+  $('wn_open').addEventListener('click', function () { whatsNewList(''); $('wn').style.display = 'block'; });
+  $('wn_close').addEventListener('click', function () { $('wn').style.display = 'none'; });
   $('gear').addEventListener('click', function () { $('mnu').className = ''; openCfg(); });
   $('setbtn').addEventListener('click', function () { openCfg(); });
   $('cfg_done').addEventListener('click', closeCfg);
