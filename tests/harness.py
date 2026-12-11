@@ -49,6 +49,16 @@ def _cover_png():
         im.save(p)
     return open(p, 'rb').read()
 
+def _cam_png():
+    """A stand-in 16:9 camera picture: a path to a door, with a frame so cropping and black bars are easy to see."""
+    p = os.path.join(HERE, '_cam.png')
+    if not os.path.exists(p):
+        im = Image.new('RGB', (640, 360), (110, 140, 110)); d = ImageDraw.Draw(im)
+        d.rectangle((0, 0, 639, 359), outline=(240, 240, 240), width=8); d.rectangle((270, 90, 370, 300), fill=(120, 80, 50))
+        d.polygon([(250, 359), (390, 359), (360, 300), (280, 300)], fill=(190, 180, 160))
+        im.save(p)
+    return open(p, 'rb').read()
+
 def _map_png():
     p = os.path.join(HERE, '_map.png')
     if not os.path.exists(p):
@@ -142,6 +152,7 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
         elif u.endswith('/api/calendars'): route.fulfill(status=200, content_type='application/json', body=json.dumps([{"entity_id": "calendar.family", "name": "Family"}]))
         elif '/api/template' in u: route.fulfill(status=401, body='{"message": "Unauthorized"}')   # admin only in real HA
         elif '/api/media_player_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_cover_png())
+        elif '/api/camera_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_cam_png())
         elif '/api/image_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_map_png())
         else:
             ex = EXTRA(u, r.post_data) if (EXTRA and '/api/services/' in u) else None
