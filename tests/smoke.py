@@ -288,5 +288,43 @@ with sync_playwright() as p:
     check('the new token shows only its last four characters', pg.locator('#toksaved').text_content().endswith('1234)') and pg.locator('#tok').input_value() == '')
     check('no script errors in Connection settings', not errs, errs)
     b.close()
+    # pages: the older separate records become page 1, saved as one ha_pages record; backups hold pages; clean-up looks at every page
+    ls = {'ha_hidden': {'light.kitchen': False, 'light.lounge_lamp': False, 'sensor.temp': False, 'climate.ac': True},
+          'ha_order': {'sensor.temp': 5, 'light.kitchen': 30, 'g:Lights': 20, 's:s1': 40},
+          'ha_groups': ['Lights', 'Empty'], 'ha_gcfg': {'Lights': {'mode': 'tile', 'w': 2, 'stack': 's1'}, 'Empty': {'mode': 'box', 'w': 3}},
+          'ha_stacks': ['s1'], 'ha_scfg': {'s1': {'name': 'Left', 'w': 1}},
+          'ha_cards': {'light.lounge_lamp': {'group': 'Lights', 'name': 'Lamp'}, 'light.kitchen': {'stack': 's1'}}, 'ha_layout': {'style': 'std', 'cal': False}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages')") or 'null')
+    want = [{'name': 'Home', 'icon': 'mdi:home', 'items': ['sensor.temp',
+             {'stack': 's1', 'name': 'Left', 'items': [{'group': 'Lights', 'mode': 'tile', 'items': ['light.lounge_lamp']}, 'light.kitchen']},
+             {'group': 'Empty', 'w': 3, 'items': []}]}]
+    check('older records become page 1 in ha_pages', pages == want, pages)
+    cards = json.loads(pg.evaluate("localStorage.getItem('ha_cards')"))
+    check('card settings are stored without group or stack', cards == {'light.lounge_lamp': {'name': 'Lamp'}}, cards)
+    check('the converted page shows the same cards', pg.locator('.gtile').count() == 1 and pg.locator('.stk').count() == 1 and pg.locator('.tile[data-id], #grid .tile').count() >= 2)
+    check('domain tabs are gone', pg.locator('#tabs').count() == 0)
+    pg.reload(); open_dashboard(pg)
+    check('a reload keeps the pages record as it was', json.loads(pg.evaluate("localStorage.getItem('ha_pages')")) == want)
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(400)
+    pg.evaluate("document.getElementById('bkbtn').click()"); pg.wait_for_timeout(200)
+    backup = json.loads(pg.locator('#bk_t').input_value())
+    check('a backup holds layout, cards and pages only', sorted(backup.keys()) == ['cards', 'layout', 'pages'] and backup['pages'] == want, backup.keys())
+    old = {'layout': {'style': 'std', 'cal': False}, 'cards': {'climate.ac': {'group': 'Heat'}}, 'show': ['climate.ac', 'light.kitchen'], 'hide': ['sensor.temp'],
+           'order': {'light.kitchen': 10, 'g:Heat': 20}, 'groups': ['Heat'], 'gcfg': {'Heat': {'mode': 'box', 'w': 1}}, 'stacks': [], 'scfg': {}}
+    pg.locator('#bk_t').fill(json.dumps(old)); pg.locator('#bk_apply').click(); pg.wait_for_timeout(400)
+    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages')"))
+    check('an older backup becomes page 1', pages == [{'name': 'Home', 'icon': 'mdi:home', 'items': ['light.kitchen', {'group': 'Heat', 'w': 1, 'items': ['climate.ac']}]}], pages)
+    two = {'layout': {'style': 'std', 'cal': False}, 'cards': {'light.gone': {'name': 'Old'}},
+           'pages': [{'name': 'Home', 'icon': 'mdi:home', 'items': ['light.kitchen']}, {'name': 'Two', 'icon': 'mdi:sofa', 'items': ['light.gone', {'group': 'G', 'items': ['light.gone', 'sensor.temp']}]}]}
+    pg.evaluate("document.getElementById('bkbtn').click()"); pg.wait_for_timeout(200)
+    pg.locator('#bk_t').fill(json.dumps(two)); pg.locator('#bk_apply').click(); pg.wait_for_timeout(400)
+    pg.evaluate("document.getElementById('clnbtn').click()"); pg.wait_for_timeout(400)
+    check('clean-up finds a card that is only on another page', 'light.gone' in pg.locator('#cln_l').text_content(), pg.locator('#cln_l').text_content())
+    pg.locator('#cln_go').click(); pg.locator('#cln_go').click(); pg.wait_for_timeout(400)   # two taps
+    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages')"))
+    check('clean-up takes it off every page', pages[1]['items'] == [{'group': 'G', 'items': ['sensor.temp']}] and pages[0]['items'] == ['light.kitchen'], pages)
+    check('no script errors with pages', not errs, errs)
+    b.close()
 print('\n%d failed' % len(failures) if failures else '\nall passed')
 sys.exit(1 if failures else 0)

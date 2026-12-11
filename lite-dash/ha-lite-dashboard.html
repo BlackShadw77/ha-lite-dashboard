@@ -620,7 +620,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div class="ch"><b id="cal_t">Today</b><span id="cal_wx" class="wxh"></span><button class="btn" id="cal_choose" style="display:none">Calendars</button><button class="btn" id="cal_month">Month</button></div>
   <div id="cal_body"><div id="cal_today"></div><div id="cal_week"></div></div>
 </div>
-<div id="tabs"></div>
 <div id="editbar">
   <p>Drag a card or group heading to move it (on a touch screen, press and hold first). Tap Hidden / Shown to add or remove a card, and tap the rest of a card for its settings. Everything saves on this device.</p>
   <div class="cbar">
@@ -641,7 +640,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       <label>Glance names<select id="l_glname"><option value="show">Show</option><option value="hide">Hide</option></select></label>
       <label>Icon style<select id="l_iconset"><option value="mdi">Home Assistant</option><option value="emoji">Emoji</option></select></label>
       <label>Card icons<select id="l_icons"><option value="1">Show</option><option value="0">Hide</option></select></label>
-      <label>Filter buttons<select id="l_tabs"><option value="show">Show</option><option value="hide">Hide (always shown in Edit)</option></select></label>
       <label>Clock<select id="l_clock"><option value="1">Show</option><option value="0">Hide</option></select></label>
     </div>
   </details>
@@ -988,17 +986,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11e';
+  var BUILD = '2026-12-11f';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
-    hideByDefault:  true,          // true: nothing shows until you choose it (keeps backups small). false: everything shows until hidden.
-    shownDomains:   [],            // used when hideByDefault is true, e.g. ['light']
-    shownEntities:  [],            // used when hideByDefault is true, e.g. ['switch.pump']
-    hiddenDomains:  [],            // used when hideByDefault is false, e.g. ['automation', 'script']
-    hiddenEntities: [],            // used when hideByDefault is false, e.g. ['light.garage_strip']
     names:          {},            // e.g. { 'light.lounge_main': 'Lounge' }
-    allTabExclude:  [],  // domains always left out of the "All" tab, e.g. ['sensor'].
     // Optional: tell me when a newer release exists on GitHub (it never installs anything by itself).
     // updateRepo is the GitHub repository as 'owner/name'; '' turns the check off. The Update channel setting
     // picks the latest normal release (Stable) or the release tagged 'beta' (Beta).
@@ -1007,7 +999,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     // To work offline, self-host the @mdi/font package and use e.g. '/local/mdi/css/materialdesignicons.min.css'
     mdiCss:         'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css'
   };
-  var S = { stacks: [], scfg: {}, cam: {}, live: null, gcfg: {}, curCols: 1, cals: [], evMain: null, evMonth: {}, calHidden: {}, calInit: false, calDay: '', lastMin: '', mY: 0, mM: 0, mSel: null, groups: [], cards: {}, order: {}, layout: defLayout(), editId: null, dt: null, cols: 1, edit: false, local: {}, shownIds: [], q: '', url: '', token: '', states: {}, filter: 'all', busy: false, timer: null, drag: false };
+  var S = { stacks: [], scfg: {}, cam: {}, live: null, gcfg: {}, curCols: 1, cals: [], evMain: null, evMonth: {}, calHidden: {}, calInit: false, calDay: '', lastMin: '', mY: 0, mM: 0, mSel: null, groups: [], cards: {}, order: {}, layout: defLayout(), editId: null, dt: null, cols: 1, edit: false, local: {}, shownIds: [], q: '', url: '', token: '', states: {}, pages: [], pageIndex: 0, busy: false, timer: null, drag: false };
 
   // domain -> label, icon, how a tap behaves
   var DOM = {
@@ -1037,31 +1029,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) {} return null; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text !== undefined) { e.textContent = text; } return e; }
   function domainOf(id) { return id.split('.')[0]; }
-  function defHidden(id) {
-    var d = domainOf(id);
-    if (CONFIG.hideByDefault) { return !(CONFIG.shownEntities.indexOf(id) > -1 || CONFIG.shownDomains.indexOf(d) > -1); }
-    return CONFIG.hiddenEntities.indexOf(id) > -1 || CONFIG.hiddenDomains.indexOf(d) > -1;
-  }
-  function isHidden(id) {
-    if (S.local.hasOwnProperty(id)) { return S.local[id]; }
-    return defHidden(id);
-  }
-  function setHidden(id, hide) {
-    if (hide === defHidden(id)) { delete S.local[id]; } else { S.local[id] = hide; }
-    store('ha_hidden', JSON.stringify(S.local));
-  }
-  // One-off: people who used the old "show everything" default keep what they were seeing
-  function migrateDefaults() {
-    if (!S.migrate) { return; }
-    S.migrate = false;
-    var old = S.local, nl = {};
-    Object.keys(S.states).forEach(function (id) {
-      if (!DOM[domainOf(id)]) { return; }
-      var wasHidden = old.hasOwnProperty(id) ? old[id] : (CONFIG.hiddenEntities.indexOf(id) > -1 || CONFIG.hiddenDomains.indexOf(domainOf(id)) > -1);
-      if (!wasHidden) { nl[id] = false; }
-    });
-    S.local = nl; store('ha_defhid', '1'); saveAll();
-  }
+  // S.local holds the cards on the current page (id -> false); a card is hidden when it is not on this page
+  function isHidden(id) { return S.local[id] !== false; }
+  function setHidden(id, hide) { if (hide) { delete S.local[id]; } else { S.local[id] = false; } }   // the caller saves
   function nameOf(s) { var cn = S.cards[s.entity_id]; if (cn && cn.name) { return cn.name; } if (CONFIG.names[s.entity_id]) { return CONFIG.names[s.entity_id]; } return (s.attributes && s.attributes.friendly_name) || s.entity_id; }
 
   /* ---------- clock ---------- */
@@ -1145,7 +1115,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var m = {};
       for (var i = 0; i < list.length; i++) { m[list[i].entity_id] = list[i]; }
       var prevSt = S.states; S.states = m;
-      migrateDefaults(); camPoll(prevSt, m);
+      camPoll(prevSt, m);
       S.busy = false;
       setStatus('live');
       if (!S.dimOn && !S.edit && shownChanged(prevSt, m)) { render(); }
@@ -1265,7 +1235,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (hd) { t.className += ' hid'; }
       t.setAttribute('data-id', s.entity_id);
       var bg = el('div', 'badge' + (hd ? '' : ' on'), hd ? 'Hidden' : 'Shown');
-      bg.addEventListener('click', function (e) { e.stopPropagation(); if (S.noClick) { return; } setHidden(s.entity_id, !isHidden(s.entity_id)); render(); });
+      bg.addEventListener('click', function (e) { e.stopPropagation(); if (S.noClick) { return; } setHidden(s.entity_id, !isHidden(s.entity_id)); saveAll(); render(); });
       t.appendChild(bg);
       if (isBadge(s.entity_id)) { t.appendChild(el('div', 'bpmark', 'badge')); }
       t.addEventListener('click', function () { if (!S.noClick) { openCard(s.entity_id); } });
@@ -1433,32 +1403,18 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   function render() {
     if (S.edit) { drawPicks(); }
-    var ids = Object.keys(S.states), vis = [], has = {}, i, q = S.edit ? S.q.toLowerCase() : '';
+    var ids = Object.keys(S.states), vis = [], i, q = S.edit ? S.q.toLowerCase() : '';
     // measure and remember BEFORE anything is emptied: asking for the width of an emptied grid makes the page
     // momentarily short, and the browser then throws the scroll position back to the top
-    var gridW = $('grid').clientWidth, keepY = window.pageYOffset, keepX = $('tabs').scrollLeft;
+    var gridW = $('grid').clientWidth, keepY = window.pageYOffset;
     for (i = 0; i < ids.length; i++) {
       var d = domainOf(ids[i]), st = S.states[ids[i]];
       if (!DOM[d]) { continue; }
       if ((!S.edit || S.onlyShown) && isHidden(ids[i])) { continue; }
       if (q && (nameOf(st).toLowerCase() + ' ' + ids[i] + ' ' + integText(ids[i])).indexOf(q) < 0) { continue; }
-      vis.push(st); has[d] = true;
+      vis.push(st);
     }
-    var tabs = $('tabs'), showTabs = S.layout.tabs !== 'hide' || S.edit; tabs.innerHTML = '';
-    var avail = [{ k: 'all', n: 'All' }];
-    for (i = 0; i < ORDER.length; i++) { if (has[ORDER[i]]) { avail.push({ k: ORDER[i], n: DOM[ORDER[i]].n }); } }
-    if ((!has[S.filter] && S.filter !== 'all') || !showTabs) { S.filter = 'all'; }
-    tabs.style.display = showTabs ? '' : 'none';
-    avail.forEach(function (x) {
-      var t = el('span', 'tab' + (x.k === S.filter ? ' sel' : ''), x.n);
-      t.addEventListener('click', function () { S.filter = x.k; render(); });
-      tabs.appendChild(t);
-    });
-    var list = vis.filter(function (s) {
-      var d = domainOf(s.entity_id);
-      if (S.filter === 'all') { return q || CONFIG.allTabExclude.indexOf(d) < 0; }
-      return S.filter === d;
-    });
+    var list = vis;
     list.sort(compareCards);
     var grid = $('grid'); grid.innerHTML = '';
     S.cols = Math.max(1, Math.floor((gridW + 10) / (SIZES[S.layout.size] + 10)));
@@ -1474,7 +1430,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       else if (sk) { byS[sk].push({ k: s.entity_id, o: S.order[s.entity_id], card: s }); }
       else { loose.push(s); }
     });
-    var showEmpty = S.edit && !q && S.filter === 'all';
+    var showEmpty = S.edit && !q;
     var units = loose.map(function (s) { return { k: s.entity_id, o: S.order[s.entity_id], card: s }; });
     S.groups.forEach(function (g) {
       if (!byG[g].length && !showEmpty) { return; }
@@ -1496,8 +1452,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     em.style.display = list.length ? 'none' : 'block';
     if (S.det && !S.drag) { renderDet(); }
     if (S.grp && !S.drag) { renderGrp(); }
-    em.textContent = list.length ? '' : (S.edit ? 'No matching entities.' : 'Nothing shown yet. Tap Edit, then tap Hidden on the cards you want. (Check Settings if no cards appear in Edit mode.)');
-    $('tabs').scrollLeft = keepX;
+    em.textContent = list.length ? '' : (S.edit ? 'No matching entities.' : 'Nothing on this page yet. Tap Edit, then tap Hidden on the cards you want. (Check Settings if no cards appear in Edit mode.)');
     if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); }
   }
 
@@ -1511,7 +1466,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (on) { fillDimEnt(); fillWxEnt(); fillTimerEnts(); loadInteg(function () { if (S.edit && S.q) { render(); } }); }
     dimCheck();
   }
-  function bulk(hide) { S.shownIds.forEach(function (id) { setHidden(id, hide); }); render(); }
+  function bulk(hide) { S.shownIds.forEach(function (id) { setHidden(id, hide); }); saveAll(); render(); }
 
   /* ---------- layout, modes, card editor ---------- */
   var SIZES = { s: 118, m: 150, l: 200 }, TEXT = { s: 14, m: 16, l: 19 };
@@ -1528,12 +1483,129 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   };
   function themeSettings(themeName) { return THEMES.hasOwnProperty(themeName) ? THEMES[themeName] : THEMES.dark; }
   var ACC = { amber: ['#f2b134', '#241a05'], teal: ['#3cc7b0', '#04231e'], blue: ['#5aa9f2', '#04182b'], rose: ['#f0708f', '#2b0613'], green: ['#8bd05a', '#102105'] };
-  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', tabs: 'show', font: 'theme', wx: 'auto', timerBubble: true, statuesFreeze: 5 }; }
+  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', font: 'theme', wx: 'auto', timerBubble: true, statuesFreeze: 5 }; }
   function card(id) { return S.cards[id] || {}; }
   function useMdi() { return S.layout.iconset === 'mdi' && S.mdiOk !== false; }      // the Material Design Icons font is chosen and has not failed to load
   function featHas(f, bit) { return f === undefined || f === null || (f & bit) !== 0; }   // supported_features check; unknown features count as supported
   function loadJ(k, def) { try { return JSON.parse(store(k)) || def; } catch (e) { return def; } }
-  function saveAll() { store('ha_layout', JSON.stringify(S.layout)); store('ha_cards', JSON.stringify(S.cards)); store('ha_order', JSON.stringify(S.order)); store('ha_groups', JSON.stringify(S.groups)); store('ha_gcfg', JSON.stringify(S.gcfg)); store('ha_stacks', JSON.stringify(S.stacks)); store('ha_scfg', JSON.stringify(S.scfg)); store('ha_hidden', JSON.stringify(S.local)); }
+  function saveAll() {
+    pageStoreCurrent();
+    store('ha_layout', JSON.stringify(S.layout)); store('ha_cards', JSON.stringify(cardsToStore())); store('ha_pages', JSON.stringify(S.pages));
+  }
+
+  /* ---------- pages ----------
+     S.pages = [{ name, icon, items, calendar }]: items lists the page's cards (entity ids) in order, and its groups
+     { group: name, items, mode, w, icon, tap } and stacks { stack: id, name, w, items }; a stack's items are cards and groups.
+     Only values that differ from the defaults are kept (calendar: false only where it is hidden).
+     The page on screen is unpacked into the working records the rest of the script uses: S.local (cards on the page),
+     S.order, S.groups, S.gcfg, S.stacks, S.scfg and each card's group and stack. saveAll() packs them back. */
+  function pageDefault() { return { name: 'Home', icon: 'mdi:home', items: [] }; }
+  function cardsToStore() {                             // card settings are shared by every page; group and stack belong to a page
+    var out = {};
+    Object.keys(S.cards).forEach(function (id) {
+      var kept = {}, key, any = false;
+      for (key in S.cards[id]) { if (S.cards[id].hasOwnProperty(key) && key !== 'group' && key !== 'stack') { kept[key] = S.cards[id][key]; any = true; } }
+      if (any) { out[id] = kept; }
+    });
+    return out;
+  }
+  function pageUnpack(page) {
+    S.local = {}; S.order = {}; S.groups = []; S.gcfg = {}; S.stacks = []; S.scfg = {};
+    Object.keys(S.cards).forEach(function (id) { delete S.cards[id].group; delete S.cards[id].stack; });
+    function copyExtras(from, skip) {
+      var to = {}, key;
+      for (key in from) { if (from.hasOwnProperty(key) && skip.indexOf(key) < 0) { to[key] = from[key]; } }
+      return to;
+    }
+    function walk(items, groupName, stackId) {
+      (items || []).forEach(function (item, index) {
+        var position = (index + 1) * 10;
+        if (typeof item === 'string') {
+          S.local[item] = false; S.order[item] = position;
+          if (groupName || stackId) {
+            if (!S.cards[item]) { S.cards[item] = {}; }
+            if (groupName) { S.cards[item].group = groupName; } else { S.cards[item].stack = stackId; }
+          }
+        } else if (item && item.group !== undefined && S.groups.indexOf(item.group) < 0) {
+          S.groups.push(item.group); S.order['g:' + item.group] = position;
+          S.gcfg[item.group] = copyExtras(item, ['group', 'items']);
+          if (stackId) { S.gcfg[item.group].stack = stackId; }
+          walk(item.items, item.group, '');
+        } else if (item && item.stack && !groupName && !stackId && S.stacks.indexOf(item.stack) < 0) {
+          S.stacks.push(item.stack); S.order['s:' + item.stack] = position;
+          S.scfg[item.stack] = copyExtras(item, ['stack', 'items']);
+          walk(item.items, '', item.stack);
+        }
+      });
+    }
+    walk(page.items, '', '');
+  }
+  function pagePackItems() {                            // the working records back into a page's items, in the order they show
+    var gi = {}, byGroup = {}, byStack = {}, top = [];
+    S.groups.forEach(function (g, i) { gi[g] = i; byGroup[g] = []; });
+    S.stacks.forEach(function (sid) { byStack[sid] = []; });
+    Object.keys(S.local).forEach(function (id) {
+      if (S.local[id] !== false) { return; }
+      var unit = { k: id, o: S.order[id], card: S.states[id] || { entity_id: id, attributes: {} } }, g = groupOf(id), sk = g ? '' : stackOf(id);
+      if (g) { byGroup[g].push(unit); } else if (sk) { byStack[sk].push(unit); } else { top.push(unit); }
+    });
+    S.groups.forEach(function (g) {
+      var unit = { k: 'g:' + g, o: S.order['g:' + g], g: g, gi: gi[g] }, sk = gstack(g);
+      if (sk) { byStack[sk].push(unit); } else { top.push(unit); }
+    });
+    S.stacks.forEach(function (sid, i) { top.push({ k: 's:' + sid, o: S.order['s:' + sid], stack: sid, gi: 1000 + i }); });
+    function extras(item, cfg, isDefault) {
+      var key;
+      for (key in cfg) { if (cfg.hasOwnProperty(key) && key !== 'stack' && cfg[key] !== '' && cfg[key] !== undefined && !isDefault(key, cfg[key])) { item[key] = cfg[key]; } }
+      return item;
+    }
+    function pack(units) {
+      return units.sort(unitCmp).map(function (u) {
+        if (u.card) { return u.k; }
+        if (u.g !== undefined) {
+          return extras({ group: u.g, items: pack(byGroup[u.g]) }, S.gcfg[u.g] || {}, function (key, value) { return (key === 'mode' && value === 'box') || (key === 'w' && value === 2); });
+        }
+        return extras({ stack: u.stack, items: pack(byStack[u.stack]) }, S.scfg[u.stack] || {}, function (key, value) { return key === 'w' && value === 1; });
+      });
+    }
+    return pack(top);
+  }
+  function pagesCardIds() {                             // every card on any page: id -> true
+    var found = {};
+    pageStoreCurrent();
+    function walk(items) { (items || []).forEach(function (item) { if (typeof item === 'string') { found[item] = true; } else if (item) { walk(item.items); } }); }
+    S.pages.forEach(function (page) { walk(page.items); });
+    return found;
+  }
+  function pagesRemoveCards(idSet) {                    // takes these cards off every page, then unpacks the page on screen again
+    pageStoreCurrent();
+    function keep(items) {
+      return (items || []).filter(function (item) { return typeof item !== 'string' || !idSet[item]; })
+        .map(function (item) { if (typeof item !== 'string' && item) { item.items = keep(item.items); } return item; });
+    }
+    S.pages.forEach(function (page) { page.items = keep(page.items); });
+    pageUnpack(S.pages[S.pageIndex]);
+  }
+  function pageStoreCurrent() {
+    if (!S.pages.length) { S.pages.push(pageDefault()); }
+    S.pages[S.pageIndex].items = pagePackItems();
+  }
+  function pagesLoad() {                                // from ha_pages, or converted once from the older separate records
+    var pages = loadJ('ha_pages', null);
+    S.cards = loadJ('ha_cards', {});
+    if (pages && pages.length) {
+      S.pages = pages;
+      S.pageIndex = Math.max(0, Math.min(pages.length - 1, parseInt(store('ha_page'), 10) || 0));
+      pageUnpack(S.pages[S.pageIndex]);
+      return;
+    }
+    S.local = {};
+    var oldShown = loadJ('ha_hidden', {});
+    Object.keys(oldShown).forEach(function (id) { if (oldShown[id] === false) { S.local[id] = false; } });
+    S.order = loadJ('ha_order', {}); S.groups = loadJ('ha_groups', []); S.gcfg = loadJ('ha_gcfg', {}); S.stacks = loadJ('ha_stacks', []); S.scfg = loadJ('ha_scfg', {}); ensureGroups();
+    S.pages = [pageDefault()]; S.pageIndex = 0;
+    if (store('ha_layout') !== null || store('ha_hidden') !== null) { saveAll(); }   // the older records are left in place, unused
+  }
   function pretty(o) { o = String(o).replace(/_/g, ' '); return o.charAt(0).toUpperCase() + o.slice(1); }
 
   // settings that only matter when their switch is on are hidden otherwise (runs on a layout change, not on redraws)
@@ -1556,7 +1628,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     g.style.fontSize = TEXT[L.text] + 'px'; $('bpstrip').style.fontSize = TEXT[L.text] + 'px';
     $('time').parentNode.style.visibility = L.clock ? 'visible' : 'hidden';
     $('l_size').value = L.size; $('l_text').value = L.text; $('l_theme').value = L.theme; $('l_accent').value = L.accent;
-    $('l_font').value = L.font === 'system' ? 'system' : 'theme'; $('l_caltext').value = L.caltext || 'm'; $('l_tabs').value = L.tabs === 'hide' ? 'hide' : 'show'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
+    $('l_font').value = L.font === 'system' ? 'system' : 'theme'; $('l_caltext').value = L.caltext || 'm'; $('l_clock').value = L.clock ? '1' : '0'; $('l_icons').value = L.icons ? '1' : '0'; $('l_iconset').value = L.iconset; $('l_cal').value = L.cal ? '1' : '0'; $('l_wk').value = String(L.wk); $('l_wx').value = L.wx || 'auto';
     $('l_camrate').value = String(L.camrate); $('l_camauto').value = L.camauto ? '1' : '0'; $('l_camhold').value = String(L.camhold); $('l_camdef').value = L.camdef || 'video'; $('l_calmode').value = L.calmode || 'full';
     $('l_dim').value = L.dim ? '1' : '0'; $('l_dimlvl').value = String(L.dimlvl); $('l_dimwake').value = String(L.dimwake);
     $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_bside').value = L.bside === 'l' || L.bside === 'off' ? L.bside : 'r'; $('l_mbar').value = L.mbar === false ? '0' : '1'; $('l_statuesFreeze').value = String(L.statuesFreeze || 5); $('l_timerBubble').value = L.timerBubble === false ? '0' : '1'; $('l_timerSound').value = L.timerSound === 'speech' ? 'speech' : 'chime'; $('l_timerVoiceWrap').style.display = L.timerSound === 'speech' ? '' : 'none'; barUpdate(); bubUpdate(); $('l_glname').value = L.glname || 'show';
@@ -4008,11 +4080,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var n = 1, nm;
     while (S.groups.indexOf('Group ' + n) > -1) { n++; }
     nm = 'Group ' + n; S.groups.push(nm); S.gcfg[nm] = { mode: 'box', w: 1 };
-    S.filter = 'all'; S.q = ''; $('q').value = '';      // empty groups only show on the All tab
+    S.q = ''; $('q').value = '';      // empty groups only show without a search
     saveAll(); render(); openGroupEd(nm);
   }
   function addStack() {
-    S.filter = 'all'; S.q = ''; $('q').value = '';
+    S.q = ''; $('q').value = '';
     var n = 1, sid = 's' + new Date().getTime().toString(36);
     while (stackNameTaken('Stack ' + n)) { n++; }
     S.stacks.push(sid); S.scfg[sid] = { name: 'Stack ' + n, w: 1 };
@@ -4709,8 +4781,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   /* ---------- start ---------- */
   S.url = store('ha_url') || '';
   S.token = store('ha_token') || '';
-  if (store('ha_defhid') === null) { if (S.token) { S.migrate = CONFIG.hideByDefault; } else { store('ha_defhid', '1'); } }
-  try { S.local = JSON.parse(store('ha_hidden') || '{}') || {}; } catch (e) { S.local = {}; }
   $('edit').addEventListener('click', function () { $('mnu').className = ''; setEdit(!S.edit); });
   $('done').addEventListener('click', function () { $('mnu').className = ''; setEdit(false); });
   $('menu').addEventListener('click', function (e) { e.stopPropagation(); $('mnu').className = $('mnu').className === 'on' ? '' : 'on'; });
@@ -4822,18 +4892,18 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('tokreplace').addEventListener('click', replaceToken);
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
-  S.cards = loadJ('ha_cards', {}); S.order = loadJ('ha_order', {}); S.groups = loadJ('ha_groups', []); S.gcfg = loadJ('ha_gcfg', {}); S.stacks = loadJ('ha_stacks', []); S.scfg = loadJ('ha_scfg', {}); ensureGroups();
-  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'tabs', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice', 'statuesFreeze'].forEach(function (k) {
+  pagesLoad();
+  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice', 'statuesFreeze'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
       S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar' || k === 'timerBubble') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake' || k === 'statuesFreeze') ? parseInt(this.value, 10) : this.value);
       saveAll(); applyLayout(); render();
     });
   });
   /* ---------- clean up settings left behind by entities that no longer exist in Home Assistant ----------
-     Looks for them in card settings, camera triggers and live view buttons, shown/hidden flags, positions, calendar choices and the
-     dimming and weather entity settings. Optionally also clears the card settings of cards that are currently hidden. */
+     Looks for them in card settings, camera triggers and live view buttons, cards on pages, calendar choices and the
+     dimming and weather entity settings. Optionally also clears the card settings of cards that are on no page. */
   function cleanScan() {
-    var have = S.states, gone = {}, hid = [], ent = /^[a-z0-9_]+\.[a-z0-9_]+$/;
+    var have = S.states, gone = {}, hid = [];
     function add(id, why) { if (!gone[id]) { gone[id] = []; } if (gone[id].indexOf(why) < 0) { gone[id].push(why); } }
     Object.keys(S.cards).forEach(function (id) {
       var c = S.cards[id] || {}, nm = have[id] ? nameOf(have[id]) : id;
@@ -4842,20 +4912,21 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       ['vcMop', 'vcMap', 'vcBattery', 'vcRoom'].forEach(function (k) { if (c[k] && !have[c[k]]) { add(c[k], 'vacuum setting on ' + nm); } });
       (c.acts || []).forEach(function (a) { if (a && a.e && !have[a.e]) { add(a.e, 'live view button on ' + nm); } });
     });
-    Object.keys(S.local).forEach(function (id) { if (!have[id]) { add(id, 'shown or hidden choice'); } });
-    Object.keys(S.order).forEach(function (k) { if (ent.test(k) && !have[k]) { add(k, 'position'); } });
+    var onPages = pagesCardIds();
+    Object.keys(onPages).forEach(function (id) { if (!have[id]) { add(id, 'card on a page'); } });
     Object.keys(S.calHidden || {}).forEach(function (k) { if (!have[k]) { add(k, 'calendar choice'); } });
     ['dimEnt', 'wakeEnt'].forEach(function (k) { var v = S.layout[k]; if (v && !have[v]) { add(v, 'dimming setting'); } });
     ['timerSpeaker', 'timerVoice'].forEach(function (k) { var v = S.layout[k]; if (v && !have[v]) { add(v, 'timer setting'); } });
     ['mbPlayers', 'tdLists', 'timerHelpers'].forEach(function (k) { (S.layout[k] || []).forEach(function (v) { if (!have[v]) { add(v, 'media bar / bubbles setting'); } }); });
     if (S.layout.wx && S.layout.wx !== 'auto' && S.layout.wx !== 'off' && !have[S.layout.wx]) { add(S.layout.wx, 'weather setting'); }
-    Object.keys(have).forEach(function (id) { if (isHidden(id) && (S.cards[id] || S.order.hasOwnProperty(id))) { hid.push(id); } });
+    Object.keys(have).forEach(function (id) { if (!onPages[id] && S.cards[id]) { hid.push(id); } });
     return { gone: gone, hid: hid };
   }
   function cleanApply(gone, hid) {
     var ids = Object.keys(gone);
+    pagesRemoveCards(gone);
     ids.forEach(function (id) {
-      delete S.cards[id]; delete S.local[id]; delete S.order[id]; if (S.calHidden) { delete S.calHidden[id]; }
+      delete S.cards[id]; if (S.calHidden) { delete S.calHidden[id]; }
       Object.keys(S.cards).forEach(function (k) {
         var c = S.cards[k];
         if (c.trig === id) { delete c.trig; }
@@ -4872,7 +4943,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (S.layout.timerVoice === id) { S.layout.timerVoice = ''; }
       if (S.layout.wx === id) { S.layout.wx = 'auto'; }
     });
-    (hid || []).forEach(function (id) { delete S.cards[id]; delete S.order[id]; });
+    (hid || []).forEach(function (id) { delete S.cards[id]; });
     store('ha_calhid', JSON.stringify(S.calHidden || {}));
     saveAll(); applyLayout(); render(); startWs();
   }
@@ -4889,7 +4960,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     ids.forEach(function (id) { var r = el('div', 'cli'); r.appendChild(el('b', '', id)); r.appendChild(el('span', '', ' \u2013 ' + sc.gone[id].join(', '))); l.appendChild(r); });
     l.style.display = ids.length ? 'block' : 'none';
     $('cln_hw').style.display = sc.hid.length ? 'block' : 'none'; $('cln_h').checked = false;
-    $('cln_ht').textContent = 'Also clear the card settings of cards that are hidden (' + sc.hid.length + ')';
+    $('cln_ht').textContent = 'Also clear the card settings of cards that are on no page (' + sc.hid.length + ')';
     $('cln_go').style.display = (ids.length || sc.hid.length) ? 'inline-block' : 'none';
     $('cln').style.display = 'block';
   }
@@ -4924,22 +4995,27 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('c_cancel').addEventListener('click', function () { $('ced').style.display = 'none'; });
   $('c_reset').addEventListener('click', resetCard);
   function backupData() {   // everything a backup holds (never the login or server address)
-    var show = [], hide = [];
-    Object.keys(S.local).forEach(function (id) { (S.local[id] ? hide : show).push(id); });
-    return { layout: S.layout, cards: S.cards, order: S.order, show: show, hide: hide, groups: S.groups, gcfg: S.gcfg, stacks: S.stacks, scfg: S.scfg };
+    pageStoreCurrent();
+    return { layout: S.layout, cards: cardsToStore(), pages: S.pages };
   }
   function applyBackup(o) {   // replaces this device's layout; throws if o is not a backup
     var k;
     if (!o || typeof o !== 'object') { throw new Error('not a backup'); }
     S.layout = defLayout();
       for (k in (o.layout || {})) { S.layout[k] = o.layout[k]; }
-      S.cards = o.cards || {}; S.order = o.order || {}; S.groups = o.groups || []; S.gcfg = o.gcfg || {}; S.stacks = o.stacks || []; S.scfg = o.scfg || {}; ensureGroups();
-      S.local = {};
-      (o.show || []).forEach(function (id) { S.local[id] = false; });
-      (o.hide || []).forEach(function (id) { S.local[id] = true; });
-      if (o.hidden && !o.show && !o.hide) {          // backup from an older build: it only listed hidden cards
-        S.local = o.hidden; S.migrate = CONFIG.hideByDefault; migrateDefaults();
+      S.cards = o.cards || {};
+      if (o.pages && o.pages.length) {
+        S.pages = o.pages; S.pageIndex = 0; pageUnpack(S.pages[0]);
+      } else {                                         // from a build before pages: it becomes page 1
+        S.order = o.order || {}; S.groups = o.groups || []; S.gcfg = o.gcfg || {}; S.stacks = o.stacks || []; S.scfg = o.scfg || {}; ensureGroups();
+        S.local = {};
+        (o.show || []).forEach(function (id) { S.local[id] = false; });
+        if (o.hidden && !o.show && !o.hide) {        // from a much older build that only listed hidden cards
+          Object.keys(S.states).forEach(function (id) { if (DOM[domainOf(id)] && !o.hidden[id]) { S.local[id] = false; } });
+        }
+        S.pages = [pageDefault()]; S.pageIndex = 0;
       }
+      store('ha_page', '0');
     saveAll(); applyLayout(); render();
   }
   $('bkbtn').addEventListener('click', function () {
