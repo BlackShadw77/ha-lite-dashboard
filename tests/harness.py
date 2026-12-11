@@ -49,6 +49,8 @@ def _cover_png():
         im.save(p)
     return open(p, 'rb').read()
 
+MASS_PLAYERS = ['media_player.lounge', 'media_player.kitchen', 'media_player.bedroom']   # the mock's Music Assistant players (kitchen and bedroom only when a test adds them)
+
 def _cam_png():
     """A stand-in 16:9 camera picture: a path to a door, with a frame so cropping and black bars are easy to see."""
     p = os.path.join(HERE, '_cam.png')
@@ -193,7 +195,7 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
                 if err:
                     ws.send(json.dumps({"id": j['id'], "type": "result", "success": False, "error": {"code": "template_error", "message": err}})); return
                 txt = AREAS_NAMES_ONLY if 'area_name' in j['template'] else ''
-                if "config_entry_id('media_player.lounge')" in j['template']: txt = 'mass_entry_1'   # the Lounge speaker is a Music Assistant player
+                if any("config_entry_id('%s')" % e in j['template'] for e in MASS_PLAYERS): txt = 'mass_entry_1'   # Music Assistant players
                 ws.send(json.dumps({"id": j['id'], "type": "result", "success": True, "result": None}))
                 ws.send(json.dumps({"id": j['id'], "type": "event", "event": {"result": txt, "listeners": {}}}))
         ws.on_message(on_message)

@@ -330,10 +330,31 @@ with sync_playwright() as p:
         check('What\'s new %s %s' % ('shows' if expect else 'stays hidden', name), shown == expect, shown)
         if expect:
             items = pg.locator('#wn_l li').count()
-            check('What\'s new lists only builds newer than the last one seen', items == 3, items)
+            import re
+            builds = re.findall(r"\['(\d{4}-\d{2}-\d{2}[a-z])', '", open(harness.HTML_PATH if hasattr(harness, 'HTML_PATH') else 'lite-dash/ha-lite-dashboard.html', encoding='utf-8').read())
+            expected = len([x for x in builds if x > '2026-12-11t'])
+            check('What\'s new lists only builds newer than the last one seen', items == expected, (items, expected))
             pg.locator('#wn_close').click()
         check('no script errors with What\'s new %s' % name, not errs, errs)
         b.close()
+    # move the queue (2026-12-11x): media bar Music Assistant players only, a busy one asks first, then transfer_queue
+    KITCHEN = {"entity_id": "media_player.kitchen", "state": "playing", "attributes": {"friendly_name": "Kitchen", "media_title": "Morning Mix", "supported_features": 152511}}
+    BEDROOM = {"entity_id": "media_player.bedroom", "state": "idle", "attributes": {"friendly_name": "Bedroom", "supported_features": 152511}}
+    ls = {'ha_defhid': '1', 'ha_hidden': {}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge', 'media_player.kitchen', 'media_player.bedroom', 'media_player.tv']}}
+    b, pg, errs = page(p, ls, states=harness.mkstates() + [KITCHEN, BEDROOM]); open_dashboard(pg)
+    pg.locator('#bub .bb[aria-label="Media"]').click(); pg.wait_for_timeout(800)
+    pg.locator('#mpl_tabs', has_text='Lounge').locator('text=Lounge speaker').first.click(); pg.wait_for_timeout(500)
+    pg.locator('#mpl .mpx-more .btn.ico').click(); pg.wait_for_timeout(300)
+    names = pg.locator('#mvq_l .mvqp span').all_inner_texts()
+    check('move list shows the other Music Assistant players only', sorted(names) == ['Bedroom', 'Kitchen'], names)
+    harness.calls.clear(); pg.locator('#mvq_l .mvqp', has_text='Kitchen').click(); pg.wait_for_timeout(300)
+    check('a busy player asks first', pg.locator('#mvq_c').is_visible() and 'already rocking to' in pg.locator('#mvq_q').inner_text() and not harness.calls, pg.locator('#mvq_q').inner_text())
+    pg.locator('#mvq_no').click(); pg.locator('#mvq_l .mvqp', has_text='Bedroom').click(); pg.wait_for_timeout(600)
+    moved = [c for c in harness.calls if c[0] == 'music_assistant/transfer_queue']
+    check('an idle player gets the queue straight away', len(moved) == 1 and '"entity_id": "media_player.bedroom"' in moved[0][1].replace('":"', '": "') and 'media_player.lounge' in moved[0][1], harness.calls)
+    check('the move pop-up closes and the media pop-up shows the new player', not pg.locator('#mvq').is_visible() and 'Bedroom' in pg.locator('#mpl_tabs').inner_text())
+    check('no script errors when moving the queue', not errs, errs)
+    b.close()
     # editing on the dashboard itself (2026-12-11i): real cards with x and pencil, no Hidden cards, choices for grouped cards
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'light.bedroom': False, 'switch.coffee': False, 'lock.front': False, 'cover.blinds': False, 'scene.movie': False},
           'ha_groups': ['Box', 'Tiles'], 'ha_gcfg': {'Tiles': {'mode': 'tile'}}, 'ha_stacks': ['s1'], 'ha_scfg': {'s1': {'name': 'Side'}}, 'ha_layout': {'style': 'std', 'cal': False},
