@@ -55,9 +55,10 @@ button.tab{border:0;-webkit-appearance:none;font-family:inherit}
 .modal .row{margin-top:16px;text-align:right}
 .modal .go{background:var(--on);color:var(--ink);font-weight:600}
 #editbar{display:none;margin-bottom:12px;background:var(--panel);border-radius:12px;padding:10px}
-#editbar p,#cfg .cfgpane p{margin:0 0 8px;font-size:13px;color:var(--muted)}
-#editbar .r,#cfg .r{display:-webkit-box;display:-webkit-flex;display:flex}
-#editbar input,#cfg .hcfg input{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
+#editbar p{margin:0;font-size:13px;color:var(--muted)}
+#cfg .cfgpane p{margin:0 0 8px;font-size:13px;color:var(--muted)}
+#cfg .r{display:-webkit-box;display:-webkit-flex;display:flex}
+#cfg .hcfg input{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
 .tile .badge{position:absolute;top:6px;right:6px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.4);color:#fff}
 .tile .badge.on{background:var(--ink);color:var(--on)}
 .tile.hid{opacity:.4;background:var(--panel)}
@@ -121,8 +122,8 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 .lay{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px;margin-top:10px}
 .lay label{font-size:12px;color:var(--muted)}
 .lay select{margin-top:3px}
-#editbar .r2,#cfg .r2{margin-top:10px}
-#editbar .r2 .btn,#cfg .r2 .btn{margin:0 8px 8px 0}
+#cfg .r2{margin-top:10px}
+#cfg .r2 .btn{margin:0 8px 8px 0}
 .modal select{margin-top:2px}
 .modal textarea{width:100%;height:150px;font:12px/1.3 Menlo,monospace;padding:8px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
 #ic_res,#ic_res2,#ic_res3,#ic_res4{max-height:140px;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
@@ -130,7 +131,7 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 #ic_res small,#ic_res2 small,#ic_res3 small,#ic_res4 small{font-size:13px;color:var(--muted)}
 .hcfg{margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--panel2)}
 .hcfg b{font-size:14px}
-#editbar .hcfg p,#cfg .hcfg p{margin:4px 0 8px}
+#cfg .hcfg p{margin:4px 0 8px}
 .hcfg_row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:6px 0;border-bottom:1px solid var(--panel2)}
 .hcfg_info{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
 .hcfg_info div{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -138,8 +139,6 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 .hcfg .r{margin-top:10px}
 #hcfg_msg{font-size:13px;color:var(--muted);margin-top:8px;min-height:1em}
 #hcfg_msg.bad{color:#e5604d}
-#editbar .chk{display:block;margin-top:10px;font-size:15px}
-#editbar .chk input{width:20px;height:20px;vertical-align:-4px;margin:0 8px 0 0;-webkit-appearance:checkbox}
 .tile.big{grid-column:span 2;grid-row:span 2;align-self:stretch}
 .tile.big .ic{font-size:2.6em}
 .tile.big .nm{font-size:1.2em}
@@ -191,7 +190,7 @@ html.map #bub .bb{background-color:#9b2d1f;color:#f3e2bf;border-radius:48% 52% 5
 html.map #bub .bb.on,html.map #bub .bb.timers-pill{background-color:#c98f2b;color:#241505;text-shadow:0 1px 0 rgba(255,255,255,.3)}
 html.map #bub .bb.timers-pill{border-radius:26px}
 html.map #bub .bb b{background:#241505;color:#f3e2bf;box-shadow:0 0 0 2px #f3e2bf;text-shadow:none}
-html.map select,html.map #editbar input,html.map #cfg .hcfg input,html.map .modal input,html.map .modal textarea,html.map #mb_f{border-color:#a68a58}
+html.map select,html.map #cfg .hcfg input,html.map .modal input,html.map .modal textarea,html.map #mb_f{border-color:#a68a58}
 html.map select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%237b6040'/></svg>")}
 html.map .btn.act,html.map .btn.go{color:var(--ink)}
 /* Whiteboard theme: marker-pen text on a glossy board, cards as sticky notes. Static CSS only; no rotation (it would upset dragging). */
@@ -245,7 +244,7 @@ html.board #bub .bb:nth-child(4n+4){--sp:#e0f6d8;--ss:#a5e68a}
 html.board #bub .bb.on,html.board #bub .bb.timers-pill{background-color:var(--ss)}
 html.board #bub .bb:nth-child(odd){-webkit-transform:rotate(-2deg);transform:rotate(-2deg)}
 html.board #bub .bb:nth-child(even){-webkit-transform:rotate(1.5deg);transform:rotate(1.5deg)}
-html.board select,html.board #editbar input,html.board #cfg .hcfg input,html.board .modal input,html.board .modal textarea,html.board #mb_f{border:2px solid #9aa6b8}
+html.board select,html.board #cfg .hcfg input,html.board .modal input,html.board .modal textarea,html.board #mb_f{border:2px solid #9aa6b8}
 html.board #sl_r::-webkit-slider-thumb{border:3px solid var(--ink)}
 /* Font setting "Standard": keep the normal font whatever the theme (must stay after the theme blocks) */
 /* Christmas theme: the Light theme in white and red, with pastel baubles and a string of fairy lights. Static CSS only. */
@@ -371,15 +370,6 @@ html.sf .gh{font-style:normal}
 #live .ch .btn{margin-left:8px}
 #dim{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:8;background:#000}
 .lay input{display:block;width:100%;min-height:38px;margin-top:3px;font-size:15px}
-.sec{border-top:1px solid var(--panel2);margin-top:8px}
-.sec>summary{list-style:none;padding:11px 2px;font-size:15px;font-weight:600;outline:none;-webkit-user-select:none}
-.sec>summary::-webkit-details-marker{display:none}
-.sec>summary:before{content:'\25B8';display:inline-block;width:18px;color:var(--muted)}
-.sec[open]>summary:before{content:'\25BE'}
-.sec h4.sub{margin:14px 0 2px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.sec>summary small{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
-.sec>.lay,.sec>.r2{margin-top:2px;margin-bottom:6px}
-.sec>.r{margin-top:2px}
 .tile.hot{background:#f08c4a;color:#2b1204}
 .tile.cold{background:#5aa9f2;color:#04182b}
 .tile.gl{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;text-align:center;min-height:104px;padding:10px 8px}
@@ -679,8 +669,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 </div>
 <div id="editbar">
   <p>Press and hold a card to move it. &times; takes it off this page, &#9998; opens its settings. Tap a badge for its settings, and + Add for more cards, a group or a stack.</p>
-  <details class="sec">
-    <summary>Calendar</summary>
+</div>
+<!-- Settings opened with the pencils while editing (inPlaceOpen moves each part into #ipm and back here) -->
+<div id="setpark" style="display:none">
     <div class="lay"><label id="set_clock">Clock<select id="l_clock"><option value="1">Show</option><option value="0">Hide</option></select></label></div>
     <div class="lay" id="set_cal">
       <label>Calendar<select id="l_cal"><option value="1">Show</option><option value="0">Hide</option></select></label>
@@ -689,25 +680,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       <label>Week starts<select id="l_wk"><option value="1">Monday</option><option value="0">Sunday</option></select></label>
       <label>Weather<select id="l_wx"><option value="auto">Automatic</option><option value="off">Off</option></select></label>
     </div>
-  </details>
-  <details class="sec">
-    <summary>Bubbles, media and timers <small>corner buttons, now playing, to-do lists, timers</small></summary>
-    <h4 class="sub">Bubbles</h4>
-    <p>Small round buttons in a bottom corner. Each one shows only when it has something to open, as explained under each heading below.</p>
     <div class="lay" id="set_bside">
       <label>Corner buttons<select id="l_bside"><option value="r">Right side</option><option value="l">Left side</option><option value="off">Hidden</option></select></label>
     </div>
-    <h4 class="sub">Media</h4>
     <div id="set_media"><p>The media bubble and the media bar use the players picked here. Pick none to hide both. The bar slides up while a picked player is playing.</p>
     <div class="lay">
       <label>Media bar<select id="l_mbar"><option value="1">Show while playing</option><option value="0">Off</option></select></label>
       <label>Musical statues freeze<select id="l_statuesFreeze"><option value="3">3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option><option value="6">6 seconds</option><option value="7">7 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label>
     </div>
     <div id="mbpick" class="chips"></div></div>
-    <h4 class="sub">To-do lists</h4>
     <div id="set_todo"><p>The to-do bubble opens the lists picked here. Pick none to hide it; to-do cards still work.</p>
     <div id="tdpick" class="chips"></div></div>
-    <h4 class="sub">Timers</h4>
     <div id="set_timers"><p>Timers use the Home Assistant timer helpers picked here (up to 3; an admin makes them in Settings, Devices and services, Helpers). With none picked, up to 3 timers run on this device only. The bubble shows the time left while a timer runs.</p>
     <div class="lay">
       <label>Timer bubble<select id="l_timerBubble"><option value="1">Show</option><option value="0">Off</option></select></label>
@@ -717,9 +700,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     </div>
     <div id="timerpick" class="chips"></div>
     <p>The chime needs <b>lite-dash-timer.mp3</b> beside this page (in the <b>lite-dash</b> folder in Home Assistant's www folder). The speaker plays only while a dashboard is open, and only from the device that started the timer.</p></div>
-    <h4 class="sub">Calendar</h4>
-    <p>The calendar bubble shows while the calendar is on (Edit, Calendar). In December, with the Christmas theme on, the countdown tile takes its place.</p>
-  </details>
 </div>
 <div id="statban"><b>FREEZE!</b></div>
 <div id="statnote"></div>
@@ -1068,7 +1048,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11l';
+  var BUILD = '2026-12-11m';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1172,7 +1152,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       $('xm').style.display = 'block';
     }
     if (month === 11 && d.getDate() <= 25 && !isOn && !(asked.on >= year)) {
-      show('\uD83C\uDF84 It\'s December!', 'Switch to the Christmas theme? You can change it any time in Edit, under Look.', 'Not now', 'Switch on', 'on', 'xmas');
+      show('\uD83C\uDF84 It\'s December!', 'Switch to the Christmas theme? You can change it any time in Settings, under Look.', 'Not now', 'Switch on', 'on', 'xmas');
     } else if (month === 0 && isOn && !(asked.off >= year)) {
       show('Happy New Year!', 'Switch the Christmas theme off?', 'Keep it', 'Switch off', 'off', asked.prev && asked.prev !== 'xmas' ? asked.prev : 'dark');
     }
@@ -3057,7 +3037,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     sig = mplSig();
     if (!force && sig === S.mplSig) { return; }
     S.mplSig = sig; b.innerHTML = ''; tabs.innerHTML = '';
-    if (!s) { tabs.appendChild(el('b', '', 'Media')); b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit, under Bubbles, media and timers.')); return; }
+    if (!s) { tabs.appendChild(el('b', '', 'Media')); b.appendChild(el('p', 'evl', 'No media players chosen. Pick them in Edit mode, with the \u270E on the media button.')); return; }
     if (ids.length > 1) {
       ids.forEach(function (id) {
         var t = el('span', 'tab' + (id === S.mplCur ? ' sel' : ''), nameOf(S.states[id]) + (S.states[id].state === 'playing' ? ' ♪' : ''));
@@ -5411,12 +5391,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.ghNew = ''; S.ghLatest = ''; S.ghErr = ''; S.ghBusy = false; installDisarm(); $('ghinst_msg').textContent = ''; showGh(); checkRepo();
   });
   $('bld').textContent = 'Build ' + BUILD;
-  (function () {     // one section open at a time keeps the Edit panel short
-    var secs = document.querySelectorAll('#editbar details.sec');
-    [].forEach.call(secs, function (d) {
-      d.addEventListener('toggle', function () { if (d.open) { [].forEach.call(secs, function (o) { if (o !== d && o.open) { o.open = false; } }); } }, false);
-    });
-  }());
   $('gear').addEventListener('click', function () { $('mnu').className = ''; openCfg(); });
   $('setbtn').addEventListener('click', function () { openCfg(); });
   $('cfg_done').addEventListener('click', closeCfg);

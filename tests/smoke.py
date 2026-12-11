@@ -313,7 +313,7 @@ with sync_playwright() as p:
     pg.locator('#l_timerBubble').select_option('0'); pg.wait_for_timeout(300)
     check('a corner button switched off shows faintly', 'eoff' in (pg.locator('#bub .bb[aria-label="Timers settings"]').get_attribute('class') or ''))
     pg.locator('#ipm_close').click(); pg.wait_for_timeout(200)
-    check('closing puts the controls back in the Edit section', pg.locator('#editbar #l_timerBubble').count() == 1 and pg.locator('#editbar #l_bside').count() == 1 and pg.locator('#ipm_b').inner_html() == '')
+    check('closing puts the controls back in their hidden holder', pg.locator('#setpark #l_timerBubble').count() == 1 and pg.locator('#setpark #l_bside').count() == 1 and pg.locator('#ipm_b').inner_html() == '')
     pg.locator('#bar').click(); pg.wait_for_timeout(300)
     check('tapping the media bar opens the media settings', pg.locator('#ipm_t').text_content() == 'Media' and pg.locator('#ipm #l_mbar').count() == 1 and pg.locator('#ipm #mbpick').count() == 1)
     pg.locator('#l_mbar').select_option('0'); pg.wait_for_timeout(300)
@@ -338,8 +338,7 @@ with sync_playwright() as p:
     check('Settings is not beside the menu outside Edit', not pg.locator('#setbtn').is_visible())
     pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(400)
     check('Edit shows Settings beside Done', pg.locator('#setbtn').is_visible() and pg.locator('#done').is_visible())
-    check('the Look, Cameras, Night dimming and Backup sections left Edit', pg.locator('#editbar #l_theme, #editbar #l_camrate, #editbar #l_dim, #editbar #bkbtn').count() == 0
-          and pg.locator('#editbar #l_clock').count() == 1)
+    check('Edit shows only the hint line above the cards', pg.locator('#editbar select, #editbar details, #editbar button').count() == 0 and pg.locator('#editbar p').count() == 1)
     pg.locator('#setbtn').click(); pg.wait_for_timeout(300)
     check('Settings opens on Connection the first time', pg.locator('#cfg').is_visible() and pg.locator('#cfgp_conn').is_visible() and pg.locator('#cfg_tabs .tab.sel').text_content() == 'Connection')
     pg.locator('#cfg_tabs [data-tab=look]').click(); pg.wait_for_timeout(200)
