@@ -94,6 +94,46 @@ The rules for working on this repo are in `CLAUDE.md`. Extra notes not covered t
 - Playwright (Chromium) with `page.route` mocks for `/api/states`, `/api/services/...` (including `?return_response`), `/api/calendars`, `/api/camera_proxy`, `route_web_socket` for the WebSocket (auth, `camera/webrtc/offer`, `render_template`), a stand-in `RTCPeerConnection`, `add_init_script` to seed localStorage (it runs on every load, so seed only when `ha_url` is missing), screenshots viewed by eye, plus static checks: script syntax via `new Function`, a regex for modern syntax (a hit in a comment is fine), and a check that every `$('id')` exists in the HTML. To reach internals, the test copy has a line injected after `$('live_close').addEventListener(...)` (e.g. `window.__ol=openLive`).
 - **Never tested on real hardware:** the Christmas theme on the iPad (fonts and emoji), `calendar.create_event` with Google and the restricted login, `<input type=date/time>` on iOS 12, the cover-art tint (needs the picture readable by `fetch`; Spotify pictures from outside HA may be refused by CORS, and then there is no tint), `music_assistant.search` and `play_media` with the restricted login, real search result fields (`image` may be an object), Roborock's current room sensor name, iPad Safari / iOS 12 in general, real WebRTC and audio, the sound-after-tap behaviour, real Music Assistant data (thumbnails, permissions), a real weather integration's extra forecast fields, the script / handwriting fonts (Snell Roundhand, Marker Felt etc. do not exist in the sandbox), the vacuum pop-up, mop auto-detection, map image and card editor on a real vacuum (area list from `areas()` with the non-admin token, real `clean_area` result), a non-admin token calling `browse_media`, `render_template` and `weather.get_forecasts`, the touch-outside menu close, the camera and media pop-ups under the Parchment and Whiteboard themes, `config/area_registry/list` and `frontend/get_user_data` / `set_user_data` with the restricted login (checked in HA's source only).
 
+## Next: agreed plan (update as segments are built)
+Build order: **one-screen editing**, then the **settings pop-up with tabs**. Each takes several segments. Before starting, run the screenshot regression (`tests/regress.py` base on HEAD, after, `tests/compare.py`) and check this list with the owner. Anything not settled below is a question for the owner, not a guess.
+
+### 1. One-screen editing (no separate edit view)
+- Edit switches the same screen into editing. Cards stay at their real size, with their controls switched off (taps do nothing to the devices).
+- On cards and groups (and stacks): **×** removes it from this page, **✎** opens its settings, and dragging moves it.
+- An **+ Add** tile offers Card, Group or Stack. Its search lists devices **not on this page**, grouped by type, when the search box is empty.
+- The page bar while editing (built in 11g): + adds a page; tapping an icon gives its name, icon and Delete page (two taps); dragging the icons reorders them.
+- Settings in place, shown only while editing:
+  - ✎ on the calendar strip, or on the clock area in the "Beside the clock" layout: all the calendar and weather settings, the Clock setting, and "Hide on this page" (the page's `calendar: false`).
+  - ✎ on the timer button: timer button on or off, the speaker, the sound and the voice.
+  - ✎ on the media bar: media bar on or off, and the statues freeze time.
+  - The corner buttons' position (left or right, layout key `bside`) is in both the timer and media ✎ menus and moves all of them.
+- Anything switched off shows a faint placeholder while editing, such as "Calendar hidden on this page" or "Timer button off", so it can be turned back on in the same place.
+- The old controls at the top of Edit mode go: search and Add group / Add stack move into the + Add tile; **Hide all**, **Show all** and **Only list shown cards** are removed; the help text becomes a short hint line while editing.
+- The Edit-mode sections (Look, Calendar, Bubbles media and timers, Cameras, Night dimming, Backup and reset) stay until the settings pop-up replaces them (step 2).
+- Still to settle with the owner before building: how a drag starts on touch (press and hold as now, or a drag handle), and whether the media bar shows while editing when nothing plays (placeholder).
+
+### 2. Settings pop-up with tabs
+- One pop-up from the menu, with five tabs in one row:
+  - **Connection**: address, token (saved token hidden, 11c), Reload latest version, Update channel, Check now, Install.
+  - **Look**: theme, font, accent, sizes, card style, selector type, Glance names, icons, Swipe between pages.
+  - **Cameras**
+  - **Night dimming**
+  - **Backup**: backup and reset, layouts saved in Home Assistant, Clean up.
+- It replaces both the current settings screen (`#cfg`) and the sections in Edit mode.
+- Settings that move into the ✎ menus in step 1 (calendar, weather, clock, timers, media bar, bubbles) are not repeated here.
+
+### After both
+- Re-take the README screenshots this makes wrong (Edit mode, and probably the overview; the overview still shows the old domain tab row).
+- Update the README Features lines (one line each) and these notes.
+
+### Still to check on the iPad
+- 11g/11h pages: touch-dragging icons in the page bar, the bar's spacing at the bottom edge, how swiping feels next to vertical scrolling.
+- 11d timer spin wheels (iOS 12 scroll snap and momentum), 11c hidden token.
+- 10a Clear queue and the Whiteboard badges, 10c theme fixes, the vacuum map, pop-up scaling, 11a day-box forecast wrapping.
+
+### Open ideas (not planned yet)
+A PIN for the settings; moving Home Assistant to https; musical statues (pinned); auto-sync for saved layouts; vacuum locate, spot clean and map zoom; a Voice tile; searching players that aren't Music Assistant; a "Recently played" list; a message when the weather can't load.
+
 ## Decisions and ideas not built
 - Camera/microphone on the iPad: decided **not** to use it (HTTPS needed, permission prompt on every load in iOS 12, home screen mode blocks it, heat and privacy).
 - Waking/sleeping the iPad itself: not possible from a web page; the dimming overlay is the soft version. Lock behaviour is an iPad setting (Auto-Lock, Guided Access).
