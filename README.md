@@ -9,7 +9,8 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 ## Features
 
 - **Tiles** for lights, switches, covers, locks, climate, media players, robot vacuums, scenes, scripts, sensors and more.
-- **Pages**: a page bar at the bottom, swipe between pages; nothing shows until you pick it in Edit mode.
+- **Pages**: a page bar at the bottom, swipe between pages; nothing shows until you add it in Edit mode.
+- **Editing on the dashboard itself**: × and ✎ on each card, a + Add tile, and ✎ on the calendar, corner buttons and media bar.
 - **Card styles**: Standard, Modern and Glance, set for the whole dashboard or per card. Choices show as dropdowns or buttons.
 - **Groups and stacks** with drag and drop.
 - **Badges**: small one-line pills under a group's header or above the cards.
@@ -47,7 +48,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 
 ## Using it
 
-Open the menu (top right) and choose **Edit**. Tap **Hidden** on a card to show it, or tap the card itself to change its name, icon, size and style. The sections below the card list (Look, Calendar, Bubbles media and timers, Cameras, Night dimming, Backup and reset) hold the dashboard-wide settings.
+Open the menu (top right) and choose **Edit**. Tap **+ Add** to put cards, groups or stacks on the page, **×** to take one off, and **✎** (or the card itself) to change its name, icon, size and style. Press and hold a card to move it. The ✎ on the calendar, the corner buttons and the media bar open their settings. **Settings** (beside Done, or in the menu) holds Connection, Look, Cameras, Night dimming and Backup.
 
 ![Edit mode](docs/img/edit-mode.png)
 
@@ -61,8 +62,8 @@ Open the menu (top right) and choose **Edit**. Tap **Hidden** on a card to show 
 
 ## Good to know
 
-- **Settings are stored on each device.** To use the same layout elsewhere, use **Edit → Backup and reset → Saved in Home Assistant** and load it on the other device (same Home Assistant user).
-- **Timers** use timer helpers picked in **Edit → Bubbles, media and timers**. Only an admin can create them in Home Assistant (Settings → Devices and services → Helpers). With none picked, timers run on the tablet only. The speaker sound plays only while a dashboard is open.
+- **Settings are stored on each device.** To use the same layout elsewhere, use **Settings → Backup → Saved in Home Assistant** and load it on the other device (same Home Assistant user).
+- **Timers** use timer helpers picked with the ✎ on the timer button in Edit mode. Only an admin can create them in Home Assistant (Settings → Devices and services → Helpers). With none picked, timers run on the tablet only. The speaker sound plays only while a dashboard is open.
 - **Clean by area** needs Home Assistant 2026.3 or newer, and the vacuum's rooms mapped to areas. A non-admin user can't read the mapping, so pick the areas to offer in the vacuum card's settings.
 - **The Music Assistant queue** shows the whole list only where Home Assistant supports it. Otherwise it shows the current and next track.
 - **Icons** load from a CDN. To work offline, self-host `@mdi/font` and point `mdiCss` at it. Without the font, emoji are used.
@@ -71,7 +72,7 @@ Open the menu (top right) and choose **Edit**. Tap **Hidden** on a card to show 
 
 ## Updating
 
-Download `lite-dash.zip` from the [latest release](https://github.com/BlackShadw77/ha-lite-dashboard/releases/latest), copy its `lite-dash` folder over the old one in `/config/www/`, and press **Reload latest version** on the settings screen. The dashboard shows an *Update available* pill when a newer release exists. It never installs anything by itself. **Update channel** on the settings screen switches between Stable and Beta (testing builds, from the `beta` pre-release).
+Download `lite-dash.zip` from the [latest release](https://github.com/BlackShadw77/ha-lite-dashboard/releases/latest), copy its `lite-dash` folder over the old one in `/config/www/`, and press **Reload latest version** in Settings → Connection. The dashboard shows an *Update available* pill when a newer release exists. It never installs anything by itself. **Update channel** in Settings → Connection switches between Stable and Beta (testing builds, from the `beta` pre-release).
 
 ### One-tap install (optional)
 
@@ -86,7 +87,7 @@ The dashboard can install an update itself. It needs Home Assistant OS (or anoth
      lite_dash_install_beta: sh /config/lite-dash-update.sh beta
    ```
 
-3. When an update is available, the settings screen shows **Install**. Tap it twice. The page reloads on the new version.
+3. When an update is available, Settings → Connection shows **Install**. Tap it twice. The page reloads on the new version.
 
 The download addresses are fixed in the script, so the command can only install this project's latest release or beta. The previous version is kept in `/config/lite-dash-previous`. Installing replaces the dashboard for every device that opens it.
 
@@ -103,7 +104,7 @@ The top of the HTML file has a `CONFIG` block with defaults, including:
 
 ## Troubleshooting
 
-- **A card is missing.** A card only shows on the pages it was added to; open Edit mode and show it.
+- **A card is missing.** A card only shows on the pages it was added to; open Edit mode and add it with **+ Add**.
 - **No icons, only emoji.** The icon font didn't load. Self-host it with `mdiCss`.
 - **"Couldn't check GitHub for updates"** is harmless: the tablet couldn't reach GitHub.
 - **"Couldn't read the saved layouts"** means Home Assistant couldn't be reached or refused; the message says why.
