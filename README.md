@@ -9,7 +9,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 ## Features
 
 - **Tiles** for lights, switches, covers, locks, climate, media players, robot vacuums, scenes, scripts, sensors and more.
-- **Hide by default**: nothing shows until you pick it in Edit mode.
+- **Pages**: a page bar at the bottom, swipe between pages; nothing shows until you pick it in Edit mode.
 - **Card styles**: Standard, Modern and Glance, set for the whole dashboard or per card. Choices show as dropdowns or buttons.
 - **Groups and stacks** with drag and drop.
 - **Badges**: small one-line pills under a group's header or above the cards.
