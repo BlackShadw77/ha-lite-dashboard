@@ -25,6 +25,7 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 #tabs{white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -12px 12px;padding:0 12px}
 .tab{display:inline-block;padding:8px 14px;margin-right:8px;border-radius:20px;background:var(--panel);color:var(--muted);font-size:15px}
 .tab.sel{background:var(--text);color:var(--bg)}
+button.tab{border:0;-webkit-appearance:none;font-family:inherit}
 #grid{font-size:16px;align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-gap:10px}
 .tile{min-width:0;background:var(--panel);border-radius:14px;padding:12px;min-height:92px;position:relative;-webkit-user-select:none;user-select:none;-webkit-transition:background .2s;transition:background .2s}
 .tile:active{-webkit-transform:scale(.97);transform:scale(.97)}
@@ -54,9 +55,9 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 .modal .row{margin-top:16px;text-align:right}
 .modal .go{background:var(--on);color:var(--ink);font-weight:600}
 #editbar{display:none;margin-bottom:12px;background:var(--panel);border-radius:12px;padding:10px}
-#editbar p{margin:0 0 8px;font-size:13px;color:var(--muted)}
-#editbar .r{display:-webkit-box;display:-webkit-flex;display:flex}
-#editbar input{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
+#editbar p,#cfg .cfgpane p{margin:0 0 8px;font-size:13px;color:var(--muted)}
+#editbar .r,#cfg .r{display:-webkit-box;display:-webkit-flex;display:flex}
+#editbar input,#cfg .hcfg input{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
 .tile .badge{position:absolute;top:6px;right:6px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.4);color:#fff}
 .tile .badge.on{background:var(--ink);color:var(--on)}
 .tile.hid{opacity:.4;background:var(--panel)}
@@ -67,8 +68,43 @@ header{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:c
 .tile.on.bpill .bps{color:inherit;opacity:.75}
 #bpstrip,.bprow{text-align:center}
 #bpstrip{margin:0 0 4px}
-.tile .bpmark{position:absolute;bottom:6px;right:6px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:10px;background:var(--panel2);color:var(--text);text-transform:uppercase;letter-spacing:.5px}
 .tile.hid.on{background:var(--panel);color:var(--text)}
+.tile.edt>*:not(.eact){pointer-events:none}
+.tile .eact{position:absolute;top:-6px;z-index:2;width:30px;height:30px;padding:0;border:0;border-radius:15px;background:var(--panel2);color:var(--text);font-size:17px;line-height:30px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.45);-webkit-appearance:none}
+.tile .eact.ex{left:-4px}
+.tile .eact.epen{right:-4px}
+.tile.bpill .eact{display:none}
+.addtile{min-height:92px;border:2px dashed var(--muted);border-radius:14px;color:var(--muted);font-weight:600;cursor:pointer;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
+.addtile .addplus{font-size:2em;line-height:1}
+.addnew .btn{margin:0 8px 10px 0}
+#addp_msg{min-height:18px;margin:6px 0 4px;font-size:13px;color:var(--muted)}
+.addsec{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--panel2);background:transparent;color:var(--text);font-size:15px;font-weight:600;padding:11px 4px;-webkit-appearance:none}
+.addsec:before{content:'\25B8\00A0\00A0'}
+.addsec.open:before{content:'\25BE\00A0\00A0'}
+.addsec small{color:var(--muted);font-weight:400}
+.addrow{width:100%;text-align:left;border:0;border-radius:10px;background:var(--panel2);color:var(--text);padding:8px 10px;margin:0 0 6px;-webkit-appearance:none;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+.addrow .ic{width:30px;margin-right:10px;font-size:1.4em;text-align:center;-webkit-flex-shrink:0;flex-shrink:0}
+.addtx{min-width:0;-webkit-box-flex:1;-webkit-flex:1;flex:1}
+.addtx b,.addtx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addtx b{font-size:15px}
+.addtx small{font-size:12px;color:var(--muted)}
+.dmark.ring{background:transparent;border:3px solid var(--on);border-radius:16px;box-sizing:border-box}
+#ced,#ged,#sed{z-index:10}
+#xask{z-index:11}
+#cfg .ch{margin-bottom:12px}
+.cfgpane{display:none}
+.cfgpane.sel{display:block}
+#cfgp_conn h2{margin-top:4px}
+#setbtn{margin-left:8px}
+#ipm p{margin:10px 0 4px;font-size:13px;color:var(--muted)}
+#ipm_b .lay{margin-top:6px}
+.eph{display:none;margin-bottom:12px;padding:12px 14px;border:2px dashed var(--muted);border-radius:14px;color:var(--muted);font-weight:600;cursor:pointer}
+.eph .eph_pen{float:right}
+#bub .bb.eoff,#bar.eoff{opacity:.45}
+#bub .bb .bpen{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:11px;background:var(--panel);color:var(--text);font-size:13px;line-height:22px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+#bar .bpen{margin-left:8px}
+#xask_b .btn{display:block;width:100%;margin:0 0 10px;text-align:left}
+#xask_b .btn.armed{background:#e5604d;color:#fff}
 .btn.act{background:var(--on);color:var(--ink);font-weight:600}
 html.light{--bg:#eef0f2;--panel:#fff;--panel2:#e1e6ea;--text:#1a2126;--muted:#667480}
 select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding:8px 28px 8px 10px;border-radius:8px;border:1px solid #3a4650;color:var(--text);background:var(--bg) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%238a96a0'/></svg>") no-repeat right 10px center}
@@ -85,17 +121,16 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 .lay{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px;margin-top:10px}
 .lay label{font-size:12px;color:var(--muted)}
 .lay select{margin-top:3px}
-#editbar .r2{margin-top:10px}
-#editbar .r2 .btn{margin:0 8px 0 0}
+#editbar .r2,#cfg .r2{margin-top:10px}
+#editbar .r2 .btn,#cfg .r2 .btn{margin:0 8px 8px 0}
 .modal select{margin-top:2px}
 .modal textarea{width:100%;height:150px;font:12px/1.3 Menlo,monospace;padding:8px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
 #ic_res,#ic_res2,#ic_res3,#ic_res4{max-height:140px;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
 #ic_res span,#ic_res2 span,#ic_res3 span,#ic_res4 span{display:inline-block;width:40px;height:40px;line-height:40px;text-align:center;font-size:24px;border-radius:8px;background:var(--panel2);margin:0 6px 6px 0}
 #ic_res small,#ic_res2 small,#ic_res3 small,#ic_res4 small{font-size:13px;color:var(--muted)}
-#editbar .cbar{margin-bottom:4px}
 .hcfg{margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--panel2)}
 .hcfg b{font-size:14px}
-#editbar .hcfg p{margin:4px 0 8px}
+#editbar .hcfg p,#cfg .hcfg p{margin:4px 0 8px}
 .hcfg_row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:6px 0;border-bottom:1px solid var(--panel2)}
 .hcfg_info{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
 .hcfg_info div{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -103,9 +138,6 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 .hcfg .r{margin-top:10px}
 #hcfg_msg{font-size:13px;color:var(--muted);margin-top:8px;min-height:1em}
 #hcfg_msg.bad{color:#e5604d}
-#editbar .cbn{margin-top:6px;font-size:12px;color:var(--muted)}
-#editbar .cbchk{display:inline-block;margin-left:4px;font-size:15px;white-space:nowrap}
-#editbar .cbchk input{width:20px;height:20px;vertical-align:-4px;margin:0 8px 0 0;-webkit-appearance:checkbox}
 #editbar .chk{display:block;margin-top:10px;font-size:15px}
 #editbar .chk input{width:20px;height:20px;vertical-align:-4px;margin:0 8px 0 0;-webkit-appearance:checkbox}
 .tile.big{grid-column:span 2;grid-row:span 2;align-self:stretch}
@@ -159,7 +191,7 @@ html.map #bub .bb{background-color:#9b2d1f;color:#f3e2bf;border-radius:48% 52% 5
 html.map #bub .bb.on,html.map #bub .bb.timers-pill{background-color:#c98f2b;color:#241505;text-shadow:0 1px 0 rgba(255,255,255,.3)}
 html.map #bub .bb.timers-pill{border-radius:26px}
 html.map #bub .bb b{background:#241505;color:#f3e2bf;box-shadow:0 0 0 2px #f3e2bf;text-shadow:none}
-html.map select,html.map #editbar input,html.map .modal input,html.map .modal textarea,html.map #mb_f{border-color:#a68a58}
+html.map select,html.map #editbar input,html.map #cfg .hcfg input,html.map .modal input,html.map .modal textarea,html.map #mb_f{border-color:#a68a58}
 html.map select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%237b6040'/></svg>")}
 html.map .btn.act,html.map .btn.go{color:var(--ink)}
 /* Whiteboard theme: marker-pen text on a glossy board, cards as sticky notes. Static CSS only; no rotation (it would upset dragging). */
@@ -213,7 +245,7 @@ html.board #bub .bb:nth-child(4n+4){--sp:#e0f6d8;--ss:#a5e68a}
 html.board #bub .bb.on,html.board #bub .bb.timers-pill{background-color:var(--ss)}
 html.board #bub .bb:nth-child(odd){-webkit-transform:rotate(-2deg);transform:rotate(-2deg)}
 html.board #bub .bb:nth-child(even){-webkit-transform:rotate(1.5deg);transform:rotate(1.5deg)}
-html.board select,html.board #editbar input,html.board .modal input,html.board .modal textarea,html.board #mb_f{border:2px solid #9aa6b8}
+html.board select,html.board #editbar input,html.board #cfg .hcfg input,html.board .modal input,html.board .modal textarea,html.board #mb_f{border:2px solid #9aa6b8}
 html.board #sl_r::-webkit-slider-thumb{border:3px solid var(--ink)}
 /* Font setting "Standard": keep the normal font whatever the theme (must stay after the theme blocks) */
 /* Christmas theme: the Light theme in white and red, with pastel baubles and a string of fairy lights. Static CSS only. */
@@ -636,41 +668,21 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="hcal"><div id="hc_ev"></div><div id="hc_wk"></div></div>
   <a id="gh" target="_blank" rel="noopener" style="display:none">Update available<b id="ghx">&times;</b></a>
   <span id="status">connecting…</span>
-  <button class="btn act" id="done" style="display:none">Done</button>
+  <button class="btn" id="setbtn" style="display:none">Settings</button><button class="btn act" id="done" style="display:none">Done</button>
   <div id="mw"><button class="btn" id="menu" aria-label="Menu"><i></i><i></i><i></i></button>
     <div id="mnu"><button class="btn" id="edit">Edit</button><button class="btn" id="gear">Settings</button></div></div>
 </header>
+<div id="calph" class="eph"></div>
 <div id="cal">
-  <div class="ch"><b id="cal_t">Today</b><span id="cal_wx" class="wxh"></span><button class="btn" id="cal_choose" style="display:none">Calendars</button><button class="btn" id="cal_month">Month</button></div>
+  <div class="ch"><b id="cal_t">Today</b><span id="cal_wx" class="wxh"></span><button class="btn" id="cal_pen" style="display:none" aria-label="Calendar settings">&#9998;</button><button class="btn" id="cal_choose" style="display:none">Calendars</button><button class="btn" id="cal_month">Month</button></div>
   <div id="cal_body"><div id="cal_today"></div><div id="cal_week"></div></div>
 </div>
 <div id="editbar">
-  <p>Drag a card or group heading to move it (on a touch screen, press and hold first). Tap Hidden / Shown to add or remove a card, and tap the rest of a card for its settings. Everything saves on this device.</p>
-  <div class="cbar">
-    <div class="r"><input id="q" type="search" placeholder="Search entities" autocapitalize="off" autocorrect="off"><button class="btn" id="hideall">Hide all</button><button class="btn" id="showall">Show all</button></div>
-    <div class="r2"><button class="btn" id="addgroup">Add group</button><button class="btn" id="addstack">Add stack</button><label class="cbchk"><input type="checkbox" id="onlyshown"> Only list shown cards</label></div>
-    <div class="cbn">A stack lines groups and cards up in one column.</div>
-  </div>
-  <details class="sec">
-    <summary>Look <small>theme, size, icons</small></summary>
-    <div class="lay">
-      <label>Theme<select id="l_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="map">Parchment (old map)</option><option value="board">Whiteboard (sticky notes)</option><option value="xmas">Christmas</option></select></label>
-      <label>Font<select id="l_font"><option value="theme">The theme’s own</option><option value="system">Standard (always)</option></select></label>
-      <label>Accent<select id="l_accent"><option value="amber">Amber</option><option value="teal">Teal</option><option value="blue">Blue</option><option value="rose">Rose</option><option value="green">Green</option></select></label>
-      <label>Card size<select id="l_size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
-      <label>Text size<select id="l_text"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
-      <label>Card style<select id="l_style"><option value="std">Standard</option><option value="modern">Modern</option><option value="glance">Glance</option></select></label>
-      <label>Selector type<select id="l_sel"><option value="drop">Dropdown</option><option value="btns">Buttons</option></select></label>
-      <label>Glance names<select id="l_glname"><option value="show">Show</option><option value="hide">Hide</option></select></label>
-      <label>Icon style<select id="l_iconset"><option value="mdi">Home Assistant</option><option value="emoji">Emoji</option></select></label>
-      <label>Card icons<select id="l_icons"><option value="1">Show</option><option value="0">Hide</option></select></label>
-      <label>Clock<select id="l_clock"><option value="1">Show</option><option value="0">Hide</option></select></label>
-      <label>Swipe between pages<select id="l_swipe"><option value="1">On</option><option value="0">Off</option></select></label>
-    </div>
-  </details>
+  <p>Press and hold a card to move it. &times; takes it off this page, &#9998; opens its settings. Tap a badge for its settings, and + Add for more cards, a group or a stack.</p>
   <details class="sec">
     <summary>Calendar</summary>
-    <div class="lay">
+    <div class="lay"><label id="set_clock">Clock<select id="l_clock"><option value="1">Show</option><option value="0">Hide</option></select></label></div>
+    <div class="lay" id="set_cal">
       <label>Calendar<select id="l_cal"><option value="1">Show</option><option value="0">Hide</option></select></label>
       <label>Layout<select id="l_calmode"><option value="full">Full</option><option value="side">Compact: today beside the week</option><option value="today">Today only</option><option value="head">Beside the clock (wide screens)</option></select></label>
       <label>Text size<select id="l_caltext"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></label>
@@ -682,21 +694,21 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <summary>Bubbles, media and timers <small>corner buttons, now playing, to-do lists, timers</small></summary>
     <h4 class="sub">Bubbles</h4>
     <p>Small round buttons in a bottom corner. Each one shows only when it has something to open, as explained under each heading below.</p>
-    <div class="lay">
-      <label>Position<select id="l_bside"><option value="r">Right side</option><option value="l">Left side</option><option value="off">Hidden</option></select></label>
+    <div class="lay" id="set_bside">
+      <label>Corner buttons<select id="l_bside"><option value="r">Right side</option><option value="l">Left side</option><option value="off">Hidden</option></select></label>
     </div>
     <h4 class="sub">Media</h4>
-    <p>The media bubble and the media bar use the players picked here. Pick none to hide both. The bar slides up while a picked player is playing.</p>
+    <div id="set_media"><p>The media bubble and the media bar use the players picked here. Pick none to hide both. The bar slides up while a picked player is playing.</p>
     <div class="lay">
       <label>Media bar<select id="l_mbar"><option value="1">Show while playing</option><option value="0">Off</option></select></label>
       <label>Musical statues freeze<select id="l_statuesFreeze"><option value="3">3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option><option value="6">6 seconds</option><option value="7">7 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label>
     </div>
-    <div id="mbpick" class="chips"></div>
+    <div id="mbpick" class="chips"></div></div>
     <h4 class="sub">To-do lists</h4>
-    <p>The to-do bubble opens the lists picked here. Pick none to hide it; to-do cards still work.</p>
-    <div id="tdpick" class="chips"></div>
+    <div id="set_todo"><p>The to-do bubble opens the lists picked here. Pick none to hide it; to-do cards still work.</p>
+    <div id="tdpick" class="chips"></div></div>
     <h4 class="sub">Timers</h4>
-    <p>Timers use the Home Assistant timer helpers picked here (up to 3; an admin makes them in Settings, Devices and services, Helpers). With none picked, up to 3 timers run on this device only. The bubble shows the time left while a timer runs.</p>
+    <div id="set_timers"><p>Timers use the Home Assistant timer helpers picked here (up to 3; an admin makes them in Settings, Devices and services, Helpers). With none picked, up to 3 timers run on this device only. The bubble shows the time left while a timer runs.</p>
     <div class="lay">
       <label>Timer bubble<select id="l_timerBubble"><option value="1">Show</option><option value="0">Off</option></select></label>
       <label>Speaker when done<select id="l_timerSpeaker"></select></label>
@@ -704,52 +716,20 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       <label id="l_timerVoiceWrap">Voice<select id="l_timerVoice"></select></label>
     </div>
     <div id="timerpick" class="chips"></div>
-    <p>The chime needs <b>lite-dash-timer.mp3</b> beside this page (in the <b>lite-dash</b> folder in Home Assistant's www folder). The speaker plays only while a dashboard is open, and only from the device that started the timer.</p>
+    <p>The chime needs <b>lite-dash-timer.mp3</b> beside this page (in the <b>lite-dash</b> folder in Home Assistant's www folder). The speaker plays only while a dashboard is open, and only from the device that started the timer.</p></div>
     <h4 class="sub">Calendar</h4>
     <p>The calendar bubble shows while the calendar is on (Edit, Calendar). In December, with the Christmas theme on, the countdown tile takes its place.</p>
-  </details>
-  <details class="sec">
-    <summary>Cameras <small>pictures and live view</small></summary>
-    <p>Defaults for every camera. A camera’s own trigger and live view buttons are set by tapping its card.</p>
-    <div class="lay">
-      <label>Picture refresh<select id="l_camrate"><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="0">Off</option></select></label>
-      <label>Live view opens as<select id="l_camdef"><option value="video">Video (WebRTC, Sound button)</option><option value="stream">Stream (no sound)</option></select></label>
-      <label>Auto-open live view<select id="l_camauto"><option value="1">On</option><option value="0">Off</option></select></label>
-      <label>Auto-close after<select id="l_camhold"><option value="20">20 seconds</option><option value="45">45 seconds</option><option value="90">90 seconds</option><option value="0">Stay open</option></select></label>
-    </div>
-  </details>
-  <details class="sec">
-    <summary>Night dimming <small>schedule and wake-up</small></summary>
-    <p>Dims the page with a dark layer. Tapping the screen wakes it for a while.</p>
-    <div class="lay">
-      <label>Dimming<select id="l_dim"><option value="0">Off</option><option value="1">On</option></select></label>
-      <label>Dim level<select id="l_dimlvl"><option value="50">50%</option><option value="70">70%</option><option value="85">85%</option><option value="95">95%</option></select></label>
-      <label>Dim from<input type="time" id="l_dimfrom"></label>
-      <label>Dim until<input type="time" id="l_dimto"></label>
-      <label>Wake for<select id="l_dimwake"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
-      <label>Dim while this is on<select id="l_dimEnt"><option value="">Nothing</option></select></label>
-      <label>Wake when this turns on<select id="l_wakeEnt"><option value="">Nothing</option></select></label>
-    </div>
-  </details>
-  <details class="sec" id="sec_backup">
-    <summary>Backup and reset</summary>
-    <div class="r2"><button class="btn" id="bkbtn">Backup / restore</button><button class="btn" id="clnbtn">Clean up unused settings</button><button class="btn" id="rstlay">Reset layout</button></div>
-    <div class="hcfg">
-      <b>Saved in Home Assistant</b>
-      <p>Any device that logs in as the same Home Assistant user can load these. The login and server address are never saved.</p>
-      <div id="hcfg_list"></div>
-      <div class="r"><input id="hcfg_name" type="text" placeholder="Name, e.g. iPad landscape" autocapitalize="off" autocorrect="off" maxlength="60"><button class="btn" id="hcfg_save">Save this layout</button></div>
-      <div id="hcfg_msg"></div>
-    </div>
   </details>
 </div>
 <div id="statban"><b>FREEZE!</b></div>
 <div id="statnote"></div>
-<div id="bpstrip" style="display:none"></div>
-<div id="grid"></div>
+<div id="bpstrip" data-droot="1" style="display:none"></div>
+<div id="grid" data-droot="1"></div>
 <div id="empty" style="display:none"></div>
 
-<div id="cfg" class="modal"><div class="box">
+<div id="cfg" class="modal"><div class="box wide">
+  <div class="ch"><div id="cfg_tabs" class="mpx-tabs"><button class="tab" data-tab="conn">Connection</button><button class="tab" data-tab="look">Look</button><button class="tab" data-tab="cam">Cameras</button><button class="tab" data-tab="dim">Night dimming</button><button class="tab" data-tab="bk">Backup</button></div><button class="btn go" id="cfg_done">Done</button></div>
+  <div class="cfgpane" id="cfgp_conn">
   <a id="gh2" target="_blank" rel="noopener" style="display:none">Update available on GitHub &rarr;</a>
   <div id="ghinst" style="display:none"><button class="btn" id="ghinst_btn" style="margin-left:0"></button><span id="ghinst_msg"></span></div>
   <h2>Connect to Home Assistant</h2>
@@ -765,6 +745,53 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <p id="ghline"><a href="#" id="ghcheck">Check now</a><span id="ghstat"></span></p>
   <p id="ghfail" style="display:none"></p>
   <div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn go" id="save">Save</button></div>
+  </div>
+  <div class="cfgpane" id="cfgp_look">
+    <div class="lay">
+      <label>Theme<select id="l_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="map">Parchment (old map)</option><option value="board">Whiteboard (sticky notes)</option><option value="xmas">Christmas</option></select></label>
+      <label>Font<select id="l_font"><option value="theme">The theme’s own</option><option value="system">Standard (always)</option></select></label>
+      <label>Accent<select id="l_accent"><option value="amber">Amber</option><option value="teal">Teal</option><option value="blue">Blue</option><option value="rose">Rose</option><option value="green">Green</option></select></label>
+      <label>Card size<select id="l_size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
+      <label>Text size<select id="l_text"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
+      <label>Card style<select id="l_style"><option value="std">Standard</option><option value="modern">Modern</option><option value="glance">Glance</option></select></label>
+      <label>Selector type<select id="l_sel"><option value="drop">Dropdown</option><option value="btns">Buttons</option></select></label>
+      <label>Glance names<select id="l_glname"><option value="show">Show</option><option value="hide">Hide</option></select></label>
+      <label>Icon style<select id="l_iconset"><option value="mdi">Home Assistant</option><option value="emoji">Emoji</option></select></label>
+      <label>Card icons<select id="l_icons"><option value="1">Show</option><option value="0">Hide</option></select></label>
+      <label>Swipe between pages<select id="l_swipe"><option value="1">On</option><option value="0">Off</option></select></label>
+    </div>
+  </div>
+  <div class="cfgpane" id="cfgp_cam">
+    <p>Defaults for every camera. A camera’s own trigger and live view buttons are set by tapping its card.</p>
+    <div class="lay">
+      <label>Picture refresh<select id="l_camrate"><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="0">Off</option></select></label>
+      <label>Live view opens as<select id="l_camdef"><option value="video">Video (WebRTC, Sound button)</option><option value="stream">Stream (no sound)</option></select></label>
+      <label>Auto-open live view<select id="l_camauto"><option value="1">On</option><option value="0">Off</option></select></label>
+      <label>Auto-close after<select id="l_camhold"><option value="20">20 seconds</option><option value="45">45 seconds</option><option value="90">90 seconds</option><option value="0">Stay open</option></select></label>
+    </div>
+  </div>
+  <div class="cfgpane" id="cfgp_dim">
+    <p>Dims the page with a dark layer. Tapping the screen wakes it for a while.</p>
+    <div class="lay">
+      <label>Dimming<select id="l_dim"><option value="0">Off</option><option value="1">On</option></select></label>
+      <label>Dim level<select id="l_dimlvl"><option value="50">50%</option><option value="70">70%</option><option value="85">85%</option><option value="95">95%</option></select></label>
+      <label>Dim from<input type="time" id="l_dimfrom"></label>
+      <label>Dim until<input type="time" id="l_dimto"></label>
+      <label>Wake for<select id="l_dimwake"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
+      <label>Dim while this is on<select id="l_dimEnt"><option value="">Nothing</option></select></label>
+      <label>Wake when this turns on<select id="l_wakeEnt"><option value="">Nothing</option></select></label>
+    </div>
+  </div>
+  <div class="cfgpane" id="cfgp_bk">
+    <div class="r2"><button class="btn" id="bkbtn">Backup / restore</button><button class="btn" id="clnbtn">Clean up unused settings</button><button class="btn" id="rstlay">Reset layout</button></div>
+    <div class="hcfg">
+      <b>Saved in Home Assistant</b>
+      <p>Any device that logs in as the same Home Assistant user can load these. The login and server address are never saved.</p>
+      <div id="hcfg_list"></div>
+      <div class="r"><input id="hcfg_name" type="text" placeholder="Name, e.g. iPad landscape" autocapitalize="off" autocorrect="off" maxlength="60"><button class="btn" id="hcfg_save">Save this layout</button></div>
+      <div id="hcfg_msg"></div>
+    </div>
+  </div>
 </div></div>
 
 <div id="ced" class="modal"><div class="box">
@@ -816,8 +843,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <label for="c_vroom">Current room sensor</label>
     <select id="c_vroom"></select>
   </div>
-  <label for="c_vis">Visibility</label>
-  <select id="c_vis"><option value="0">Shown</option><option value="1">Hidden</option></select>
+  <button class="btn" id="c_remove" style="margin:14px 0 0">Remove from this page</button>
   <div class="row"><button class="btn" id="c_reset">Reset card</button><button class="btn" id="c_cancel">Cancel</button><button class="btn go" id="c_save">Save</button></div>
 </div></div>
 <div id="calm" class="modal"><div class="box wide">
@@ -937,9 +963,28 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 </div></div>
 <div id="grp" class="modal"><div class="box wide">
   <div class="ch"><b id="grp_t"></b><button class="btn go" id="grp_close">Close</button></div>
-  <div id="grp_bp" class="bprow"></div>
+  <div id="grp_bp" class="bprow" data-droot="1"></div>
   <div id="grp_c"></div>
-  <div id="grp_b"></div>
+  <div id="grp_b" data-droot="1"></div>
+</div></div>
+<div id="addp" class="modal"><div class="box">
+  <div class="ch"><b>Add to this page</b><button class="btn go" id="addp_close">Done</button></div>
+  <div class="addnew"><button class="btn" id="addgroup">New group</button><button class="btn" id="addstack">New stack</button></div>
+  <input id="q" type="search" placeholder="Search devices not on this page" autocapitalize="off" autocorrect="off">
+  <p id="addp_msg"></p>
+  <div id="addp_l"></div>
+</div></div>
+<div id="ipm" class="modal"><div class="box">
+  <div class="ch"><b id="ipm_t"></b><button class="btn go" id="ipm_close">Done</button></div>
+  <label class="cs" id="ipm_calpage_w"><input type="checkbox" id="ipm_calpage"> Show the calendar on this page</label>
+  <div id="ipm_b"></div>
+  <div class="lay" id="ipm_clock"></div>
+</div></div>
+<div id="xask" class="modal"><div class="box">
+  <h2 id="xask_t"></h2>
+  <p id="xask_p"></p>
+  <div id="xask_b"></div>
+  <div class="row"><button class="btn" id="xask_cancel">Cancel</button></div>
 </div></div>
 <div id="sl" class="modal"><div class="box">
   <div class="ch"><b id="sl_t"></b><button class="btn go" id="sl_close">Close</button></div>
@@ -1023,7 +1068,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11h';
+  var BUILD = '2026-12-11l';
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1242,7 +1287,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var sty = cd.style || S.layout.style, gl = sty === 'glance' && !std, mod = sty === 'modern' && !std;     // a card can override the Look setting
     if (gl) { t.className += ' gl'; t.setAttribute('data-id', s.entity_id); }
     if (mod) { t.className += ' mod'; }
-    var hd0 = !gl && !S.edit && (d === 'vacuum' || d === 'climate');          // these two have a compact header with their main controls in it
+    var hd0 = !gl && (d === 'vacuum' || d === 'climate');          // these two have a compact header with their main controls in it
     var sz = cd.size || (cd.wide ? 'wide' : (d === 'camera' ? 'wide' : ''));
     if (sz === 'badge') { sz = ''; }                                       // a badge shows as a normal card wherever makeTile draws it
     if (sz && sz !== 'normal' && S.curCols > 1) { t.className += sz === 'big' ? ' big' : ' wide'; }
@@ -1267,18 +1312,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       t.appendChild(el('div', 'st', stateText(s)));
       if (d === 'media_player') { var np = nowPlaying(s); if (np) { t.appendChild(el('div', 'np', np)); } }
     }
-    if (S.edit) {
-      var hd = isHidden(s.entity_id);
-      if (hd) { t.className += ' hid'; }
-      t.setAttribute('data-id', s.entity_id);
-      var bg = el('div', 'badge' + (hd ? '' : ' on'), hd ? 'Hidden' : 'Shown');
-      bg.addEventListener('click', function (e) { e.stopPropagation(); if (S.noClick) { return; } setHidden(s.entity_id, !isHidden(s.entity_id)); saveAll(); render(); });
-      t.appendChild(bg);
-      if (isBadge(s.entity_id)) { t.appendChild(el('div', 'bpmark', 'badge')); }
-      t.addEventListener('click', function () { if (!S.noClick) { openCard(s.entity_id); } });
-      return t;
-    }
-
+    if (S.edit && (gl || d === 'todo')) { return editTile(t, s.entity_id); }      // these have no controls on the card
     if (d === 'todo' && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openTd([s.entity_id]); } }); return t; }
     if (gl) {                                   // no controls on the card: tap acts, anything else opens the details pop-up
       if (d === 'camera') { if (s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openLive(s.entity_id, false); } }); } }
@@ -1308,11 +1342,29 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (sels.length && mode !== 'btns') { box = el('div', mod ? 'pills' : (sels.length > 1 ? 'sels' : 'sels one')); t.appendChild(box); }
       sels.forEach(function (x) { box.appendChild(modeControl(x.ent || s, x, mode, sels.length > 1, mod)); });
     }
+    if (S.edit) { return editTile(t, s.entity_id); }
     if (d === 'camera' && s.state !== 'unavailable') { t.addEventListener('click', function () { openLive(s.entity_id, false); }); }
     if (slOn) { t.addEventListener('click', function () { openSl(s.entity_id); }); }
     else if (toggleable && s.state !== 'unavailable') {
       t.addEventListener('click', function () { tapCard(s); });
     }
+    return t;
+  }
+
+  /* ---------- editing on the dashboard itself ----------
+     While editing, cards keep their real look and size, but their controls do nothing (.edt: CSS turns pointer events off
+     for everything but the edit buttons). x takes the card off this page, the pencil (or a tap) opens its settings. */
+  function editButtons(t, onRemove, onEdit) {
+    var removeButton = el('button', 'eact ex', '\u00D7'), editButton = el('button', 'eact epen', '\u270E');
+    removeButton.setAttribute('aria-label', 'Remove from this page'); editButton.setAttribute('aria-label', 'Settings');
+    removeButton.addEventListener('click', function (e) { e.stopPropagation(); if (!S.noClick) { onRemove(); } });
+    editButton.addEventListener('click', function (e) { e.stopPropagation(); if (!S.noClick) { onEdit(); } });
+    t.appendChild(removeButton); t.appendChild(editButton);
+  }
+  function editTile(t, id) {
+    t.className += ' edt'; t.setAttribute('data-id', id);
+    editButtons(t, function () { cardRemoveAsk(id); }, function () { openCard(id); });
+    t.addEventListener('click', function () { if (!S.noClick) { openCard(id); } });
     return t;
   }
 
@@ -1328,6 +1380,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     pill.appendChild(el('span', 'bps', stateText(s)));
     pill.addEventListener('click', function () {
       if (S.noClick) { return; }
+      if (S.edit) { openCard(id); return; }                                // while editing, a tap opens the settings
       if (d === 'camera') { if (usable) { openLive(id, false); } }
       else if (d === 'todo' && usable) { openTd([id]); }
       else if (slOn) { openSl(id); }
@@ -1379,7 +1432,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     box.setAttribute('data-g', name);
     if (!inStack) { box.style.gridColumn = span >= S.cols ? '1 / -1' : 'span ' + span; }
     box.appendChild(groupHeader(name));
-    var badges = S.edit ? [] : items.filter(function (s) { return isBadge(s.entity_id); });
+    var badges = items.filter(function (s) { return isBadge(s.entity_id); });
     if (badges.length) {
       box.appendChild(badgeRow(badges, 'bprow'));
       items = items.filter(function (s) { return !isBadge(s.entity_id); });
@@ -1396,11 +1449,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   function stackHeader(sid) {
-    var h = el('div', 'sh'), sp = el('span', 'sn', stackName(sid)), eb = el('button', '', 'Edit');
+    var h = el('div', 'sh'), sp = el('span', 'sn', stackName(sid)), eb = el('button', '', '\u270E'), xb = el('button', '', '\u00D7');
     sp.appendChild(el('small', '', ' \u00B7 stack'));
     h.appendChild(sp);
+    eb.setAttribute('aria-label', 'Stack settings'); xb.setAttribute('aria-label', 'Remove the stack');
     eb.addEventListener('click', function () { openStackEd(sid); });
-    h.appendChild(eb);
+    xb.addEventListener('click', function () { if (!S.noClick) { stackRemoveAsk(sid); } });
+    h.appendChild(xb); h.appendChild(eb);
     return h;
   }
   function makeStack(sid, members, byG) {
@@ -1411,7 +1466,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.curCols = 1;
     members.forEach(function (u) {
       if (u.card) { inner.appendChild(makeTile(u.card)); S.shownIds.push(u.k); }
-      else if (!S.edit && (S.gcfg[u.g] || {}).mode === 'tile') { inner.appendChild(makeGroupTile(u.g, byG[u.g])); }
+      else if ((S.gcfg[u.g] || {}).mode === 'tile') { inner.appendChild(makeGroupTile(u.g, byG[u.g])); }
       else { inner.appendChild(makeGroupBox(u.g, byG[u.g], span)); }
     });
     S.curCols = prev;
@@ -1440,15 +1495,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   function render() {
     if (S.edit) { drawPicks(); }
-    var ids = Object.keys(S.states), vis = [], i, q = S.edit ? S.q.toLowerCase() : '';
+    var ids = Object.keys(S.states), vis = [], i;
     // measure and remember BEFORE anything is emptied: asking for the width of an emptied grid makes the page
     // momentarily short, and the browser then throws the scroll position back to the top
     var gridW = $('grid').clientWidth, keepY = window.pageYOffset;
     for (i = 0; i < ids.length; i++) {
       var d = domainOf(ids[i]), st = S.states[ids[i]];
       if (!DOM[d]) { continue; }
-      if ((!S.edit || S.onlyShown) && isHidden(ids[i])) { continue; }
-      if (q && (nameOf(st).toLowerCase() + ' ' + ids[i] + ' ' + integText(ids[i])).indexOf(q) < 0) { continue; }
+      if (isHidden(ids[i])) { continue; }
       vis.push(st);
     }
     var list = vis;
@@ -1463,11 +1517,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     list.forEach(function (s) {
       var g = groupOf(s.entity_id), sk = g ? '' : stackOf(s.entity_id);
       if (g) { byG[g].push(s); }
-      else if (!S.edit && isBadge(s.entity_id)) { stripBadges.push(s); }  // not in a group: the strip above the cards
+      else if (isBadge(s.entity_id)) { stripBadges.push(s); }  // not in a group: the strip above the cards
       else if (sk) { byS[sk].push({ k: s.entity_id, o: S.order[s.entity_id], card: s }); }
       else { loose.push(s); }
     });
-    var showEmpty = S.edit && !q;
+    var showEmpty = S.edit;
     var units = loose.map(function (s) { return { k: s.entity_id, o: S.order[s.entity_id], card: s }; });
     S.groups.forEach(function (g) {
       if (!byG[g].length && !showEmpty) { return; }
@@ -1479,9 +1533,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     units.forEach(function (u) {
       if (u.card) { grid.appendChild(makeTile(u.card)); S.shownIds.push(u.k); }
       else if (u.stack) { grid.appendChild(makeStack(u.stack, byS[u.stack].sort(unitCmp), byG)); }
-      else if (!S.edit && (S.gcfg[u.g] || {}).mode === 'tile') { grid.appendChild(makeGroupTile(u.g, byG[u.g])); }
+      else if ((S.gcfg[u.g] || {}).mode === 'tile') { grid.appendChild(makeGroupTile(u.g, byG[u.g])); }
       else { grid.appendChild(makeGroupBox(u.g, byG[u.g])); }
     });
+    if (S.edit) { grid.appendChild(addTile()); }
     var strip = $('bpstrip'); strip.innerHTML = '';
     if (stripBadges.length) { strip.appendChild(badgeRow(stripBadges, 'bprow')); }
     strip.style.display = stripBadges.length ? '' : 'none';
@@ -1489,21 +1544,21 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     em.style.display = list.length ? 'none' : 'block';
     if (S.det && !S.drag) { renderDet(); }
     if (S.grp && !S.drag) { renderGrp(); }
-    em.textContent = list.length ? '' : (S.edit ? 'No matching entities.' : 'Nothing on this page yet. Tap Edit, then tap Hidden on the cards you want. (Check Settings if no cards appear in Edit mode.)');
+    em.textContent = list.length ? '' : (S.edit ? 'Nothing on this page yet. Tap + Add for cards.' : 'Nothing on this page yet. Tap Edit to add cards. (Check Settings if no cards can be found.)');
     if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); }
   }
 
   function setEdit(on) {
     S.edit = on; S.q = ''; $('q').value = '';
+    if (!on) { inPlaceClose(); }
     $('editbar').style.display = on ? 'block' : 'none';
     $('edit').textContent = on ? 'Done' : 'Edit';
     $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
-    $('done').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
+    $('done').style.display = on ? 'inline-block' : 'none'; $('setbtn').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
     render(); renderCal(); barUpdate(); bubUpdate(); pagesBarDraw();
-    if (on) { fillDimEnt(); fillWxEnt(); fillTimerEnts(); loadInteg(function () { if (S.edit && S.q) { render(); } }); }
+    if (on) { fillDimEnt(); fillWxEnt(); fillTimerEnts(); loadInteg(function () { if (S.edit && $('addp').style.display === 'block') { addPickerDraw(); } }); }
     dimCheck();
   }
-  function bulk(hide) { S.shownIds.forEach(function (id) { setHidden(id, hide); }); saveAll(); render(); }
 
   /* ---------- layout, modes, card editor ---------- */
   var SIZES = { s: 118, m: 150, l: 200 }, TEXT = { s: 14, m: 16, l: 19 };
@@ -1963,7 +2018,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_title').textContent = nameOf(s); showSrc(id);
     $('c_name').value = c.name || ''; $('c_icon').value = c.icon || '';
     $('c_wide').value = c.size === 'badge' ? '3' : c.size === 'big' ? '2' : (c.size === 'wide' || c.wide || (d === 'camera' && !c.size)) ? '1' : '0'; $('c_modes').value = c.modes || '';
-    $('c_vis').value = isHidden(id) ? '1' : '0';
+    $('c_remove').style.display = isHidden(id) ? 'none' : 'block';
     fillGroups(groupOf(id));
     fillStackSelect($('c_stack'), stackOf(id)); updSizeOpts();
     $('c_gname').value = c.gname || ''; $('c_style').value = c.style || '';
@@ -2046,7 +2101,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (tr && domainOf(id) === 'camera') { c.trig = tr; }
     if (domainOf(id) === 'camera' && S.actsTmp && S.actsTmp.length) { c.acts = S.actsTmp; }
     if (Object.keys(c).length) { S.cards[id] = c; } else { delete S.cards[id]; }
-    setHidden(id, $('c_vis').value === '1');
     saveAll(); $('ced').style.display = 'none'; render(); startWs();
   }
   function resetCard() {
@@ -2806,10 +2860,27 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   // the media bar: shows while a chosen player is playing; the cross hides it until that player next starts
   S.barDis = {}; S.barCur = null;
+  // while editing the media bar is a placeholder (faint when off or with no players picked); a tap opens its settings
+  function barEditDraw(bar, mediaIds) {
+    var off = S.layout.mbar === false || !mediaIds.length, sig = 'edit|' + off + '|' + (useMdi() ? 1 : 0), art, text;
+    if (bar.getAttribute('data-sig') !== sig) {
+      bar.setAttribute('data-sig', sig); bar.innerHTML = '';
+      art = el('div', 'art', '\u266A'); text = el('div', 'tx');
+      text.appendChild(el('b', '', 'Media bar'));
+      text.appendChild(el('span', '', S.layout.mbar === false ? 'Off' : (mediaIds.length ? 'Shows while a picked player is playing' : 'No players picked')));
+      bar.appendChild(art); bar.appendChild(text);
+      bar.appendChild(rbtn('sm bpen', 'pencil', '\u270E', 'Media bar settings', function () { inPlaceOpen('media'); }));
+      bar.onclick = function () { if (S.edit) { inPlaceOpen('media'); } };
+    }
+    if (off) { bar.classList.add('eoff'); } else { bar.classList.remove('eoff'); }
+    bar.style.display = '-webkit-flex'; bar.style.display = 'flex'; document.body.classList.add('hasbar');
+  }
   function barUpdate() {
     var bar = $('bar'), vis = [], ids = mbIds(), id, i, s, a, cur, sig, tx, art, sw;
     for (id in S.barDis) { if (S.barDis.hasOwnProperty(id) && !(S.states[id] && S.states[id].state === 'playing')) { delete S.barDis[id]; } }
-    if (S.layout.mbar !== false && !S.edit) {
+    if (S.edit) { barEditDraw(bar, ids); return; }
+    bar.classList.remove('eoff');
+    if (S.layout.mbar !== false) {
       for (i = 0; i < ids.length; i++) { if ((S.states[ids[i]].state === 'playing' || statuesOn(ids[i])) && !S.barDis[ids[i]]) { vis.push(ids[i]); } }
     }
     if (!vis.length) { bar.style.display = 'none'; document.body.classList.remove('hasbar'); S.barCur = null; return; }
@@ -2837,9 +2908,28 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   // bubbles: a launcher for the media pop-up and the to-do lists
+  // while editing every corner button shows, faint when it is off, with a pencil; a tap opens its settings (inPlaceOpen)
+  function bubEditDraw(b, side, mediaIds, todoIds) {
+    var off = { mb: !mediaIds.length, td: !todoIds.length, timers: S.layout.timerBubble === false, cal: !(S.layout.cal && S.cals.length) },
+        kinds = { mb: 'media', td: 'todo', timers: 'timers', cal: 'calendar' }, sig = 'edit|' + side + '|' + JSON.stringify(off) + '|' + (useMdi() ? 1 : 0);
+    if (b.getAttribute('data-sig') !== sig) {
+      b.setAttribute('data-sig', sig); b.innerHTML = ''; b.className = side === 'l' ? 'l' : 'r';
+      ['mb', 'td', 'timers', 'cal'].forEach(function (k) {
+        var look = { mb: ['Media', 'music', '\u266A'], td: ['To-do lists', 'format-list-checks', '\u2611'], timers: ['Timers', 'timer-outline', '\u23F1'], cal: ['Calendar', 'calendar-month', '\uD83D\uDCC5'] }[k],
+            x = el('button', 'bb' + (off[k] || side === 'off' ? ' eoff' : ''));
+        x.setAttribute('aria-label', look[0] + ' settings');
+        if (useMdi()) { x.appendChild(el('i', 'mdi mdi-' + look[1])); } else { x.textContent = look[2]; }
+        x.appendChild(el('span', 'bpen', '\u270E'));
+        x.addEventListener('click', function () { inPlaceOpen(kinds[k]); });
+        b.appendChild(x);
+      });
+    }
+    b.style.display = '-webkit-flex'; b.style.display = 'flex'; document.body.classList.add('hasbub');
+  }
   function bubUpdate() {
     var b = $('bub'), side = S.layout.bside === 'l' || S.layout.bside === 'off' ? S.layout.bside : 'r', list = [], cnt = 0, playing = false, mp = mbIds(), tl = tdIds(), i, sig, xmasLeft = null;
-    if (side !== 'off' && !S.edit) {
+    if (S.edit) { bubEditDraw(b, side, mp, tl); return; }
+    if (side !== 'off') {
       if (mp.length) { list.push('mb'); }
       if (tl.length) { list.push('td'); }
       if (S.layout.timerBubble !== false) { list.push('timers'); }
@@ -3887,7 +3977,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       else { var bar = el('span', 'bar'), fill = el('i'); fill.style.width = Math.round(st.act * 100 / st.tot) + '%'; bar.appendChild(fill); sg.appendChild(bar); }
       t.appendChild(sg);
     }
-    if ((S.gcfg[name] || {}).tap === 'toggle') {
+    t.setAttribute('data-g', name);
+    if (S.edit) {                              // tap opens the pop-up to manage the cards; a card dropped on the tile joins the group
+      t.className += ' edt';
+      editButtons(t, function () { groupRemoveAsk(name); }, function () { openGroupEd(name); });
+      t.addEventListener('click', function () { if (!S.noClick) { openGrp(name); } });
+    } else if ((S.gcfg[name] || {}).tap === 'toggle') {
       t.setAttribute('data-grp', name);
       t.addEventListener('click', function () { if (!S.noClick) { grpToggle(name); } });
     } else { t.addEventListener('click', function () { openGrp(name); }); }
@@ -3896,7 +3991,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function renderGrp() {
     var name = S.grp, b = $('grp_b'), prev = S.curCols, items = grpItems(name), cols;
     if (!items.length) { closeGrp(); return; }
-    grpBar(items);
+    if (S.edit) { $('grp_c').innerHTML = ''; } else { grpBar(items); }     // no All on / All off while editing
     $('grp_t').textContent = name;
     cols = Math.max(1, Math.floor(((b.clientWidth || 600) + 10) / 180));
     var keepTop = $('grp').scrollTop;
@@ -3952,17 +4047,36 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
      Touch: press and hold, then drag. Mouse: just click and drag. */
   var DR = null;
   function hasCls(n, c) { return (' ' + n.className + ' ').indexOf(' ' + c + ' ') > -1; }
+  // the card, group heading, group tile or stack heading pressed, inside one of the drag areas (data-droot: the grid,
+  // the badge strip, and the group pop-up's cards and badges)
   function dragItem(n) {
-    var g = $('grid');
-    while (n && n !== g) { if (n.className && (hasCls(n, 'tile') || hasCls(n, 'gh') || hasCls(n, 'sh'))) { return n; } n = n.parentNode; }
+    while (n && n !== document.body) {
+      if (n.getAttribute && n.getAttribute('data-droot')) { return null; }
+      if (n.className && (hasCls(n, 'tile') || hasCls(n, 'gh') || hasCls(n, 'sh'))) { return n; }
+      n = n.parentNode;
+    }
     return null;
+  }
+  // badges and the cards in a group pop-up only move among their neighbours: their row or the pop-up is the drag area
+  function localDragArea(it) {
+    var parent = it.parentNode;
+    if (hasCls(it, 'bpill') || (parent && parent.id === 'grp_b')) { return parent; }
+    return null;
+  }
+  function localDragGroup(area) {               // the group whose cards are being reordered ('' for the badge strip)
+    if (area.id === 'grp_b' || area.id === 'grp_bp') { return S.grp || ''; }
+    var n = area;
+    while (n && n !== document.body) { if (n.getAttribute && n.getAttribute('data-g')) { return n.getAttribute('data-g'); } n = n.parentNode; }
+    return '';
   }
   function pressStart(target, x, y, mouse) {
     if (!S.edit || DR) { return; }
     var it = dragItem(target), n = target;
     if (!it) { return; }
-    while (n && n !== it) { if (n.tagName === 'BUTTON' || n.tagName === 'SELECT' || hasCls(n, 'badge')) { return; } n = n.parentNode; }
-    DR = { it: it, kind: hasCls(it, 'gh') ? 'group' : (hasCls(it, 'sh') ? 'stack' : 'card'), mouse: !!mouse, x0: x, y0: y, x: x, y: y, on: false, dir: 0, raf: 0, tgt: null };
+    while (n && n !== it) { if (n.tagName === 'BUTTON' || n.tagName === 'SELECT') { return; } n = n.parentNode; }
+    var groupTile = hasCls(it, 'gtile');
+    DR = { it: it, kind: (hasCls(it, 'gh') || groupTile) ? 'group' : (hasCls(it, 'sh') ? 'stack' : 'card'), groupTile: groupTile, local: groupTile ? null : localDragArea(it),
+      mouse: !!mouse, x0: x, y0: y, x: x, y: y, on: false, dir: 0, raf: 0, tgt: null };
     if (!mouse) { DR.timer = setTimeout(dragBegin, 280); }   // finger: press and hold (so scrolling still works). Mouse: just drag.
   }
   function pressMove(x, y, e) {
@@ -3982,22 +4096,34 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (hasCls(k, 'gbox')) {
       u.box = true; u.g = k.getAttribute('data-g'); u.tiles = [];
       hd = k.children[0].getBoundingClientRect(); u.hb = hd.bottom + sy;
-      tl = k.children[1].children;
+      tl = [];
+      for (j = 1; j < k.children.length; j++) { if (hasCls(k.children[j], 'gin')) { tl = k.children[j].children; } }
       for (j = 0; j < tl.length; j++) {
         if (hasCls(tl[j], 'tile')) { r = tl[j].getBoundingClientRect(); u.tiles.push({ el: tl[j], id: tl[j].getAttribute('data-id'), l: r.left + sx, t: r.top + sy, r: r.right + sx, b: r.bottom + sy }); }
       }
-    } else { u.id = k.getAttribute('data-id'); }
+    } else if (hasCls(k, 'gtile')) { u.groupTile = true; u.g = k.getAttribute('data-g'); }
+    else { u.id = k.getAttribute('data-id'); }
     return u;
   }
-  function unitKey(u) { return u.stack ? 's:' + u.sid : (u.box ? 'g:' + u.g : u.id); }
+  function unitKey(u) { return u.stack ? 's:' + u.sid : ((u.box || u.groupTile) ? 'g:' + u.g : u.id); }
   function inside(u, px, py) { return px >= u.l && px <= u.r && py >= u.t && py <= u.b; }
   function dragBegin() {
     var d = DR; if (!d || d.on) { return; }
     d.on = true; S.drag = true;
-    var g = $('grid'), kids = g.children, sx = window.pageXOffset, sy = window.pageYOffset, i, j, r, k, u, inner;
+    var g = $('grid'), kids = d.local ? [] : g.children, sx = window.pageXOffset, sy = window.pageYOffset, i, j, r, k, u, inner;
     d.units = [];
+    if (d.local) {                                 // one unit: the row or pop-up, measured in screen positions (it may sit in a fixed pop-up)
+      r = d.local.getBoundingClientRect();
+      u = { el: d.local, box: true, g: localDragGroup(d.local), hb: -1e9, l: r.left, t: r.top, r: r.right, b: r.bottom, tiles: [] };
+      for (j = 0; j < d.local.children.length; j++) {
+        k = d.local.children[j];
+        if (hasCls(k, 'tile')) { r = k.getBoundingClientRect(); u.tiles.push({ el: k, id: k.getAttribute('data-id'), l: r.left, t: r.top, r: r.right, b: r.bottom }); }
+      }
+      d.units.push(u);
+    }
     for (i = 0; i < kids.length; i++) {
       k = kids[i];
+      if (hasCls(k, 'addtile')) { continue; }
       if (hasCls(k, 'stk')) {
         r = k.getBoundingClientRect();
         u = { el: k, stack: true, sid: k.getAttribute('data-s'), l: r.left + sx, t: r.top + sy, r: r.right + sx, b: r.bottom + sy, members: [] };
@@ -4007,12 +4133,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       } else { u = boxOf(k, sx, sy); }
       d.units.push(u);
     }
-    d.src = d.kind === 'card' ? d.it : d.it.parentNode;
+    d.src = (d.kind === 'card' || d.groupTile) ? d.it : d.it.parentNode;
     r = d.it.getBoundingClientRect(); d.offX = d.x0 - r.left; d.offY = d.y0 - r.top;
     var c = d.it.cloneNode(true);
     c.className += ' dragc'; c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
     document.body.appendChild(c); d.clone = c;
-    var m = document.createElement('div'); m.className = 'dmark'; document.body.appendChild(m); d.mark = m;
+    var m = document.createElement('div'); m.className = 'dmark'; if (d.local) { m.style.position = 'fixed'; } document.body.appendChild(m); d.mark = m;
     d.src.className += ' dragsrc';
     dragUpdate();
   }
@@ -4060,15 +4186,24 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     for (i = 0; i < d.units.length; i++) {
       u = d.units[i];
       if (!inside(u, px, py)) { continue; }
+      if (d.local) { return inGroupTarget(u, px, py); }
       if (u.box) { return inGroupTarget(u, px, py); }
+      if (u.groupTile) { return intoGroupTileTarget(u); }
       if (u.stack) {
-        for (j = 0; j < u.members.length; j++) { m = u.members[j]; if (m.box && inside(m, px, py)) { return inGroupTarget(m, px, py); } }
+        for (j = 0; j < u.members.length; j++) {
+          m = u.members[j];
+          if (m.box && inside(m, px, py)) { return inGroupTarget(m, px, py); }
+          if (m.groupTile && inside(m, px, py)) { return intoGroupTileTarget(m); }
+        }
         if (isBadge(d.it.getAttribute('data-id'))) { return null; }      // badges can't go into a stack on their own
         return stackTarget(u, px, py, d.it);
       }
     }
+    if (d.local) { return null; }
     return flowTarget(px, py, d.it);
   }
+  // a card let go over a group tile joins that group, at the end; a ring round the tile shows it
+  function intoGroupTileTarget(u) { return { g: u.g, into: true, ring: true, mark: { l: u.l - 4, t: u.t - 4, w: u.r - u.l + 8, h: u.b - u.t + 8 } }; }
   function groupDragTarget(px, py) {
     var d = DR, i, u;
     for (i = 0; i < d.units.length; i++) { u = d.units[i]; if (u.stack && inside(u, px, py)) { return stackTarget(u, px, py, d.src); } }
@@ -4078,12 +4213,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var d = DR; if (!d || !d.on) { return; }
     var tr = 'translate3d(' + (d.x - d.offX) + 'px,' + (d.y - d.offY) + 'px,0)';
     d.clone.style.webkitTransform = tr; d.clone.style.transform = tr;
-    d.dir = d.y < 70 ? -1 : (d.y > window.innerHeight - 70 ? 1 : 0);
+    d.dir = d.local ? 0 : (d.y < 70 ? -1 : (d.y > window.innerHeight - 70 ? 1 : 0));     // no scrolling while moving within a row or pop-up
     if (d.dir && !d.raf) { d.raf = requestAnimationFrame(dragScroll); }
-    var px = d.x + window.pageXOffset, py = d.y + window.pageYOffset;
+    var px = d.x + (d.local ? 0 : window.pageXOffset), py = d.y + (d.local ? 0 : window.pageYOffset);
     d.tgt = d.kind === 'card' ? cardTarget(px, py) : (d.kind === 'group' ? groupDragTarget(px, py) : flowTarget(px, py, d.src));
     var m = d.mark.style, t = d.tgt;
     if (!t) { m.display = 'none'; return; }
+    d.mark.className = t.ring ? 'dmark ring' : 'dmark';
     m.display = 'block'; m.left = t.mark.l + 'px'; m.top = t.mark.t + 'px'; m.width = t.mark.w + 'px'; m.height = t.mark.h + 'px';
   }
   function dragScroll() {
@@ -4123,7 +4259,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function placeKey(keys, t, key) { keys.splice(t.start ? 0 : keys.indexOf(t.key) + (t.after ? 1 : 0), 0, key); }
   function dropCard(d) {
     var t = d.tgt, id = d.it.getAttribute('data-id'), c = S.cards[id] || {}, keys, list = [], k = 0, bu;
-    if (t.g) {
+    if (t.into) {
+      grpItems(t.g).forEach(function (s) { if (S.order[s.entity_id] >= k) { k = S.order[s.entity_id] + 10; } });
+      c.group = t.g; delete c.stack; S.order[id] = k;
+    } else if (t.g) {
       bu = boxUnit(d, t.g);
       if (bu) { bu.tiles.forEach(function (x) { if (x.id !== id) { list.push(x.id); } }); }
       list.splice(t.start ? 0 : list.indexOf(t.id) + (t.after ? 1 : 0), 0, id);
@@ -4139,6 +4278,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       setUnitOrder(keys);
     }
     if (Object.keys(c).length) { S.cards[id] = c; } else { delete S.cards[id]; }
+    saveAll();
+  }
+  // a badge or a card in a group pop-up moved among its neighbours: they swap order places, so other cards keep theirs
+  function dropLocal(d) {
+    var t = d.tgt, id = d.it.getAttribute('data-id'), ids = [], places = [], allKnown = true;
+    d.units[0].tiles.forEach(function (x) { if (x.id !== id) { ids.push(x.id); } });
+    ids.splice(t.start ? 0 : ids.indexOf(t.id) + (t.after ? 1 : 0), 0, id);
+    ids.forEach(function (x) { if (S.order[x] === undefined) { allKnown = false; } places.push(S.order[x]); });
+    places.sort(function (a, b) { return a - b; });
+    ids.forEach(function (x, index) { S.order[x] = allKnown ? places[index] : index * 10; });
     saveAll();
   }
   function dropGroup(d) {
@@ -4163,11 +4312,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (d.raf) { cancelAnimationFrame(d.raf); }
     document.body.removeChild(d.clone); document.body.removeChild(d.mark);
     S.drag = false; S.noClick = true; setTimeout(function () { S.noClick = false; }, 450);
-    if (apply && d.tgt) { if (d.kind === 'card') { dropCard(d); } else if (d.kind === 'group') { dropGroup(d); } else { dropStack(d); } }
+    if (apply && d.tgt) { if (d.local) { dropLocal(d); } else if (d.kind === 'card') { dropCard(d); } else if (d.kind === 'group') { dropGroup(d); } else { dropStack(d); } }
     render();
   }
-  function wireDrag() {
-    var g = $('grid');
+  function wireDrag() { ['grid', 'bpstrip', 'grp_b', 'grp_bp'].forEach(function (areaId) { wireDragArea($(areaId)); }); wireDragDocument(); }
+  function wireDragArea(g) {
     g.addEventListener('touchstart', function (e) {
       S.lastTouch = new Date().getTime();
       if (e.touches.length === 1) { pressStart(e.target, e.touches[0].clientX, e.touches[0].clientY, false); } else { dragEnd(false); }
@@ -4178,6 +4327,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     g.addEventListener('mousedown', function (e) {
       if (e.button === 0 && new Date().getTime() - (S.lastTouch || 0) > 800) { pressStart(e.target, e.clientX, e.clientY, true); }
     }, false);
+  }
+  function wireDragDocument() {
     document.addEventListener('mousemove', function (e) { pressMove(e.clientX, e.clientY, e); }, false);
     document.addEventListener('mouseup', function () { dragEnd(true); }, false);
   }
@@ -4202,7 +4353,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     h.setAttribute('data-g', name);
     if ((S.gcfg[name] || {}).mode === 'tile') { sp.appendChild(el('small', '', 'tile')); }
     h.appendChild(sp);
-    if (S.edit) { var eb = el('button', '', 'Edit'); eb.addEventListener('click', function () { openGroupEd(name); }); h.appendChild(eb); }
+    if (S.edit) {
+      var eb = el('button', '', '\u270E'), xb = el('button', '', '\u00D7');
+      eb.setAttribute('aria-label', 'Group settings'); xb.setAttribute('aria-label', 'Remove the group');
+      eb.addEventListener('click', function () { openGroupEd(name); });
+      xb.addEventListener('click', function () { if (!S.noClick) { groupRemoveAsk(name); } });
+      h.appendChild(xb); h.appendChild(eb);
+    }
     return h;
   }
   function groupEdToggle() {
@@ -4247,12 +4404,22 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       S.gdelT = setTimeout(function () { S.gdelArm = false; b.textContent = 'Delete group'; b.className = 'btn'; }, 3500);
       return;
     }
+    groupDelete(name, $('g_hide').checked);
+    closeGroupEd();
+  }
+  // removes a group from this page. Its cards either leave the page too, or take the group's place, in their order
+  function groupDelete(name, removeCards) {
+    var groupPlace = S.order['g:' + name] || 0, groupStack = gstack(name), members = grpItems(name), step = 10 / (members.length + 1);
+    members.forEach(function (s, index) {
+      var id = s.entity_id, c = S.cards[id];
+      delete c.group;
+      if (removeCards) { setHidden(id, true); }
+      else { S.order[id] = groupPlace + (index + 1) * step; if (groupStack) { c.stack = groupStack; } }
+      if (!Object.keys(c).length) { delete S.cards[id]; }
+    });
     S.groups.splice(S.groups.indexOf(name), 1);
     delete S.gcfg[name]; delete S.order['g:' + name];
-    Object.keys(S.cards).forEach(function (id) {
-      if (S.cards[id].group === name) { if ($('g_hide').checked) { setHidden(id, true); } delete S.cards[id].group; if (!Object.keys(S.cards[id]).length) { delete S.cards[id]; } }
-    });
-    saveAll(); closeGroupEd(); render();
+    saveAll(); render();
   }
 
   /* ---------- stacks ---------- */
@@ -4270,11 +4437,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var n = 1, nm;
     while (S.groups.indexOf('Group ' + n) > -1) { n++; }
     nm = 'Group ' + n; S.groups.push(nm); S.gcfg[nm] = { mode: 'box', w: 1 };
-    S.q = ''; $('q').value = '';      // empty groups only show without a search
+    closeAddPicker();
     saveAll(); render(); openGroupEd(nm);
   }
   function addStack() {
-    S.q = ''; $('q').value = '';
+    closeAddPicker();
     var n = 1, sid = 's' + new Date().getTime().toString(36);
     while (stackNameTaken('Stack ' + n)) { n++; }
     S.stacks.push(sid); S.scfg[sid] = { name: 'Stack ' + n, w: 1 };
@@ -4301,11 +4468,151 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       S.sdelT = setTimeout(function () { S.sdelArm = false; b.textContent = 'Delete stack'; b.className = 'btn'; }, 3500);
       return;
     }
+    stackDelete(sid);
+    closeStackEd();
+  }
+  function stackDelete(sid) {                      // the stack's groups and cards stay on the page
     S.stacks.splice(S.stacks.indexOf(sid), 1);
     delete S.scfg[sid]; delete S.order['s:' + sid];
     Object.keys(S.cards).forEach(function (id) { if (S.cards[id].stack === sid) { delete S.cards[id].stack; if (!Object.keys(S.cards[id]).length) { delete S.cards[id]; } } });
     Object.keys(S.gcfg).forEach(function (g) { if (S.gcfg[g].stack === sid) { delete S.gcfg[g].stack; } });
-    saveAll(); closeStackEd(); render();
+    saveAll(); render();
+  }
+
+  /* ---------- settings in place (Edit): the pencils on the calendar, the corner buttons and the media bar ----------
+     One pop-up (#ipm) borrows the matching parts of the Edit sections (their wiring stays as it is) and puts them back
+     when it closes, so the same controls work in both places until the settings pop-up replaces the sections. */
+  var IN_PLACE_PARTS = {
+    calendar: { title: 'Calendar and clock', parts: [['set_cal', 'ipm_b'], ['set_clock', 'ipm_clock']] },
+    media:    { title: 'Media', parts: [['set_media', 'ipm_b'], ['set_bside', 'ipm_b']] },
+    todo:     { title: 'To-do lists', parts: [['set_todo', 'ipm_b'], ['set_bside', 'ipm_b']] },
+    timers:   { title: 'Timers', parts: [['set_timers', 'ipm_b'], ['set_bside', 'ipm_b']] }
+  };
+  function inPlaceOpen(kind) {
+    var plan = IN_PLACE_PARTS[kind], page = S.pages[S.pageIndex];
+    inPlaceClose();
+    S.inPlaceMoved = [];
+    $('ipm_t').textContent = plan.title;
+    $('ipm_calpage_w').style.display = kind === 'calendar' ? 'block' : 'none';
+    $('ipm_calpage').checked = !(page && page.calendar === false);
+    plan.parts.forEach(function (x) {
+      var part = $(x[0]);
+      S.inPlaceMoved.push({ part: part, parent: part.parentNode, next: part.nextSibling });
+      $(x[1]).appendChild(part);
+    });
+    $('ipm_clock').style.display = kind === 'calendar' ? '' : 'none';
+    $('ipm').style.display = 'block';
+  }
+  function inPlaceClose() {
+    var moved;
+    while (S.inPlaceMoved && S.inPlaceMoved.length) { moved = S.inPlaceMoved.pop(); moved.parent.insertBefore(moved.part, moved.next); }
+    $('ipm').style.display = 'none';
+  }
+  function inPlaceCalPage() {                       // the page's own "show the calendar" choice, as in the page settings
+    var page = S.pages[S.pageIndex];
+    if (!page) { return; }
+    if ($('ipm_calpage').checked) { delete page.calendar; } else { page.calendar = false; }
+    saveAll(); renderCal(); bubUpdate();
+  }
+
+  /* ---------- the + Add tile (Edit): a pop-up with New group, New stack and the devices not on this page ----------
+     With the search box empty, devices are listed under their type, each type folded until tapped (keeps a big
+     Home Assistant light on the A7); a search lists every match. A tap adds the card at the end of the page. */
+  function addTile() {
+    var t = el('div', 'addtile');
+    t.appendChild(el('span', 'addplus', '+')); t.appendChild(el('span', '', 'Add'));
+    t.addEventListener('click', function () { if (!S.noClick) { openAddPicker(); } });
+    return t;
+  }
+  function openAddPicker() {
+    S.addOpenTypes = {}; S.q = ''; $('q').value = ''; $('addp_msg').textContent = '';
+    addPickerDraw();
+    $('addp').style.display = 'block';
+  }
+  function closeAddPicker() { $('addp').style.display = 'none'; $('addp_l').innerHTML = ''; }
+  function addPickerDraw() {
+    var query = S.q.toLowerCase().replace(/^\s+|\s+$/g, ''), byType = {}, list = $('addp_l');
+    list.innerHTML = '';
+    Object.keys(S.states).forEach(function (id) {
+      var type = domainOf(id), s = S.states[id];
+      if (!DOM[type] || !isHidden(id)) { return; }
+      if (query && (nameOf(s).toLowerCase() + ' ' + id + ' ' + integText(id)).indexOf(query) < 0) { return; }
+      if (!byType[type]) { byType[type] = []; }
+      byType[type].push(s);
+    });
+    ORDER.forEach(function (type) {
+      var items = byType[type], open = !!query || !!S.addOpenTypes[type], head;
+      if (!items) { return; }
+      items.sort(function (a, b) { return nameOf(a).toLowerCase() < nameOf(b).toLowerCase() ? -1 : 1; });
+      head = el('button', 'addsec' + (open ? ' open' : ''), DOM[type].n + ' ');
+      head.appendChild(el('small', '', String(items.length)));
+      head.addEventListener('click', function () { if (!query) { S.addOpenTypes[type] = !S.addOpenTypes[type]; addPickerDraw(); } });
+      list.appendChild(head);
+      if (open) { items.forEach(function (s) { list.appendChild(addPickerRow(s)); }); }
+    });
+    if (!list.children.length) { list.appendChild(el('p', '', query ? 'Nothing matches.' : 'Every device is already on this page.')); }
+  }
+  function addPickerRow(s) {
+    var id = s.entity_id, row = el('button', 'addrow'), text = el('span', 'addtx'), source = integLabel(id);
+    row.appendChild(iconNode(iconFor(s)));
+    text.appendChild(el('b', '', nameOf(s)));
+    text.appendChild(el('small', '', id + (source ? ' \u00B7 ' + source : '')));
+    row.appendChild(text);
+    row.addEventListener('click', function () { cardAddToPage(id); $('addp_msg').textContent = 'Added ' + nameOf(s) + '.'; addPickerDraw(); });
+    return row;
+  }
+  function cardAddToPage(id) {                     // at the end of the page, after every card, group and stack
+    var last = 0;
+    Object.keys(S.order).forEach(function (key) { if (S.order[key] > last) { last = S.order[key]; } });
+    setHidden(id, false); S.order[id] = last + 10;
+    saveAll(); render();
+  }
+
+  /* ---------- the x buttons while editing ----------
+     A card on its own leaves the page at once (it can be added again). A card in a group, a group and a stack ask first,
+     in a small pop-up (#xask) with a button for each choice. */
+  function removeAsk(title, text, choices) {
+    var box = $('xask_b');
+    $('xask_t').textContent = title; $('xask_p').textContent = text; box.innerHTML = '';
+    choices.forEach(function (choice) {
+      var b = el('button', 'btn' + (choice.strong ? ' armed' : ''), choice.label);
+      b.addEventListener('click', function () { $('xask').style.display = 'none'; choice.run(); });
+      box.appendChild(b);
+    });
+    $('xask').style.display = 'block';
+  }
+  function cardOffPage(id) {
+    var c = S.cards[id];
+    setHidden(id, true);
+    if (c) { delete c.group; delete c.stack; if (!Object.keys(c).length) { delete S.cards[id]; } }
+    saveAll(); render();
+  }
+  function cardOutOfGroup(id) {                    // the card takes a place on the page just after its group (in the group's stack, if any)
+    var name = groupOf(id), c = S.cards[id], groupStack = gstack(name);
+    delete c.group;
+    if (groupStack) { c.stack = groupStack; }
+    S.order[id] = (S.order['g:' + name] || 0) + 5;
+    if (!Object.keys(c).length) { delete S.cards[id]; }
+    saveAll(); render();
+  }
+  function cardRemoveAsk(id) {
+    var name = groupOf(id), s = S.states[id];
+    if (!name) { cardOffPage(id); return; }
+    removeAsk(s ? nameOf(s) : id, 'This card is in the group \u201C' + name + '\u201D.', [
+      { label: 'Out of the group', run: function () { cardOutOfGroup(id); } },
+      { label: 'Off this page', strong: true, run: function () { cardOffPage(id); } }
+    ]);
+  }
+  function groupRemoveAsk(name) {
+    removeAsk('Remove the group \u201C' + name + '\u201D?', 'The group is removed from this page.', [
+      { label: 'Keep its cards on the page', run: function () { groupDelete(name, false); } },
+      { label: 'Remove its cards from the page too', strong: true, run: function () { groupDelete(name, true); } }
+    ]);
+  }
+  function stackRemoveAsk(sid) {
+    removeAsk('Remove the stack \u201C' + stackName(sid) + '\u201D?', 'Its groups and cards stay on the page.', [
+      { label: 'Remove the stack', strong: true, run: function () { stackDelete(sid); } }
+    ]);
   }
 
   /* ---------- Home Assistant (Material Design) icons ---------- */
@@ -4608,7 +4915,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     cap.appendChild(el('b', '', 'Today'));
     if (wf) { cap.appendChild(wxNode(wf)); }
     cap.addEventListener('click', function () { openMonth(today); });
-    if (S.edit) { var ch = el('button', 'btn', 'Calendars'); ch.addEventListener('click', function (e) { e.stopPropagation(); $('cal_choose').click(); }); cap.appendChild(ch); }
+    if (S.edit) {
+      var ch = el('button', 'btn', 'Calendars'), pen = el('button', 'btn', '\u270E');
+      ch.addEventListener('click', function (e) { e.stopPropagation(); $('cal_choose').click(); }); cap.appendChild(ch);
+      pen.setAttribute('aria-label', 'Calendar settings');
+      pen.addEventListener('click', function (e) { e.stopPropagation(); inPlaceOpen('calendar'); }); cap.appendChild(pen);
+    }
     ev.appendChild(cap);
     if (S.evMain === null) { ev.appendChild(el('div', 'hcc', 'Loading\u2026')); }
     else if (!evs.length) { ev.appendChild(el('div', 'hcc', 'Nothing on today.')); }
@@ -4632,8 +4944,22 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       }(addDays(today, i)));
     }
   }
+  // while editing: a pencil on the calendar, or a dashed placeholder where it would be, to reach its settings
+  function calEditMark() {
+    var holder = $('calph'), why = '';
+    $('cal_pen').style.display = S.edit ? 'inline-block' : 'none';
+    if (S.edit) {
+      if (!S.layout.cal) { why = 'Calendar off'; }
+      else if (!calShownHere()) { why = 'Calendar hidden on this page'; }
+      else if (!S.cals.length) { why = 'No calendars found'; }
+    }
+    holder.style.display = why ? 'block' : 'none';
+    holder.innerHTML = '';
+    if (why) { holder.appendChild(el('span', 'eph_pen', '\u270E')); holder.appendChild(document.createTextNode(why)); }
+  }
   function calShownHere() { var page = S.pages[S.pageIndex]; return !!S.layout.cal && !(page && page.calendar === false); }
   function renderCal() {
+    calEditMark();
     var box = $('cal'), mode = S.layout.calmode || 'full', narrow = (window.innerWidth || document.documentElement.clientWidth) < 700, head = mode === 'head' && !narrow;
     if (mode === 'head') { mode = narrow ? 'side' : 'full'; }
     box.className = 'cm-' + mode;
@@ -4946,8 +5272,20 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
 
   /* ---------- settings ---------- */
-  function openCfg() {
+  /* ---------- the settings pop-up: tabs for Connection, Look, Cameras, Night dimming and Backup ----------
+     Opens on the tab used last (Connection the first time, and while there is no token). Only Connection has
+     Cancel / Save; the other tabs save each change straight away, as the Edit sections did. */
+  var CFG_TABS = ['conn', 'look', 'cam', 'dim', 'bk'];
+  function cfgTab(name) {
+    S.cfgTab = name;
+    [].forEach.call($('cfg_tabs').children, function (b) { b.className = 'tab' + (b.getAttribute('data-tab') === name ? ' sel' : ''); });
+    CFG_TABS.forEach(function (k) { $('cfgp_' + k).className = 'cfgpane' + (k === name ? ' sel' : ''); });
+    if (name === 'bk') { hcfgRefresh(); }
+  }
+  function openCfg(tab) {
     $('url').value = S.url; showTokenField(!S.token); $('updch').value = updateChannel(); $('cfg').style.display = 'block';
+    fillDimEnt();
+    cfgTab(tab || (S.token ? (S.cfgTab || 'conn') : 'conn'));
     showGh();
     if (new Date().getTime() - (S.ghT || 0) > 60000) { checkRepo(); }
   }
@@ -5027,10 +5365,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   });
   $('live').addEventListener('touchstart', liveTouched, false);
   $('live').addEventListener('mousedown', liveTouched, false);
-  $('onlyshown').addEventListener('change', function () { S.onlyShown = this.checked; render(); });
-  $('q').addEventListener('input', function () { S.q = this.value; render(); });
-  $('hideall').addEventListener('click', function () { bulk(true); });
-  $('showall').addEventListener('click', function () { bulk(false); });
+  $('q').addEventListener('input', function () { S.q = this.value; addPickerDraw(); });
+  $('addp_close').addEventListener('click', closeAddPicker);
+  $('ipm_close').addEventListener('click', inPlaceClose);
+  $('ipm_calpage').addEventListener('change', inPlaceCalPage);
+  $('cal_pen').addEventListener('click', function () { inPlaceOpen('calendar'); });
+  $('calph').addEventListener('click', function () { inPlaceOpen('calendar'); });
   S.calHidden = loadJ('ha_calhid', {});
   $('cal_month').addEventListener('click', function () { openMonth(new Date()); });
   $('cal_choose').addEventListener('click', openCalSel);
@@ -5078,6 +5418,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     });
   }());
   $('gear').addEventListener('click', function () { $('mnu').className = ''; openCfg(); });
+  $('setbtn').addEventListener('click', function () { openCfg(); });
+  $('cfg_done').addEventListener('click', closeCfg);
+  [].forEach.call($('cfg_tabs').children, function (b) { b.addEventListener('click', function () { cfgTab(b.getAttribute('data-tab')); }); });
   $('cancel').addEventListener('click', closeCfg);
   $('save').addEventListener('click', saveCfg);
   $('tokreplace').addEventListener('click', replaceToken);
@@ -5189,6 +5532,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('c_save').addEventListener('click', saveCard);
   $('c_cancel').addEventListener('click', function () { $('ced').style.display = 'none'; });
   $('c_reset').addEventListener('click', resetCard);
+  $('c_remove').addEventListener('click', function () { $('ced').style.display = 'none'; cardRemoveAsk(S.editId); });
+  $('xask_cancel').addEventListener('click', function () { $('xask').style.display = 'none'; });
   function backupData() {   // everything a backup holds (never the login or server address)
     pageStoreCurrent();
     return { layout: S.layout, cards: cardsToStore(), pages: S.pages };
@@ -5324,7 +5669,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   $('hcfg_save').addEventListener('click', hcfgSave);
   $('hcfg_name').addEventListener('input', function () { if (S.hcfgArm && S.hcfgArm.kind === 'save') { clearTimeout(S.hcfgArm.timer); S.hcfgArm = null; $('hcfg_save').textContent = 'Save this layout'; } });
-  $('sec_backup').addEventListener('toggle', function () { if (this.open) { hcfgRefresh(); } }, false);
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.drag) { render(); } if (S.layout.calmode === 'head') { renderCal(); } else if ($('cal').style.display === 'block') { fitWeekForecast(); } }, 250); });
   $('c_icon').addEventListener('input', function () { iconSearch('c_icon', 'ic_res'); });
   $('c_icon2').addEventListener('input', function () { iconSearch('c_icon2', 'ic_res2'); });
