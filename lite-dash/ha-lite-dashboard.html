@@ -96,7 +96,8 @@ button.tab{border:0;-webkit-appearance:none;font-family:inherit}
 .cfgpane{display:none}
 .cfgpane.sel{display:block}
 #cfgp_conn h2{margin-top:4px}
-#setbtn{margin-left:8px}
+#setbtn{margin-left:8px;padding:8px 11px;font-size:22px;line-height:1}     /* the cog that replaces the menu while editing */
+#setbtn .ic{font-size:inherit}
 #ipm p{margin:10px 0 4px;font-size:13px;color:var(--muted)}
 #ipm_b .lay{margin-top:6px}
 .eph{display:none;margin-bottom:12px;padding:12px 14px;border:2px dashed var(--muted);border-radius:14px;color:var(--muted);font-weight:600;cursor:pointer}
@@ -756,7 +757,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="hcal"><div id="hc_ev"></div><div id="hc_wk"></div></div>
   <a id="gh" target="_blank" rel="noopener" style="display:none">Update available<b id="ghx">&times;</b></a>
   <span id="status">connecting…</span>
-  <button class="btn" id="setbtn" style="display:none">Settings</button><button class="btn act" id="done" style="display:none">Done</button>
+  <button class="btn act" id="done" style="display:none">Done</button>
+  <button class="btn" id="setbtn" style="display:none" aria-label="Settings" title="Settings"></button>
   <div id="mw"><button class="btn" id="menu" aria-label="Menu"><i></i><i></i><i></i></button>
     <div id="mnu"><button class="btn" id="edit">Edit</button><button class="btn" id="gear">Settings</button></div></div>
 </header>
@@ -1159,11 +1161,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11x';
+  var BUILD = '2026-12-14a';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-14a', 'In Edit, a cog opens Settings straight away (it takes the menu\u2019s place). Search and Move the queue in the player pop-up are now icon buttons.'],
     ['2026-12-11x', 'Move what\u2019s playing to another Music Assistant speaker: tap the speakers button in the player pop-up.'],
     ['2026-12-11w', '3\u00D72 cards are 3 columns wide again. And this pop-up, which lists what changed after each update (also under Settings > Connection).'],
     ['2026-12-11v', 'Camera cards follow their size: one row or two rows tall. They show the whole picture; tick \u201CFill the frame\u201D in a camera\u2019s settings to crop it to the card instead.'],
@@ -1717,7 +1720,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('editbar').style.display = on ? 'block' : 'none';
     $('edit').textContent = on ? 'Done' : 'Edit';
     $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
-    $('done').style.display = on ? 'inline-block' : 'none'; $('setbtn').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
+    $('done').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
+    $('setbtn').style.display = on ? 'inline-block' : 'none'; $('mw').style.display = on ? 'none' : '';      // while editing a cog opens Settings in the menu's place
+    $('mnu').className = '';
+    if (on) { $('setbtn').innerHTML = ''; $('setbtn').appendChild(iconNode(useMdi() ? 'mdi:' + 'cog' : '\u2699\uFE0E')); }
     render(); renderCal(); barUpdate(); bubUpdate(); pagesBarDraw();
     if (on) { fillDimEnt(); fillWxEnt(); fillTimerEnts(); loadInteg(function () { if (S.edit && $('addp').style.display === 'block') { addPickerDraw(); } }); }
     dimCheck();
@@ -3357,10 +3363,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       vol.appendChild(r); info.appendChild(vol);
     }
     var more = el('div', 'mpx-more'), entry = maEntryFor(s.entity_id);
-    if (entry) { var sb = el('button', 'btn', 'Search'); sb.addEventListener('click', function () { openMs(s.entity_id); }); more.appendChild(sb); }
+    if (entry) {                                       // Music Assistant search: a magnifier, like the move button beside it
+      var sb = el('button', 'btn ico'), searchIcon = 'magnify'; sb.title = 'Search'; sb.setAttribute('aria-label', 'Search');
+      if (useMdi()) { sb.appendChild(el('i', 'mdi mdi-' + searchIcon)); } else { sb.textContent = '\uD83D\uDD0D'; }
+      sb.addEventListener('click', function () { openMs(s.entity_id); }); more.appendChild(sb);
+    }
     if (entry && mediaShowsSong(s)) {                  // Music Assistant: move what is playing to another player
       var mv = el('button', 'btn ico'); mv.title = 'Move the queue to another player'; mv.setAttribute('aria-label', mv.title);
-      var moveIcon = 'speaker-multiple';
+      var moveIcon = 'transfer-right';
       if (useMdi()) { mv.appendChild(el('i', 'mdi mdi-' + moveIcon)); } else { mv.textContent = '\u21C4'; }
       mv.addEventListener('click', function () { openMoveQueue(s.entity_id); }); more.appendChild(mv);
     }

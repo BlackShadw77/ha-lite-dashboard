@@ -48,7 +48,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 
 ## Using it
 
-Open the menu (top right) and choose **Edit**. Tap **+ Add** to put cards, groups or stacks on the page, **×** to take one off, and **✎** (or the card itself) to change its name, icon, size and style. Press and hold a card to move it. The ✎ on the calendar, the corner buttons and the media bar open their settings. **Settings** (beside Done, or in the menu) holds Connection, Look, Cameras, Night dimming and Backup.
+Open the menu (top right) and choose **Edit**. Tap **+ Add** to put cards, groups or stacks on the page, **×** to take one off, and **✎** (or the card itself) to change its name, icon, size and style. Press and hold a card to move it. The ✎ on the calendar, the corner buttons and the media bar open their settings. **Settings** (the cog beside Done while editing, or in the menu) holds Connection, Look, Cameras, Night dimming and Backup.
 
 ![Edit mode](docs/img/edit-mode.png)
 
