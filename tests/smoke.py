@@ -295,6 +295,16 @@ with sync_playwright() as p:
     shown = pg.evaluate("function(){return [].filter.call(document.querySelectorAll('.tile.mcard .mcc .rb'),function(e){return e.offsetWidth>0;}).map(function(e){return e.title;});}")
     check('a squeezed media card drops Previous and Next but keeps Play', 'Previous' not in shown and 'Next' not in shown and 'Pause' in shown, shown)
     b.close()
+    # optional Backyard font from the extras folder (2026-12-14c): only Backyard asks for it, and a missing file is no error
+    for theme in ['yard', 'dark']:
+        b, pg, errs = page(p, {'ha_layout': {'theme': theme, 'cal': False}})
+        asked = []; pg.on('request', lambda r: asked.append(r.url) if 'lite-dash-extras/Blue_Custard' in r.url else None)
+        open_dashboard(pg); pg.wait_for_timeout(600)
+        family = pg.evaluate("function(){return getComputedStyle(document.body).fontFamily;}")
+        if theme == 'yard': check('Backyard asks for Blue Custard first, from the extras folder', family.startswith('"Blue Custard"') and len(asked) == 1, (family[:40], asked))
+        else: check('other themes never fetch the Backyard font', not asked, asked)
+        check('no script errors with the Backyard font missing (%s)' % theme, not errs, errs)
+        b.close()
     # Glance media tile with a song (2026-12-11u): art behind the name, no controls, tap opens the pop-up
     ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_layout': {'style': 'glance', 'cal': False}, 'ha_cards': {}}
     b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(600)

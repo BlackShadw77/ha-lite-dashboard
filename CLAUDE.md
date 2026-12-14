@@ -19,6 +19,7 @@ A single-file HTML dashboard for Home Assistant (`lite-dash/ha-lite-dashboard.ht
 - Before adding a top-level `var` or `function`, search the script for the name. A duplicate `var MP` once removed every media player's controls.
 - No browser dialogs (`alert/confirm/prompt`); use in-page pop-ups. Destructive buttons take two taps.
 - Keep it light for the A7 chip: no always-running animation, redraw only when something visible changed.
+- Files the owner adds by hand live in `/config/www/lite-dash-extras/` (`CONFIG.extrasPath`), outside `lite-dash` so updates keep them. Load only fonts, pictures and sounds from it, never scripts, and nothing from it goes in the repo or releases.
 - A per-card option that has a master setting in Look goes inside the card editor's Styling "Custom" block (`#c_cust`).
 
 ## Testing

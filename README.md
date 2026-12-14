@@ -67,6 +67,7 @@ Open the menu (top right) and choose **Edit**. Tap **+ Add** to put cards, group
 - **Clean by area** needs Home Assistant 2026.3 or newer, and the vacuum's rooms mapped to areas. A non-admin user can't read the mapping, so pick the areas to offer in the vacuum card's settings.
 - **The Music Assistant queue** shows the whole list only where Home Assistant supports it. Otherwise it shows the current and next track.
 - **Icons** load from a CDN. To work offline, self-host `@mdi/font` and point `mdiCss` at it. Without the font, emoji are used.
+- **Backyard font (optional):** download [Blue Custard](https://www.dafont.com/blue-custard.font) (free; the author asks for a small charity donation) and put `Blue_Custard_v1.01.otf` in `/config/www/lite-dash-extras/`, beside the `lite-dash` folder, so updates leave it alone. Without it, Backyard uses a rounded system font where there is one. Files in that folder open without a login, so don't put anything private there.
 - **Sound** in camera live view and the timer beep need a tap on the page first (an iOS rule).
 - Tested on one iPad mini 2. Other devices and integrations may behave differently, so please open an issue if something doesn't work.
 
