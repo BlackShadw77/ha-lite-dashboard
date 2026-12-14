@@ -822,7 +822,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 <div id="empty" style="display:none"></div>
 
 <div id="cfg" class="modal"><div class="box wide">
-  <div class="ch"><div id="cfg_tabs" class="mpx-tabs"><button class="tab" data-tab="conn">Connection</button><button class="tab" data-tab="look">Look</button><button class="tab" data-tab="cam">Cameras</button><button class="tab" data-tab="dim">Night dimming</button><button class="tab" data-tab="bk">Backup</button></div><button class="btn go" id="cfg_done">Done</button></div>
+  <div class="ch"><div id="cfg_tabs" class="mpx-tabs"><button class="tab" data-tab="conn">Connection</button><button class="tab" data-tab="look">Look</button><button class="tab" data-tab="cam">Cameras</button><button class="tab" data-tab="dim">Night dimming</button><button class="tab" data-tab="bk">Backup</button></div><button class="btn" id="cancel" style="display:none">Cancel</button><button class="btn go" id="cfg_done">Done</button></div>
   <div class="cfgpane" id="cfgp_conn">
   <a id="gh2" target="_blank" rel="noopener" style="display:none">Update available on GitHub &rarr;</a>
   <div id="ghinst" style="display:none"><button class="btn" id="ghinst_btn" style="margin-left:0"></button><span id="ghinst_msg"></span></div>
@@ -838,7 +838,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <select id="updch"><option value="stable">Stable</option><option value="beta">Beta (testing builds)</option></select>
   <p id="ghline"><a href="#" id="ghcheck">Check now</a><span id="ghstat"></span></p>
   <p id="ghfail" style="display:none"></p>
-  <div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn go" id="save">Save</button></div>
   </div>
   <div class="cfgpane" id="cfgp_look">
     <div class="lay">
@@ -1175,11 +1174,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-14c';
+  var BUILD = '2026-12-14d';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-14d', 'Settings has one button at the top: Done, which turns into Save (with Cancel) when you change the connection.'],
     ['2026-12-14c', 'Backyard can use the Blue Custard font: see the README for where to put it.'],
     ['2026-12-14b', 'Media cards fit better: small ones lose the Search button (it\u2019s in the player pop-up), and buttons never run off a card. On a tablet held upright, Settings tabs sit down the side. The vacuum map fits without scrolling.'],
     ['2026-12-14a', 'In Edit, a cog opens Settings straight away (it takes the menu\u2019s place). Search and Move the queue in the player pop-up are now icon buttons.'],
@@ -5623,8 +5623,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   /* ---------- settings ---------- */
   /* ---------- the settings pop-up: tabs for Connection, Look, Cameras, Night dimming and Backup ----------
-     Opens on the tab used last (Connection the first time, and while there is no token). Only Connection has
-     Cancel / Save; the other tabs save each change straight away, as the Edit sections did. */
+     Opens on the tab used last (Connection the first time, and while there is no token). The other tabs save each
+     change straight away. One button at the top right says Done, and Save (with Cancel beside it) once the address
+     or token has been edited or there is no connection yet; Save works from any tab. */
   var CFG_TABS = ['conn', 'look', 'cam', 'dim', 'bk'];
   function cfgTab(name) {
     S.cfgTab = name;
@@ -5634,6 +5635,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function openCfg(tab) {
     $('url').value = S.url; showTokenField(!S.token); $('updch').value = updateChannel(); $('cfg').style.display = 'block';
+    updateCfgButton();
     fillDimEnt();
     cfgTab(tab || (S.token ? (S.cfgTab || 'conn') : 'conn'));
     showGh();
@@ -5647,6 +5649,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('toksaved').textContent = 'Token saved (ends \u2026' + S.token.slice(-4) + ')';
   }
   function replaceToken() { showTokenField(true); $('tok').focus(); }
+  function cfgConnectionEdited() {
+    var typedUrl = $('url').value.replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
+    return typedUrl !== S.url || $('tok').value.replace(/\s+/g, '') !== '';
+  }
+  // Done, or Save + Cancel while the address or token has an unsaved edit (Save straight away on a device with no token)
+  function updateCfgButton() {
+    var edited = cfgConnectionEdited();
+    $('cfg_done').textContent = edited || !S.token ? 'Save' : 'Done';
+    $('cancel').style.display = edited ? '' : 'none';
+  }
+  function cfgDoneOrSave() { if (cfgConnectionEdited() || !S.token) { saveCfg(); } else { closeCfg(); } }
   function closeCfg() { $('cfg').style.display = 'none'; }
   function saveCfg() {
     S.url = $('url').value.replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
@@ -5765,10 +5778,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('wn_close').addEventListener('click', function () { $('wn').style.display = 'none'; });
   $('gear').addEventListener('click', function () { $('mnu').className = ''; openCfg(); });
   $('setbtn').addEventListener('click', function () { openCfg(); });
-  $('cfg_done').addEventListener('click', closeCfg);
+  $('cfg_done').addEventListener('click', cfgDoneOrSave);
+  $('url').addEventListener('input', updateCfgButton);
+  $('tok').addEventListener('input', updateCfgButton);
   [].forEach.call($('cfg_tabs').children, function (b) { b.addEventListener('click', function () { cfgTab(b.getAttribute('data-tab')); }); });
   $('cancel').addEventListener('click', closeCfg);
-  $('save').addEventListener('click', saveCfg);
   $('tokreplace').addEventListener('click', replaceToken);
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
