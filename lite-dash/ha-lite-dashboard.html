@@ -94,9 +94,17 @@ button.tab{border:0;-webkit-appearance:none;font-family:inherit}
 #xask{z-index:11}
 #cfg .ch{margin-bottom:12px}
 .cfgpane{display:none}
+/* Settings on a portrait tablet: the tabs run down the left side instead of across the top */
+@media (orientation:portrait) and (min-width:600px){
+  #cfg .box{position:relative;padding-left:170px;min-height:300px}
+  #cfg_tabs{position:absolute;left:14px;width:140px;white-space:normal;overflow:visible;-webkit-align-self:flex-start;align-self:flex-start}   /* no top: starts at the box's own top padding (Parchment's is taller) */
+  #cfg_tabs .tab{display:block;width:100%;margin:0 0 8px;text-align:left}
+  #cfg .ch{-webkit-box-pack:end;-webkit-justify-content:flex-end;justify-content:flex-end}
+}
 .cfgpane.sel{display:block}
 #cfgp_conn h2{margin-top:4px}
-#setbtn{margin-left:8px}
+#setbtn{margin-left:8px;padding:8px 11px;font-size:22px;line-height:1}     /* the cog that replaces the menu while editing */
+#setbtn .ic{font-size:inherit}
 #ipm p{margin:10px 0 4px;font-size:13px;color:var(--muted)}
 #ipm_b .lay{margin-top:6px}
 .eph{display:none;margin-bottom:12px;padding:12px 14px;border:2px dashed var(--muted);border-radius:14px;color:var(--muted);font-weight:600;cursor:pointer}
@@ -112,6 +120,7 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 .tile select{border:0;margin-top:6px;font-size:14px;padding:7px 26px 7px 8px;background-color:var(--panel2)}
 .tile.on select{background-color:rgba(36,26,5,.15);color:var(--ink)}
 .tile.wide{grid-column:span 2}
+.tile.w3,.tile.big.w3{grid-column:span 3}     /* .big.w3 because .big (later in the file) sets span 2; 3x1 and 3x2: .wide means 2 or more columns (1 row), .big means 2 rows */
 .tile .ml{font-size:11px;color:var(--muted);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .ml+select{margin-top:2px}
 .chips{margin-top:8px}
@@ -267,6 +276,50 @@ html.xmas .xmc{display:block;color:#c8102e}
 #bub .xflip .num{display:block;position:relative;font-size:40px;font-weight:700;line-height:46px;margin-top:2px}
 #bub .xflip .num:after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.18)}
 #bub .xflip .lbl{display:block;font-size:11px;line-height:13px;color:#8b6b70;padding:0 4px 8px}
+/* Backyard (kids) theme: sunny sky, bunting, chunky rounded cards, bigger touch targets. Builds on Light. Toy box colours come in 11p. */
+html.yard{--bg:#bfe6fb;--panel:#fffaf0;--panel2:#e2f1fb;--text:#1d3f5e;--muted:#587a96;--on:#ffa53a;--ink:#3a1d00;--bad:#e0413a;--yline:#1d4f80;--yshade:rgba(29,79,128,.25)}
+html.yard body{min-height:100vh;font-family:"Blue Custard","Arial Rounded MT Bold","Chalkboard SE",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='420'><g fill='%23ffffff' fill-opacity='.7'><ellipse cx='90' cy='90' rx='48' ry='20'/><ellipse cx='122' cy='76' rx='30' ry='22'/><ellipse cx='400' cy='240' rx='56' ry='22'/><ellipse cx='432' cy='224' rx='32' ry='24'/><ellipse cx='210' cy='360' rx='40' ry='16'/></g></svg>") repeat,var(--bg)}
+html.yard button,html.yard input,html.yard select,html.yard textarea{font-family:inherit}
+html.yard header{padding-top:46px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='52'><path d='M0 4 Q140 36 280 4' fill='none' stroke='%237a5230' stroke-width='2'/><path d='M14.0 7.0 L44.0 12.5 L29.0 35.8 Z' fill='%23f28b2c'/><path d='M58.0 14.5 L88.0 17.8 L73.0 42.2 Z' fill='%232a8fd6'/><path d='M102.0 18.8 L132.0 19.9 L117.0 45.4 Z' fill='%233e9a4e'/><path d='M146.0 20.0 L176.0 18.9 L161.0 45.5 Z' fill='%23e8508a'/><path d='M190.0 18.0 L220.0 14.8 L205.0 42.4 Z' fill='%23f5c518'/><path d='M234.0 12.8 L264.0 7.4 L249.0 36.1 Z' fill='%237a52c7'/></svg>") repeat-x left top}
+html.yard .clock{font-weight:400;letter-spacing:0;color:var(--yline)}
+html.yard .tile{border:3px solid var(--yline);border-radius:22px;padding:15px;min-height:108px;box-shadow:0 5px 0 var(--yshade)}
+html.yard .tile.on{background:var(--on);border-color:#c96812;box-shadow:0 5px 0 rgba(201,104,18,.35)}
+html.yard .tile.on .st,html.yard .tile.on .ml{color:rgba(58,29,0,.78)}
+html.yard .tile.bpill{min-height:0;border-width:2px;border-radius:20px;padding:7px 15px;box-shadow:0 3px 0 var(--yshade)}
+html.yard .tile.camt{border-color:var(--yline);background:#000}
+html.yard .gbox{background:rgba(255,255,255,.35);border:3px dashed #3e9a4e;border-radius:24px;padding:12px}
+html.yard .gh{color:#2f7d3d}
+html.yard .btn,html.yard .rb{border:2px solid var(--yline)}
+html.yard #bub .bb{width:64px;height:64px;border-radius:32px;margin-top:12px;font-size:28px;background:#ffa53a;color:var(--ink);border:3px solid #c96812;box-shadow:0 4px 0 rgba(201,104,18,.35)}
+html.yard #bub .bb.timers-pill{width:auto;font-size:22px}
+html.yard #bar{border:3px solid var(--yline);border-radius:26px;padding:10px 14px;box-shadow:0 4px 0 var(--yshade)}
+html.yard #bar .art{width:54px;height:54px;line-height:54px;border-radius:14px}
+html.yard #bar .art img{width:54px;height:54px}
+html.yard #bar .rb{width:46px;height:46px;border-radius:23px;font-size:22px}
+/* Backyard Toy box colours: a group takes one from its order, a loose card or badge from its entity id (toyColourClass) */
+html.yard .yc0{--yc:#c22f6c;--ycon:#ff8fbd;--yct:rgba(255,228,240,.62);--ycs:rgba(194,47,108,.25)}     /* pink */
+html.yard .yc1{--yc:#2f7d3d;--ycon:#8fdc7f;--yct:rgba(224,247,224,.62);--ycs:rgba(47,125,61,.25)}     /* green */
+html.yard .yc2{--yc:#6a44b8;--ycon:#c9adf7;--yct:rgba(238,230,255,.62);--ycs:rgba(106,68,184,.25)}     /* purple */
+html.yard .yc3{--yc:#a87c00;--ycon:#ffd84a;--yct:rgba(255,247,212,.62);--ycs:rgba(168,124,0,.25)}     /* yellow */
+html.yard .yc4{--yc:#1f6fb0;--ycon:#8cc8f5;--yct:rgba(224,240,255,.62);--ycs:rgba(31,111,176,.25)}     /* blue */
+html.yard .yc5{--yc:#c96812;--ycon:#ffa53a;--yct:rgba(255,237,218,.62);--ycs:rgba(201,104,18,.25)}     /* orange */
+html.yard .tile.ytoy,html.yard .ytoy .tile{border-color:var(--yc);box-shadow:0 5px 0 var(--ycs)}
+html.yard .tile.ytoy.on:not(.hot):not(.cold),html.yard .ytoy .tile.on:not(.hot):not(.cold){background:var(--ycon);border-color:var(--yc)}
+html.yard .tile.bpill.ytoy,html.yard .ytoy .tile.bpill{box-shadow:0 3px 0 var(--ycs)}
+html.yard .gbox.ytoy{border-color:var(--yc);background:var(--yct)}
+html.yard .gbox.ytoy .gh{color:var(--yc)}
+html.yard .tile.mix.ytoy{box-shadow:inset 0 0 0 3px var(--ycon),0 5px 0 var(--ycs)}
+/* Backyard pop-ups, menu, tabs, calendar cells and Edit markers */
+html.yard .modal{background:rgba(29,79,128,.45)}
+html.yard .modal .box{border:3px solid var(--yline);border-top:14px solid #2a8fd6;border-radius:26px;box-shadow:0 6px 0 var(--yshade)}
+html.yard .modal .box.wide{border-top-color:#f28b2c}
+html.yard #calm .box{border-top-width:3px;padding-top:54px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='52'><path d='M0 4 Q140 36 280 4' fill='none' stroke='%237a5230' stroke-width='2'/><path d='M14.0 7.0 L44.0 12.5 L29.0 35.8 Z' fill='%23f28b2c'/><path d='M58.0 14.5 L88.0 17.8 L73.0 42.2 Z' fill='%232a8fd6'/><path d='M102.0 18.8 L132.0 19.9 L117.0 45.4 Z' fill='%233e9a4e'/><path d='M146.0 20.0 L176.0 18.9 L161.0 45.5 Z' fill='%23e8508a'/><path d='M190.0 18.0 L220.0 14.8 L205.0 42.4 Z' fill='%23f5c518'/><path d='M234.0 12.8 L264.0 7.4 L249.0 36.1 Z' fill='%237a52c7'/></svg>") repeat-x left 4px,var(--panel)}
+html.yard .modal h2,html.yard .modal .ch b{color:var(--yline)}
+html.yard #mnu{border:3px solid var(--yline);border-radius:20px;box-shadow:0 5px 0 var(--yshade)}
+html.yard .tab{border:2px solid var(--yline);color:var(--yline);background:var(--panel);padding:6px 12px}
+html.yard .tab.sel{background:#ffa53a;color:var(--ink);border-color:#c96812}
+html.yard .wd,html.yard .hwd{background:var(--panel);border:2px solid var(--yline);border-radius:14px}
+html.yard .tile .eact{width:34px;height:34px;border-radius:17px;background:#fff;border:2px solid var(--yline);color:var(--yline)}
 html.sf body,html.sf .clock,html.sf .modal h2,html.sf .ch b{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
 html.sf .clock{font-weight:200;letter-spacing:-1px}
 html.sf .gh{font-style:normal}
@@ -352,6 +405,45 @@ html.sf .gh{font-style:normal}
 .modal .evl{font-size:15px;color:var(--text);margin:6px 0}
 .modal .evd{white-space:pre-wrap;font-size:14px;color:var(--text);margin-top:12px}
 #cal .btn{padding:6px 12px;font-size:calc(14px*var(--cs))}
+/* media cards while something plays (mediaCard): cover art and round controls like the media pop-up.
+   .mc1 = one column (art fills the card), .mcw = one row and wide (art square on the left), .mcb = two rows (a small pop-up) */
+.tile.mcard{color:var(--text)}
+.mcard .mca{background:var(--panel2);overflow:hidden;text-align:center;color:var(--muted)}
+.mcard .mca img{display:block;width:100%;height:100%;object-fit:cover}
+.mcard .mct{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcard .mcr,.mcard .mcs{font-size:.82em;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.mcard .mcc{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:8px}
+.mcard .mcc .rb{width:38px;height:38px;border-radius:19px;font-size:20px;margin:0 8px 0 0;-webkit-box-flex:0;-webkit-flex:none;flex:none}
+.mcard .mcc .rb.pri{background:var(--on);color:var(--ink)}
+.tile.mc1{min-height:var(--rowh,96px)}     /* one row tall, like the camera cards */
+.mc1 .mca{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;font-size:44px;line-height:110px}
+.mc1 .mci{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;border-bottom-left-radius:inherit;border-bottom-right-radius:inherit;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);
+  background:-webkit-linear-gradient(top,rgba(0,0,0,0),rgba(0,0,0,.72));background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.72))}
+.mc1 .mcr,.mc1 .mcs{color:rgba(255,255,255,.85)}
+.mc1 .mcc{position:absolute;top:8px;right:8px;margin:0}
+.mc1 .mcc .rb{width:34px;height:34px;border-radius:17px;font-size:18px;margin:0 0 0 6px;background:rgba(0,0,0,.55);color:#fff}
+.mc1 .mcc .rb.pri{background:rgba(0,0,0,.55);color:#fff}
+.mcw .mcbody,.mcb .mctop{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+.mcw .mca{width:calc(var(--rowh,96px) - 24px);height:calc(var(--rowh,96px) - 24px);border-radius:10px;font-size:34px;line-height:calc(var(--rowh,96px) - 24px);margin-right:12px;-webkit-box-flex:0;-webkit-flex:none;flex:none}   /* art as tall as the row */
+.tile.mcw{min-height:var(--rowh,96px)}
+.mcw .mcc{margin-top:4px}
+.mcw .mcc .rb{width:32px;height:32px;border-radius:16px;font-size:17px;margin-right:6px}
+.mcard .mcc{overflow:hidden}        /* never spill off the card; mediaCardsFitControls drops Previous / Next when they don't fit */
+.mcard .mcc.tight .rb.mskip{display:none}
+.mcw .mci,.mcb .mci{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+.mcb .mca{width:120px;height:120px;border-radius:12px;font-size:50px;line-height:120px;margin-right:14px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
+.mcb .mct{font-size:1.15em;white-space:normal;max-height:2.5em}
+.mcb .mcc{-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;margin-top:12px}
+.mcb .mcc .rb{width:44px;height:44px;border-radius:22px;font-size:22px;margin:0 6px}
+.mcb .mcc .rb.pri{width:58px;height:58px;border-radius:29px;font-size:28px}
+.mcb input[type=range]{margin-top:10px}
+.mcb .mcp{margin-top:10px}
+.mcb .mcp .mpx-times{font-size:11px}
+.tile.gl.mc1{display:block;min-height:110px}     /* Glance media tile with a song: the art fills it (children are absolutely placed) */
+#wn_l{margin:0;padding:0;list-style:none;max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch}
+#wn_l li{padding:8px 0;border-bottom:1px solid var(--panel2);line-height:1.35}
+#wn_l li:last-child{border-bottom:0}
+#wn_l small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
 .tile .np{font-size:.82em;margin-top:3px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile.wide .np,.tile.big .np{white-space:normal}
 .mpbtn{display:block;width:100%;margin-top:8px;padding:8px 0;font-size:14px}
@@ -381,6 +473,13 @@ html.sf .gh{font-style:normal}
 .tile.gl .val.txt{font-size:1.25em;font-weight:500}
 .tile.gl .val small{font-size:.42em;margin-left:3px;opacity:.8}
 .tile.gl.camt{display:block;padding:0;min-height:0;overflow:hidden;background:#000}
+/* camera cards (every style): the picture fills the card and is as tall as the card's rows (--rowh, set from the Look card size);
+   the whole picture shows (black bars) unless the card has "Fill the frame" (.fill, cropped) */
+.tile.camt{padding:0;min-height:0;background:#000}
+.tile.camt .cam{padding-top:0;height:var(--rowh,96px);border-radius:inherit}
+.tile.camt.big .cam{height:calc(var(--rowh,96px) * 2 + 10px)}
+.tile.camt .cam img,.tile.camt .cam video{object-fit:contain}
+.tile.camt.fill .cam img,.tile.camt.fill .cam video{object-fit:cover}
 .tile.gl.big .ic{font-size:4.6em}
 .tile.gl.big .nm{font-size:1.1em}
 .tile.gl.big .val{font-size:3.6em}
@@ -413,7 +512,9 @@ html.light .segs span:not(.a){background:rgba(0,0,0,.15)}   /* off dashes on whi
 .cli span{color:var(--muted)}
 #cln_hw{margin-bottom:10px}
 #mb,#sl,#vc,#vm,#td,#mpl,#mq{z-index:10}
-#vm_i{display:block;max-width:100%;max-height:calc(100vh - 150px);min-height:120px;margin:0 auto;border-radius:10px;background:var(--panel2)}   /* the whole map fits the screen */
+#vm_i{display:block;max-width:100%;max-height:calc(100vh - 140px);min-height:120px;margin:0 auto;border-radius:10px;background:var(--panel2)}   /* the whole map fits the screen */
+#vm .box.wide{margin-top:10px;margin-bottom:10px}   /* small margins so the pop-up fits without scrolling */
+#vm_m:empty{display:none}
 /* media bar, bubbles, to-do and queue pop-ups */
 #bub{position:fixed;z-index:7;bottom:calc(14px + constant(safe-area-inset-bottom));bottom:calc(14px + env(safe-area-inset-bottom));display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
 #bub.r{right:14px;-webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end}
@@ -513,10 +614,18 @@ body.haspagebar.hasbar{padding-bottom:170px}
 .mpx-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:12px;background:var(--text)}
 .mpx-more{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:14px}
 .mpx-more .btn{margin:0 8px 8px 0}
+.mpx-more .btn.ico{font-size:20px;padding:6px 12px;line-height:1}
+#mvq_l .mvqp{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;width:100%;margin:0 0 8px;padding:10px 12px;text-align:left;border:0;border-radius:12px;background:var(--panel2);color:var(--text);font:inherit;-webkit-appearance:none}
+#mvq_l .mvqp .ic{font-size:24px;line-height:1;width:36px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
+#mvq_l .mvqp>div:last-child{min-width:0}
+#mvq_l .mvqp span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mvq_l .mvqp small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mvq_l .mvqp.sel{box-shadow:inset 0 0 0 2px var(--on)}
+#mvq_c p{margin:6px 0 10px;font-size:16px}
 .mpx-more select{width:auto;margin:0 8px 8px 0}
 #mpl .mqn{margin:10px 0 0}
 /* Music Assistant search */
-#ms{z-index:11}
+#ms,#mvq{z-index:11}     /* opened from the media pop-up (z-index 10), so they sit above it */
 #ms .msr{display:-webkit-box;display:-webkit-flex;display:flex;margin:4px 0 8px}
 #ms .msr input{-webkit-box-flex:1;-webkit-flex:1;flex:1;width:auto;margin-right:8px}
 #ms .tab{display:inline-block;margin:0 6px 6px 0}
@@ -662,7 +771,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="hcal"><div id="hc_ev"></div><div id="hc_wk"></div></div>
   <a id="gh" target="_blank" rel="noopener" style="display:none">Update available<b id="ghx">&times;</b></a>
   <span id="status">connecting…</span>
-  <button class="btn" id="setbtn" style="display:none">Settings</button><button class="btn act" id="done" style="display:none">Done</button>
+  <button class="btn act" id="done" style="display:none">Done</button>
+  <button class="btn" id="setbtn" style="display:none" aria-label="Settings" title="Settings"></button>
   <div id="mw"><button class="btn" id="menu" aria-label="Menu"><i></i><i></i><i></i></button>
     <div id="mnu"><button class="btn" id="edit">Edit</button><button class="btn" id="gear">Settings</button></div></div>
 </header>
@@ -712,7 +822,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 <div id="empty" style="display:none"></div>
 
 <div id="cfg" class="modal"><div class="box wide">
-  <div class="ch"><div id="cfg_tabs" class="mpx-tabs"><button class="tab" data-tab="conn">Connection</button><button class="tab" data-tab="look">Look</button><button class="tab" data-tab="cam">Cameras</button><button class="tab" data-tab="dim">Night dimming</button><button class="tab" data-tab="bk">Backup</button></div><button class="btn go" id="cfg_done">Done</button></div>
+  <div class="ch"><div id="cfg_tabs" class="mpx-tabs"><button class="tab" data-tab="conn">Connection</button><button class="tab" data-tab="look">Look</button><button class="tab" data-tab="cam">Cameras</button><button class="tab" data-tab="dim">Night dimming</button><button class="tab" data-tab="bk">Backup</button></div><button class="btn" id="cancel" style="display:none">Cancel</button><button class="btn go" id="cfg_done">Done</button></div>
   <div class="cfgpane" id="cfgp_conn">
   <a id="gh2" target="_blank" rel="noopener" style="display:none">Update available on GitHub &rarr;</a>
   <div id="ghinst" style="display:none"><button class="btn" id="ghinst_btn" style="margin-left:0"></button><span id="ghinst_msg"></span></div>
@@ -723,16 +833,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <p id="tokline" style="display:none"><span id="toksaved"></span> <button class="btn" id="tokreplace">Replace token</button></p>
   <input id="tok" type="text" autocapitalize="off" autocorrect="off" placeholder="Paste token">
   <p>Create a token in Home Assistant under your profile &rarr; Security. Leave the address blank if this page is served from Home Assistant itself.</p>
-  <p><button class="btn" id="reload" style="margin-left:0">Reload latest version</button> <span id="bld"></span></p>
+  <p><button class="btn" id="reload" style="margin-left:0">Reload latest version</button> <button class="btn" id="wn_open">What’s new</button> <span id="bld"></span></p>
   <label for="updch">Update channel</label>
   <select id="updch"><option value="stable">Stable</option><option value="beta">Beta (testing builds)</option></select>
   <p id="ghline"><a href="#" id="ghcheck">Check now</a><span id="ghstat"></span></p>
   <p id="ghfail" style="display:none"></p>
-  <div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn go" id="save">Save</button></div>
   </div>
   <div class="cfgpane" id="cfgp_look">
     <div class="lay">
-      <label>Theme<select id="l_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="map">Parchment (old map)</option><option value="board">Whiteboard (sticky notes)</option><option value="xmas">Christmas</option></select></label>
+      <label>Theme<select id="l_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="map">Parchment (old map)</option><option value="board">Whiteboard (sticky notes)</option><option value="xmas">Christmas</option><option value="yard">Backyard (kids)</option></select></label>
       <label>Font<select id="l_font"><option value="theme">The theme’s own</option><option value="system">Standard (always)</option></select></label>
       <label>Accent<select id="l_accent"><option value="amber">Amber</option><option value="teal">Teal</option><option value="blue">Blue</option><option value="rose">Rose</option><option value="green">Green</option></select></label>
       <label>Card size<select id="l_size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
@@ -791,8 +900,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <input id="c_icon2" type="text" maxlength="60" autocapitalize="off" autocorrect="off">
     <div id="ic_res2"></div>
   </div>
-  <label for="c_wide">Size</label>
-  <select id="c_wide"><option value="0">Normal</option><option value="1">Wide (2 columns)</option><option value="2">Large (2 columns, 2 rows)</option><option value="3">Badge (a small pill above the cards)</option></select>
+  <label for="c_size">Size <small>(width × height, in columns and rows)</small></label>
+  <select id="c_size"><option value="1x1">1×1</option><option value="2x1">2×1</option><option value="3x1">3×1</option><option value="2x2">2×2</option><option value="3x2">3×2</option><option value="badge">Badge (a small pill above the cards)</option></select>
   <label class="cs" id="c_bname_w" style="display:none"><input type="checkbox" id="c_bname"> Hide the name</label>
   <label for="c_styling">Styling</label>
   <select id="c_styling"><option value="">Follow the master settings (Look)</option><option value="1">Custom for this card</option></select>
@@ -811,6 +920,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <select id="c_stack"></select></div>
   <label for="c_trig" id="c_trig_l" style="display:none">Open the live view when this triggers (doorbell, motion)</label>
   <select id="c_trig" style="display:none"></select>
+  <label class="cs" id="c_fill_w" style="display:none"><input type="checkbox" id="c_fill"> Fill the frame (crops the picture; off shows all of it)</label>
   <div id="c_actw" style="display:none"><label>Buttons shown in the live view (unlock a door, quick replies, scripts)</label>
   <button class="btn" id="c_acts" style="margin:0 0 4px">Add or change actions…</button></div>
   <label for="c_sl" id="c_sl_l">Tap opens a slider pop-up</label>
@@ -858,6 +968,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <p>Choose which calendars appear on the dashboard.</p>
   <div id="calsel_l"></div>
   <div class="row"><button class="btn go" id="calsel_done">Done</button></div>
+</div></div>
+<div id="wn" class="modal"><div class="box">
+  <h2>What’s new</h2>
+  <ul id="wn_l"></ul>
+  <div class="row"><button class="btn go" id="wn_close">Close</button></div>
 </div></div>
 <div id="xm" class="modal"><div class="box">
   <h2 id="xm_t"></h2>
@@ -996,6 +1111,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div class="ch"><div id="mpl_tabs" class="mpx-tabs"></div><button class="btn go" id="mpl_close">Close</button></div>
   <div id="mpl_b"></div>
 </div></div>
+<div id="mvq" class="modal"><div class="box">
+  <div class="ch"><b id="mvq_t">Move the queue to…</b><button class="btn go" id="mvq_close">Close</button></div>
+  <div id="mvq_l"></div>
+  <div id="mvq_c" style="display:none"><p id="mvq_q"></p>
+    <div class="row"><button class="btn" id="mvq_no">Leave them be</button><button class="btn go" id="mvq_yes">Move it</button></div></div>
+  <p class="evl" id="mvq_m"></p>
+</div></div>
 <div id="ms" class="modal"><div class="box wide">
   <div class="ch"><b id="ms_t">Search</b><button class="btn go" id="ms_close">Close</button></div>
   <div class="msr"><input id="ms_q" type="search" placeholder="Song, artist, album or playlist" autocapitalize="off" autocorrect="off"><button class="btn go" id="ms_go">Search</button></div>
@@ -1052,7 +1174,28 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-11n';
+  var BUILD = '2026-12-14d';
+  /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
+     After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
+     Not on a device that was just set up, and never in the Backyard (kids) theme. */
+  var WHATS_NEW = [
+    ['2026-12-14d', 'Settings has one button at the top: Done, which turns into Save (with Cancel) when you change the connection.'],
+    ['2026-12-14c', 'Backyard can use the Blue Custard font: see the README for where to put it.'],
+    ['2026-12-14b', 'Media cards fit better: small ones lose the Search button (it\u2019s in the player pop-up), and buttons never run off a card. On a tablet held upright, Settings tabs sit down the side. The vacuum map fits without scrolling.'],
+    ['2026-12-14a', 'In Edit, a cog opens Settings straight away (it takes the menu\u2019s place). Search and Move the queue in the player pop-up are now icon buttons.'],
+    ['2026-12-11x', 'Move what\u2019s playing to another Music Assistant speaker: tap the speakers button in the player pop-up.'],
+    ['2026-12-11w', '3\u00D72 cards are 3 columns wide again. And this pop-up, which lists what changed after each update (also under Settings > Connection).'],
+    ['2026-12-11v', 'Camera cards follow their size: one row or two rows tall. They show the whole picture; tick \u201CFill the frame\u201D in a camera\u2019s settings to crop it to the card instead.'],
+    ['2026-12-11u', '2-row media cards have a progress bar, and Glance media tiles show the album art.'],
+    ['2026-12-11t', 'Media cards show the album art with round controls, laid out to suit the card\u2019s size. Tap a media card to open its player. Music Assistant players get a search button.'],
+    ['2026-12-11s', 'Badges are one line again in the Backyard theme.'],
+    ['2026-12-11r', 'New Backyard (kids) theme: a sunny sky, bunting, bright toy-box colours and bigger buttons. Pick it in Settings > Look.'],
+    ['2026-12-11o', 'More card sizes: 1\u00D71, 2\u00D71, 3\u00D71, 2\u00D72 and 3\u00D72. A card is never wider than the screen or group it sits in.'],
+    ['2026-12-11n', 'Text on 2\u00D72 cards is the right size again.'],
+    ['2026-12-11m', 'Settings has its own pop-up with tabs: Connection, Look, Cameras, Night dimming and Backup.'],
+    ['2026-12-11k', 'Edit right on the dashboard: \u00D7 takes a card off, \u270E opens its settings, press and hold to move it, and + Add for new cards, groups and stacks.']
+  ];
+  var LAYOUT_SAVED_BEFORE_LOAD = !!store('ha_layout');   // false on a device being set up for the first time
   var POLL_MS = 5000;
   // ---- Defaults for every device. Edit these, or use the Edit button on the page for per-device changes. ----
   var CONFIG = {
@@ -1063,9 +1206,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     updateRepo:     'BlackShadw77/ha-lite-dashboard',
     // Home Assistant's icons are Material Design Icons. This loads them as a font.
     // To work offline, self-host the @mdi/font package and use e.g. '/local/mdi/css/materialdesignicons.min.css'
-    mdiCss:         'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css'
+    mdiCss:         'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css',
+    // Optional files you add by hand (e.g. the Backyard font). The folder sits beside lite-dash, so updates never touch it.
+    // Only fonts, pictures and sounds are loaded from it, never scripts. Files there open without a login: nothing private.
+    extrasPath:     '../lite-dash-extras/'
   };
-  var S = { stacks: [], scfg: {}, cam: {}, live: null, gcfg: {}, curCols: 1, cals: [], evMain: null, evMonth: {}, calHidden: {}, calInit: false, calDay: '', lastMin: '', mY: 0, mM: 0, mSel: null, groups: [], cards: {}, order: {}, layout: defLayout(), editId: null, dt: null, cols: 1, edit: false, local: {}, shownIds: [], q: '', url: '', token: '', states: {}, pages: [], pageIndex: 0, busy: false, timer: null, drag: false };
+  var BACKYARD_FONT_FILE = 'Blue_Custard_v1.01.otf';   // optional; if it isn't in the extras folder, Backyard uses the next font in its list
+  var S = { stacks: [], scfg: {}, cam: {}, live: null, gcfg: {}, curCols: 1, inGroup: false, cals: [], evMain: null, evMonth: {}, calHidden: {}, calInit: false, calDay: '', lastMin: '', mY: 0, mM: 0, mSel: null, groups: [], cards: {}, order: {}, layout: defLayout(), editId: null, dt: null, cols: 1, edit: false, local: {}, shownIds: [], q: '', url: '', token: '', states: {}, pages: [], pageIndex: 0, busy: false, timer: null, drag: false };
 
   // domain -> label, icon, how a tap behaves
   var DOM = {
@@ -1174,6 +1321,23 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function setStatus(msg, bad) { var s = $('status'); s.textContent = msg; s.className = bad ? 'bad' : ''; }
 
+  function whatsNewList(newerThan) {
+    var list = $('wn_l');
+    list.innerHTML = '';
+    WHATS_NEW.forEach(function (entry) {
+      if (newerThan && entry[0] <= newerThan) { return; }
+      var item = el('li'); item.appendChild(el('small', '', 'Build ' + entry[0])); item.appendChild(document.createTextNode(entry[1])); list.appendChild(item);
+    });
+    return list.childNodes.length;
+  }
+  function whatsNewCheck() {                            // once, after the first successful load
+    var seen = store('ha_seen_build');
+    store('ha_seen_build', BUILD);
+    if (seen && seen >= BUILD) { return; }
+    if (!seen && !LAYOUT_SAVED_BEFORE_LOAD) { return; }  // a new device: everything is new, so no list
+    if (S.layout.theme === 'yard') { return; }           // the kids panel never shows it
+    if (whatsNewList(seen || '')) { $('wn').style.display = 'block'; }
+  }
   function poll() {
     if (!S.token || S.busy || S.drag) { return; }
     S.busy = true;
@@ -1188,7 +1352,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (S.live) { renderLiveActs(); }
       if (S.sl) { slSync(); }
       timersRefresh(); statuesCheck(); dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); }
-      if (!S.calInit) { S.calInit = true; loadCals(); loadForecast(); }
+      if (!S.calInit) { S.calInit = true; loadCals(); loadForecast(); whatsNewCheck(); }
     }).catch(function (e) {
       S.busy = false;
       setStatus(e.message === 'Token rejected' ? 'Token rejected' : 'Can\u2019t reach Home Assistant', true);
@@ -1272,14 +1436,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (gl) { t.className += ' gl'; t.setAttribute('data-id', s.entity_id); }
     if (mod) { t.className += ' mod'; }
     var hd0 = !gl && (d === 'vacuum' || d === 'climate');          // these two have a compact header with their main controls in it
-    var sz = cd.size || (cd.wide ? 'wide' : (d === 'camera' ? 'wide' : ''));
-    if (sz === 'badge') { sz = ''; }                                       // a badge shows as a normal card wherever makeTile draws it
-    if (sz && sz !== 'normal' && S.curCols > 1) { t.className += sz === 'big' ? ' big' : ' wide'; }
-    else if (S.curCols > 1) { t.className += ' nar'; }                    // one narrow column: controls stack instead of sitting side by side
+    var span = cardSpan(s.entity_id), spanW = Math.min(span.w, S.curCols);  // never wider than the grid it sits in (screen or group)
+    if (spanW > 1) { t.className += span.h > 1 ? ' big' : ' wide'; if (spanW > 2) { t.className += ' w3'; } }
+    else if (S.curCols > 1) { t.className += ' nar'; }
+    if (!S.inGroup) { t.className += toyColourClass('', s.entity_id); }   // inside a group the group's colour applies
     var toggleable = !!cfg.a;
     var slOn = !!cd.slider && SL_DOM.indexOf(d) > -1 && s.state !== 'unavailable';
-    var on = isOn(s);
-    if (d !== 'scene' && d !== 'script' && d !== 'button' && d !== 'sensor' && d !== 'input_select' && d !== 'select' && d !== 'camera' && d !== 'todo') { t.className += on ? ' on' : ' off'; }
+    var on = isOn(s), mediaCard = d === 'media_player' && !std && mediaShowsSong(s);   // a playing card shows its cover art (mediaCardBody)
+    if (mediaCard) { t.className += ' mcard ' + (gl || spanW <= 1 ? 'mc1' : (span.h > 1 ? 'mcb' : 'mcw')); }     // Glance: art behind the name, no controls
+    else if (d !== 'scene' && d !== 'script' && d !== 'button' && d !== 'sensor' && d !== 'input_select' && d !== 'select' && d !== 'camera' && d !== 'todo') { t.className += on ? ' on' : ' off'; }
     if (s.state === 'unavailable') { t.className += ' off'; }
     if (!toggleable) { t.className += ' ro'; }
     if (gl && s.state === 'unavailable') { t.className += ' na'; }
@@ -1287,10 +1452,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var act = a.hvac_action;
       if (act === 'heating' || (!act && s.state === 'heat')) { t.className += ' hot'; } else if (act === 'cooling' || (!act && s.state === 'cool')) { t.className += ' cold'; }
     }
-    if (d === 'camera') { t.appendChild(camBox(s, gl)); if (gl) { t.className += ' camt'; } }
+    if (d === 'camera') { t.appendChild(camBox(s, !gl || !nameHidden(s.entity_id))); t.className += ' camt' + (cd.fill ? ' fill' : ''); }
+    else if (gl && mediaCard) { mediaCardBody(t, s, 'one', true); }
     else if (gl) { glanceBody(t, s, cd); }
+    else if (mediaCard) { mediaCardBody(t, s, spanW <= 1 ? 'one' : (span.h > 1 ? 'big' : 'wide')); }
     else if (S.layout.icons && !hd0) { t.appendChild(iconNode(iconFor(s))); }
     if (hd0) { t.appendChild(cardHead(s, d, mod)); }
+    else if (mediaCard || d === 'camera') { /* drawn above: mediaCardBody, camBox */ }
     else if (!gl) {
       t.appendChild(el('div', 'nm', nameOf(s)));
       t.appendChild(el('div', 'st', stateText(s)));
@@ -1300,6 +1468,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (d === 'todo' && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openTd([s.entity_id]); } }); return t; }
     if (gl) {                                   // no controls on the card: tap acts, anything else opens the details pop-up
       if (d === 'camera') { if (s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openLive(s.entity_id, false); } }); } }
+      else if (d === 'media_player' && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openMpl(s.entity_id); } }); }
       else if (slOn) { t.addEventListener('click', function () { if (!S.noClick) { openSl(s.entity_id); } }); }
       else if (toggleable && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { tapCard(s); } }); }
       else { t.addEventListener('click', function () { if (!S.noClick) { openDet(s.entity_id); } }); }
@@ -1318,16 +1487,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       });
       t.appendChild(r);
     }
-    if (d === 'media_player' && s.state !== 'unavailable') { mediaControls(s).forEach(function (n) { t.appendChild(n); }); }
+    if (d === 'media_player' && !mediaCard && s.state !== 'unavailable') { mediaControls(s).forEach(function (n) { t.appendChild(n); }); }
     if (d === 'vacuum' && !mod && s.state !== 'unavailable') { t.appendChild(vacRow(s)); }
     var mode = cd.modes || S.layout.sel || 'drop';
-    if (mode !== 'off' && s.state !== 'unavailable') {
+    if (mode !== 'off' && s.state !== 'unavailable' && !(mediaCard && span.h < 2)) {   // a one-row cover art card has no room for the source list
       var sels = selectsOf(s), box = t;
       if (sels.length && mode !== 'btns') { box = el('div', mod ? 'pills' : (sels.length > 1 ? 'sels' : 'sels one')); t.appendChild(box); }
       sels.forEach(function (x) { box.appendChild(modeControl(x.ent || s, x, mode, sels.length > 1, mod)); });
     }
     if (S.edit) { return editTile(t, s.entity_id); }
     if (d === 'camera' && s.state !== 'unavailable') { t.addEventListener('click', function () { openLive(s.entity_id, false); }); }
+    if (d === 'media_player' && s.state !== 'unavailable') { t.addEventListener('click', function () { if (!S.noClick) { openMpl(s.entity_id); } }); }
     if (slOn) { t.addEventListener('click', function () { openSl(s.entity_id); }); }
     else if (toggleable && s.state !== 'unavailable') {
       t.addEventListener('click', function () { tapCard(s); });
@@ -1354,7 +1524,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   // a badge: a one-line pill (icon, name, state). Tap does the card's action, press and hold opens the details (wireHold)
   function makeBadge(s) {
-    var id = s.entity_id, d = domainOf(id), cfg = DOM[d], cd = card(id), pill = el('div', 'tile bpill');
+    var id = s.entity_id, d = domainOf(id), cfg = DOM[d], cd = card(id), pill = el('div', 'tile bpill' + (S.inGroup ? '' : toyColourClass('', id)));
     var usable = s.state !== 'unavailable', slOn = !!cd.slider && SL_DOM.indexOf(d) > -1 && usable;
     pill.setAttribute('data-id', id);
     if (d !== 'scene' && d !== 'script' && d !== 'button' && d !== 'sensor' && d !== 'input_select' && d !== 'select' && d !== 'camera' && d !== 'todo') { pill.className += isOn(s) ? ' on' : ' off'; }
@@ -1404,6 +1574,36 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (c.size === 'badge') { return c.gname === 'hide'; }
     return (c.gname || S.layout.glname) === 'hide';
   }
+  // card sizes are stored as 'WxH' (columns x rows) or 'badge'; no size = 1x1, except cameras, which default to 2x1
+  var CARD_SIZES = ['1x1', '2x1', '3x1', '2x2', '3x2'];
+  function cardSizeName(id) {
+    var c = S.cards[id] || {};
+    if (c.size === 'badge' || CARD_SIZES.indexOf(c.size) > -1) { return c.size; }
+    return domainOf(id) === 'camera' ? '2x1' : '1x1';
+  }
+  function cardSpan(id) {                               // { w, h } in columns and rows; a badge counts as 1x1 wherever makeTile draws it
+    var name = cardSizeName(id);
+    if (name === 'badge') { return { w: 1, h: 1 }; }
+    return { w: parseInt(name.charAt(0), 10), h: parseInt(name.charAt(2), 10) };
+  }
+  function convertOldSizes(cards) {                     // builds before 2026-12-11o: normal / wide / big, and the even older wide flag
+    var OLD = { normal: '1x1', wide: '2x1', big: '2x2' };
+    Object.keys(cards || {}).forEach(function (id) {
+      var c = cards[id];
+      if (!c || typeof c !== 'object') { return; }
+      if (OLD[c.size]) { c.size = OLD[c.size]; }
+      if (c.wide) { if (!c.size) { c.size = '2x1'; } delete c.wide; }
+    });
+    return cards || {};
+  }
+  // Backyard theme only: ' ytoy ycN' picks one of six colours; a group by its order, a card by its entity id (so it keeps its colour when others move)
+  function toyColourClass(groupName, entityId) {
+    if (S.layout.theme !== 'yard') { return ''; }
+    var n = 0, i;
+    if (groupName) { n = Math.max(0, S.groups.indexOf(groupName)); }
+    else { for (i = 0; i < entityId.length; i++) { n += entityId.charCodeAt(i); } }
+    return ' ytoy yc' + (n % 6);
+  }
   function isBadge(id) { var c = S.cards[id]; return !!c && c.size === 'badge'; }
   function stackOf(id) { var c = S.cards[id]; return c && c.size !== 'badge' && c.stack && S.stacks.indexOf(c.stack) > -1 ? c.stack : ''; }
   function gstack(name) { var c = S.gcfg[name]; return c && c.stack && S.stacks.indexOf(c.stack) > -1 ? c.stack : ''; }
@@ -1412,7 +1612,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function gwidth(name) { var c = S.gcfg[name]; return c && c.w !== undefined ? c.w : 2; }   // columns; 0 = full row
   function makeGroupBox(name, items, stackSpan) {
     var inStack = stackSpan !== undefined, w = gwidth(name), span = inStack ? stackSpan : (w === 0 ? S.cols : Math.min(w, S.cols));
-    var box = el('div', 'gbox' + ((S.gcfg[name] || {}).mode === 'tile' ? ' astile' : ''));
+    var box = el('div', 'gbox' + ((S.gcfg[name] || {}).mode === 'tile' ? ' astile' : '') + toyColourClass(name)), wasInGroup = S.inGroup;
+    S.inGroup = true;                                                    // its cards and badges take the group's colour
     box.setAttribute('data-g', name);
     if (!inStack) { box.style.gridColumn = span >= S.cols ? '1 / -1' : 'span ' + span; }
     box.appendChild(groupHeader(name));
@@ -1420,7 +1621,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (badges.length) {
       box.appendChild(badgeRow(badges, 'bprow'));
       items = items.filter(function (s) { return !isBadge(s.entity_id); });
-      if (!items.length) { return box; }                                  // only badges: no empty card area under them
+      if (!items.length) { S.inGroup = wasInGroup; return box; }          // only badges: no empty card area under them
     }
     var inner = el('div', 'gin'), prev = S.curCols;
     inner.style.gridTemplateColumns = 'repeat(' + span + ',minmax(0,1fr))';
@@ -1429,6 +1630,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.curCols = prev;
     if (!items.length) { inner.appendChild(el('div', 'gempty', S.edit ? 'Empty. Drag cards here.' : '')); }
     box.appendChild(inner);
+    S.inGroup = wasInGroup;
     return box;
   }
 
@@ -1530,6 +1732,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (S.grp && !S.drag) { renderGrp(); }
     em.textContent = list.length ? '' : (S.edit ? 'Nothing on this page yet. Tap + Add for cards.' : 'Nothing on this page yet. Tap Edit to add cards. (Check Settings if no cards can be found.)');
     if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); }
+    mediaCardsFitControls();
+  }
+  // a media card whose round buttons don't fit its width drops Previous and Next, so Play stays on the card.
+  // Runs once per redraw and only reads widths when a media card with controls is on the page.
+  function mediaCardsFitControls() {
+    var rows = document.querySelectorAll('#grid .mcard .mcc'), i;
+    for (i = 0; i < rows.length; i++) {
+      rows[i].className = 'mcc';
+      if (rows[i].scrollWidth > rows[i].clientWidth + 1) { rows[i].className = 'mcc tight'; }
+    }
   }
 
   function setEdit(on) {
@@ -1538,13 +1750,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('editbar').style.display = on ? 'block' : 'none';
     $('edit').textContent = on ? 'Done' : 'Edit';
     $('edit').className = on ? 'btn act' : 'btn'; $('menu').className = on ? 'btn act' : 'btn';
-    $('done').style.display = on ? 'inline-block' : 'none'; $('setbtn').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
+    $('done').style.display = on ? 'inline-block' : 'none'; $('edit').style.display = on ? 'none' : '';      // Done sits outside the menu while editing
+    $('setbtn').style.display = on ? 'inline-block' : 'none'; $('mw').style.display = on ? 'none' : '';      // while editing a cog opens Settings in the menu's place
+    $('mnu').className = '';
+    if (on) { $('setbtn').innerHTML = ''; $('setbtn').appendChild(iconNode(useMdi() ? 'mdi:' + 'cog' : '\u2699\uFE0E')); }
     render(); renderCal(); barUpdate(); bubUpdate(); pagesBarDraw();
     if (on) { fillDimEnt(); fillWxEnt(); fillTimerEnts(); loadInteg(function () { if (S.edit && $('addp').style.display === 'block') { addPickerDraw(); } }); }
     dimCheck();
   }
 
   /* ---------- layout, modes, card editor ---------- */
+  var ROW_HEIGHTS = { s: 84, m: 96, l: 120 };          // px: one row of a picture card (camera, cover art) for each Look card size
   var SIZES = { s: 118, m: 150, l: 200 }, TEXT = { s: 14, m: 16, l: 19 };
   var CAL_SCALE = { s: 0.9, m: 1, l: 1.15, xl: 1.3 };
   /* Themes. To add one: an entry here, an <option> in the Theme select (#l_theme), and its CSS block (html.<class>{--bg:...} etc.).
@@ -1555,7 +1771,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     light: { pageClasses: 'light',      ownColours: false, fontChoice: false },
     map:   { pageClasses: 'map',        ownColours: true,  fontChoice: true },     // Parchment (old map)
     board: { pageClasses: 'board',      ownColours: true,  fontChoice: true },     // Whiteboard (sticky notes)
-    xmas:  { pageClasses: 'light xmas', ownColours: true,  fontChoice: false }     // Christmas builds on Light
+    xmas:  { pageClasses: 'light xmas', ownColours: true,  fontChoice: false },    // Christmas builds on Light
+    yard:  { pageClasses: 'light yard', ownColours: true,  fontChoice: false }     // Backyard (kids) builds on Light
   };
   function themeSettings(themeName) { return THEMES.hasOwnProperty(themeName) ? THEMES[themeName] : THEMES.dark; }
   var ACC = { amber: ['#f2b134', '#241a05'], teal: ['#3cc7b0', '#04231e'], blue: ['#5aa9f2', '#04182b'], rose: ['#f0708f', '#2b0613'], green: ['#8bd05a', '#102105'] };
@@ -1820,7 +2037,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function pagesLoad() {                                // from ha_pages, or converted once from the older separate records
     var pages = loadJ('ha_pages', null);
-    S.cards = loadJ('ha_cards', {});
+    S.cards = convertOldSizes(loadJ('ha_cards', {}));
     if (pages && pages.length) {
       S.pages = pages;
       S.pageIndex = Math.max(0, Math.min(pages.length - 1, parseInt(store('ha_page'), 10) || 0));
@@ -1853,6 +2070,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (theme.ownColours) { r.style.removeProperty('--on'); r.style.removeProperty('--ink'); }
     else { r.style.setProperty('--on', a[0]); r.style.setProperty('--ink', a[1]); }
     g.style.gridTemplateColumns = 'repeat(auto-fill,minmax(' + SIZES[L.size] + 'px,1fr))';
+    document.documentElement.style.setProperty('--rowh', (ROW_HEIGHTS[L.size] || 96) + 'px');
     g.style.fontSize = TEXT[L.text] + 'px'; $('bpstrip').style.fontSize = TEXT[L.text] + 'px';
     $('time').parentNode.style.visibility = L.clock ? 'visible' : 'hidden';
     $('l_size').value = L.size; $('l_text').value = L.text; $('l_theme').value = L.theme; $('l_accent').value = L.accent;
@@ -2001,7 +2219,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.editId = id;
     $('c_title').textContent = nameOf(s); showSrc(id);
     $('c_name').value = c.name || ''; $('c_icon').value = c.icon || '';
-    $('c_wide').value = c.size === 'badge' ? '3' : c.size === 'big' ? '2' : (c.size === 'wide' || c.wide || (d === 'camera' && !c.size)) ? '1' : '0'; $('c_modes').value = c.modes || '';
+    $('c_size').value = cardSizeName(id); $('c_modes').value = c.modes || '';
     $('c_remove').style.display = isHidden(id) ? 'none' : 'block';
     fillGroups(groupOf(id));
     fillStackSelect($('c_stack'), stackOf(id)); updSizeOpts();
@@ -2012,6 +2230,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_trig').style.display = isCam ? 'block' : 'none'; $('c_trig_l').style.display = isCam ? 'block' : 'none';
     if (isCam) { fillTrig(c.trig); }
     $('c_actw').style.display = isCam ? 'block' : 'none';
+    $('c_fill_w').style.display = isCam ? 'block' : 'none'; $('c_fill').checked = !!c.fill;
     S.actsTmp = JSON.parse(JSON.stringify(c.acts || []));
     $('c_acts').textContent = S.actsTmp.length ? S.actsTmp.length + ' action' + (S.actsTmp.length > 1 ? 's' : '') + ' \u00B7 change\u2026' : 'Add or change actions\u2026';
     var m = ['input_select', 'select', 'climate', 'fan', 'light', 'media_player', 'vacuum'].indexOf(d) > -1;
@@ -2038,7 +2257,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // choosing Badge: the Stack option hides and clears (a badge can't sit in a stack on its own),
   // and "Hide the name" shows in place of Custom's "Name in Glance style" (both are the card's gname)
   function updSizeOpts() {
-    var badge = $('c_wide').value === '3';
+    var badge = $('c_size').value === 'badge';
     if (badge) { $('c_stack').value = ''; }
     $('c_swrap').style.display = S.stacks.length && !badge ? 'block' : 'none';
     $('c_bname_w').style.display = badge ? 'block' : 'none';
@@ -2046,7 +2265,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   // Styling: cards follow the master (Look) settings unless Custom is chosen; the custom options only show then
   function updCust() {
-    var on = $('c_styling').value === '1', g = ($('c_style').value || S.layout.style) === 'glance' && $('c_wide').value !== '3';
+    var on = $('c_styling').value === '1', g = ($('c_style').value || S.layout.style) === 'glance' && $('c_size').value !== 'badge';
     $('c_cust').style.display = on ? 'block' : 'none';
     $('c_gname').style.display = g ? 'block' : 'none'; $('c_gname_l').style.display = g ? 'block' : 'none';
   }
@@ -2057,7 +2276,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (ic) { c.icon = ic; }
     var ic2 = $('c_icon2').value.replace(/\s+/g, '');
     if (ic2 && STATEFUL.indexOf(domainOf(id)) > -1) { c.iconOff = ic2; }
-    if ($('c_wide').value === '1') { c.size = 'wide'; } else if ($('c_wide').value === '2') { c.size = 'big'; } else if ($('c_wide').value === '3') { c.size = 'badge'; } else if ($('c_wide').value === '0' && domainOf(id) === 'camera') { c.size = 'normal'; }
+    var size = $('c_size').value;
+    if (size !== '1x1' || domainOf(id) === 'camera') { c.size = size; }   // 1x1 is the default, except for cameras (2x1)
     var cust = $('c_styling').value === '1';
     if (cust && $('c_modes').value) { c.modes = $('c_modes').value; }
     if ($('c_sl').value === '1' && SL_DOM.indexOf(domainOf(id)) > -1) { c.slider = 1; }
@@ -2083,6 +2303,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     var tr = $('c_trig').value;
     if (tr && domainOf(id) === 'camera') { c.trig = tr; }
+    if (domainOf(id) === 'camera' && $('c_fill').checked) { c.fill = true; }
     if (domainOf(id) === 'camera' && S.actsTmp && S.actsTmp.length) { c.acts = S.actsTmp; }
     if (Object.keys(c).length) { S.cards[id] = c; } else { delete S.cards[id]; }
     saveAll(); $('ced').style.display = 'none'; render(); startWs();
@@ -2158,7 +2379,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var c = S.cam[id] || (S.cam[id] = {});
     if (c.busy) { return; }
     c.busy = true;
-    fetchBlob(id, card(id).size === 'big' ? 960 : 640, function (u) {
+    fetchBlob(id, cardSpan(id).w > 2 || cardSpan(id).h > 1 ? 960 : 640, function (u) {
       c.busy = false;
       if (!u) { return; }
       var pre = new Image();
@@ -2172,12 +2393,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       pre.src = u;
     });
   }
-  function camBox(s, gl) {
+  function camBox(s, showName) {
     var id = s.entity_id, c = S.cam[id] || (S.cam[id] = {}), w = el('div', 'cam'), im = document.createElement('img');
     im.setAttribute('data-cam', id); im.alt = '';
     if (c.url) { im.src = c.url; } else { fetchSnap(id); }
     w.appendChild(im);
-    if (gl && !nameHidden(id)) { w.appendChild(el('div', 'cn', nameOf(s))); }
+    if (showName) { w.appendChild(el('div', 'cn', nameOf(s))); }
     return w;
   }
   function camTick() {
@@ -2588,6 +2809,79 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function mediaStoppedWithSong(s) {                     // stopped (idle or on) but still showing a song: offer Play
     return (s.state === 'idle' || s.state === 'on') && !!(s.attributes || {}).media_title;
   }
+  // playing, paused, or stopped with a song still showing: the card shows the cover art layout
+  function mediaShowsSong(s) {
+    return s.state === 'playing' || s.state === 'paused' || s.state === 'buffering' || mediaStoppedWithSong(s);
+  }
+  function mediaSearchButton(s, round) {               // only for Music Assistant players (maEntryFor), like the pop-up's Search
+    if (!maEntryFor(s.entity_id)) { return null; }
+    if (round) { var rb = mpBtn('magnify', '\uD83D\uDD0D', 'Search', function () { openMs(s.entity_id); }); rb.className = 'rb'; return rb; }
+    var b = el('button', 'mpbtn');
+    if (useMdi()) { b.appendChild(el('i', 'mdi mdi-magnify')); b.appendChild(document.createTextNode(' Search')); } else { b.textContent = '\uD83D\uDD0D Search'; }
+    b.addEventListener('click', function (e) { e.stopPropagation(); openMs(s.entity_id); });
+    return b;
+  }
+  function volumeSlider(s) {
+    var a = s.attributes || {}, r = document.createElement('input');
+    r.type = 'range'; r.min = 0; r.max = 100; r.value = Math.round(a.volume_level * 100);
+    r.addEventListener('click', function (e) { e.stopPropagation(); });
+    r.addEventListener('touchstart', function (e) { e.stopPropagation(); S.drag = true; });
+    r.addEventListener('touchend', function () { S.drag = false; });
+    r.addEventListener('change', function () { S.drag = false; call('media_player/volume_set', { entity_id: s.entity_id, volume_level: parseInt(r.value, 10) / 100 }); });
+    return r;
+  }
+  // the card's body while a song shows. layout: 'one' (1 column), 'wide' (1 row, 2-3 columns), 'big' (2 rows)
+  function mediaCardBody(t, s, layout, noControls) {
+    var a = s.attributes || {}, f = a.supported_features, url = mplPicUrl(a), playing = s.state === 'playing' || s.state === 'buffering';
+    function has(bit) { return featHas(f, bit); }
+    function svc(name) { call('media_player/' + name, { entity_id: s.entity_id }); }
+    var art = el('div', 'mca'), info = el('div', 'mci'), ctl = el('div', 'mcc'), button;
+    if (url) { var im = document.createElement('img'); im.alt = ''; im.src = url; art.appendChild(im); } else { art.textContent = '\u266A'; }
+    info.appendChild(el('div', 'mct', a.media_title || nameOf(s)));
+    var who = a.media_artist || a.media_series_title;
+    if (who) { info.appendChild(el('div', 'mcr', who)); }
+    var where = [nameOf(s), layout === 'big' ? (a.app_name || a.source) : '', s.state === 'paused' ? 'Paused' : ''];   // which player: there may be several
+    if (layout !== 'wide') { info.appendChild(el('div', 'mcs', where.filter(function (x) { return x; }).join(' \u00B7 '))); }   // 2x1: no room beside art that fits the row
+    if (layout !== 'one' && has(MP.prev)) { ctl.appendChild(mpBtn('skip-previous', '\u23EE', 'Previous', function () { svc('media_previous_track'); })); }
+    if (playing && has(MP.pause)) { button = mpBtn('pause', '\u23F8', 'Pause', function () { svc('media_pause'); }); }
+    else if (!playing && has(MP.play)) { button = mpBtn('play', '\u25B6', 'Play', function () { svc('media_play'); }); }
+    if (button) { button.className = 'pri'; ctl.appendChild(button); }
+    if (layout !== 'one' && has(MP.next)) { ctl.appendChild(mpBtn('skip-next', '\u23ED', 'Next', function () { svc('media_next_track'); })); }
+    var search = layout === 'big' ? mediaSearchButton(s, true) : null;   // 1x1 and 2x1 have no room for it; the media pop-up has Search
+    if (search) { ctl.appendChild(search); }
+    [].forEach.call(ctl.childNodes, function (b) { b.className = 'rb' + (b.className === 'pri' ? ' pri' : (b.title === 'Previous' || b.title === 'Next' ? ' mskip' : '')); });
+    if (layout === 'one') { t.appendChild(art); t.appendChild(info); if (!noControls) { t.appendChild(ctl); } }
+    else if (layout === 'wide') { var body = el('div', 'mcbody'); info.appendChild(ctl); body.appendChild(art); body.appendChild(info); t.appendChild(body); }
+    else {
+      var top = el('div', 'mctop'); top.appendChild(art); top.appendChild(info); t.appendChild(top);
+      if (a.media_duration) { t.appendChild(mediaCardProgressBar(s)); }
+      t.appendChild(ctl);
+      if (has(MP.vol) && typeof a.volume_level === 'number') { t.appendChild(volumeSlider(s)); }
+    }
+  }
+  function mediaCardProgressBar(s) {
+    var bar = el('div', 'mcp'), track = el('div', 'mpx-track'), fill = el('div', 'mpx-fill'), times = el('div', 'mpx-times');
+    bar.setAttribute('data-id', s.entity_id);
+    track.appendChild(fill); bar.appendChild(track);
+    times.appendChild(el('span', '', '')); times.appendChild(el('span', '', ''));
+    bar.appendChild(times);
+    mediaCardProgressTick(bar);
+    if (!S.mediaCardTimer && s.state === 'playing') { S.mediaCardTimer = setInterval(mediaCardProgressAll, 1000); }
+    return bar;
+  }
+  function mediaCardProgressTick(bar) {
+    var s = S.states[bar.getAttribute('data-id')], dur = s && (s.attributes || {}).media_duration, pos = s ? mplPosition(s) : null;
+    if (pos === null || !dur) { return false; }
+    bar.firstChild.firstChild.style.width = Math.round(pos / dur * 1000) / 10 + '%';
+    bar.lastChild.firstChild.textContent = mmss(pos); bar.lastChild.lastChild.textContent = mmss(dur);
+    return s.state === 'playing';
+  }
+  function mediaCardProgressAll() {                     // runs while a playing two-row media card is on the page, then stops itself
+    var bars = document.querySelectorAll('.mcp'), anyPlaying = false, i;
+    if (document.hidden) { return; }
+    for (i = 0; i < bars.length; i++) { if (mediaCardProgressTick(bars[i])) { anyPlaying = true; } }
+    if (!anyPlaying) { clearInterval(S.mediaCardTimer); S.mediaCardTimer = 0; }
+  }
   function mediaControls(s) {
     var a = s.attributes || {}, f = a.supported_features, st = s.state, out = [], k;
     function has(bit) { return featHas(f, bit); }
@@ -2600,7 +2894,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var active = st === 'playing' || st === 'paused' || st === 'buffering' || mediaStoppedWithSong(s);
     var canB = f !== undefined && f !== null && (f & MP.browse) !== 0;
     function browseBtn() { var b = el('button', 'mpbtn', 'Browse media'); b.addEventListener('click', function (e) { e.stopPropagation(); mbOpen(s.entity_id); }); return b; }
-    if (st === 'off' || st === 'standby') { if (has(MP.on)) { out.push(wide('Turn on', 'turn_on')); } if (canB) { out.push(browseBtn()); } return out; }
+    if (st === 'off' || st === 'standby') { if (has(MP.on)) { out.push(wide('Turn on', 'turn_on')); } if (canB) { out.push(browseBtn()); } var offSearch = mediaSearchButton(s, false); if (offSearch) { out.push(offSearch); } return out; }
     if (active) {
       var row = el('div', 'stepper');
       if (has(MP.prev)) { row.appendChild(mpBtn('skip-previous', '\u23EE', 'Previous', function () { svc('media_previous_track'); })); }
@@ -2611,15 +2905,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (row.childNodes.length) { out.push(row); }
     }
     if (has(MP.vol) && typeof a.volume_level === 'number') {
-      var r = document.createElement('input');
-      r.type = 'range'; r.min = 0; r.max = 100; r.value = Math.round(a.volume_level * 100);
-      r.addEventListener('click', function (e) { e.stopPropagation(); });
-      r.addEventListener('touchstart', function (e) { e.stopPropagation(); S.drag = true; });
-      r.addEventListener('touchend', function () { S.drag = false; });
-      r.addEventListener('change', function () { S.drag = false; svc('volume_set', { volume_level: parseInt(r.value, 10) / 100 }); });
-      out.push(el('div', 'ml', 'Volume')); out.push(r);
+      out.push(el('div', 'ml', 'Volume')); out.push(volumeSlider(s));
     }
     if (canB) { out.push(browseBtn()); }
+    var searchButton = mediaSearchButton(s, false);
+    if (searchButton) { out.push(searchButton); }
     if ((active || a.app_name) && has(MP.off)) { out.push(wide(a.app_name !== undefined ? 'Stop casting' : 'Turn off', 'turn_off')); }
     return out;
   }
@@ -2999,7 +3289,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
      Redrawn only when something shown changes (mplSig). While open and playing, a one-second timer moves only the progress bar. */
   var MPX = { shuffle: 32768, repeat: 262144, mute: 8, source: 2048 };   // more supported_features bits
   function mplOrder() {
-    return mbIds().sort(function (x, y) { return (S.states[x].state === 'playing' ? 0 : 1) - (S.states[y].state === 'playing' ? 0 : 1) || byName(x, y); });
+    var ids = mbIds();
+    if (S.mplExtra && S.states[S.mplExtra] && ids.indexOf(S.mplExtra) < 0) { ids.push(S.mplExtra); }   // a card's player that is not in the media bar
+    return ids.sort(function (x, y) { return (S.states[x].state === 'playing' ? 0 : 1) - (S.states[y].state === 'playing' ? 0 : 1) || byName(x, y); });
   }
   function mplSig() {
     var cur = S.mplCur && S.states[S.mplCur], a = cur ? cur.attributes || {} : {};
@@ -3007,12 +3299,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.maEntry[S.mplCur] || '') + '|' + (useMdi() ? 1 : 0) + '|' + statuesOn(S.mplCur);
   }
   function openMpl(id) {
+    S.mplExtra = id || '';
     var ids = mplOrder();
     S.mplCur = id && ids.indexOf(id) > -1 ? id : ids[0];
     S.mpl = true; S.mplSig = ''; $('mpl').style.display = 'block'; mplDraw(true);
     clearInterval(S.mplTimer); S.mplTimer = setInterval(mplProgress, 1000);
   }
-  function closeMpl() { S.mpl = false; clearInterval(S.mplTimer); S.mplTimer = 0; $('mpl').style.display = 'none'; $('mpl_b').innerHTML = ''; }
+  function closeMpl() { S.mplExtra = ''; S.mpl = false; clearInterval(S.mplTimer); S.mplTimer = 0; $('mpl').style.display = 'none'; $('mpl_b').innerHTML = ''; }
   // where the track is now: HA gives the position at a moment in time, so add the time since then while playing
   function mplPosition(s) {
     var a = s.attributes || {}, pos = a.media_position, at;
@@ -3100,7 +3393,18 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       vol.appendChild(r); info.appendChild(vol);
     }
     var more = el('div', 'mpx-more'), entry = maEntryFor(s.entity_id);
-    if (entry) { var sb = el('button', 'btn', 'Search'); sb.addEventListener('click', function () { openMs(s.entity_id); }); more.appendChild(sb); }
+    if (entry) {                                       // Music Assistant search: a magnifier, like the move button beside it
+      var sb = el('button', 'btn ico'), searchIcon = 'magnify'; sb.title = 'Search'; sb.setAttribute('aria-label', 'Search');
+      if (useMdi()) { sb.appendChild(el('i', 'mdi mdi-' + searchIcon)); } else { sb.textContent = '\uD83D\uDD0D'; }
+      sb.addEventListener('click', function () { openMs(s.entity_id); }); more.appendChild(sb);
+    }
+    if (entry && mediaShowsSong(s)) {                  // Music Assistant: move what is playing to another player
+      var mv = el('button', 'btn ico'); mv.title = 'Move the queue to another player'; mv.setAttribute('aria-label', mv.title);
+      var moveIcon = 'transfer-right';
+      if (useMdi()) { mv.appendChild(el('i', 'mdi mdi-' + moveIcon)); } else { mv.textContent = '\u21C4'; }
+      mv.addEventListener('click', function () { openMoveQueue(s.entity_id); }); more.appendChild(mv);
+    }
+    mbIds().forEach(maEntryFor);                        // learn which media bar players are Music Assistant ones, for the move list
     if (featHas(f, MP.browse) && f !== undefined && f !== null) { var bb = el('button', 'btn', 'Browse'); bb.addEventListener('click', function () { mbOpen(s.entity_id); }); more.appendChild(bb); }
     if (has(MPX.source) && a.source_list && a.source_list.length) {
       var sel = document.createElement('select'), none = document.createElement('option');
@@ -3129,9 +3433,58 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     integRender(function (txt) {
       S.maEntry[id] = txt ? String(txt).replace(/\s+/g, '') : '';
       if (S.maEntry[id] && S.mpl) { mplDraw(false); }
+      if (S.maEntry[id] && S.shownIds.indexOf(id) > -1) { render(); }   // the card's search button
     }, tpl);
     return '';
   }
+  /* ---------- move the queue (music_assistant.transfer_queue) ----------
+     Targets: the media bar players (Settings) that are Music Assistant players, except the one playing. A busy target asks first. */
+  function moveQueueTargets(fromId) {
+    return mbIds().filter(function (id) { return id !== fromId && !!S.maEntry[id]; });
+  }
+  function openMoveQueue(fromId) {
+    S.moveQueue = { from: fromId, to: '' };
+    $('mvq_m').textContent = ''; $('mvq_c').style.display = 'none';
+    moveQueueDraw(); $('mvq').style.display = 'block';
+  }
+  function moveQueueDraw() {
+    var list = $('mvq_l'), targets = moveQueueTargets(S.moveQueue.from);
+    list.innerHTML = '';
+    if (!targets.length) { list.appendChild(el('p', 'evl', 'No other Music Assistant players are picked for the media bar (Settings).')); return; }
+    targets.forEach(function (id) {
+      var st = S.states[id], a = st.attributes || {}, row = el('button', 'mvqp' + (S.moveQueue.to === id ? ' sel' : '')), text = el('div', '');
+      var playing = st.state === 'playing' || st.state === 'buffering';
+      row.appendChild(iconNode(iconFor(st)));
+      text.appendChild(el('span', '', nameOf(st)));
+      text.appendChild(el('small', '', playing ? 'Playing' + (a.media_title ? ': ' + a.media_title : '') : (st.state === 'paused' ? 'Paused' : stateText(st))));
+      row.appendChild(text);
+      row.addEventListener('click', function () { moveQueuePick(id); });
+      list.appendChild(row);
+    });
+  }
+  function moveQueuePick(toId) {
+    var st = S.states[toId], a = (st && st.attributes) || {};
+    S.moveQueue.to = toId; moveQueueDraw();
+    if (st && (st.state === 'playing' || st.state === 'buffering')) {
+      $('mvq_q').textContent = nameOf(st) + ' is already rocking to ' + (a.media_title ? '\u201C' + a.media_title + '\u201D' : 'something') + '\u2026 Spoil their fun?';
+      $('mvq_c').style.display = 'block';
+      return;
+    }
+    moveQueueGo();
+  }
+  function moveQueueGo() {
+    var job = S.moveQueue;
+    $('mvq_c').style.display = 'none'; $('mvq_m').textContent = 'Moving\u2026';
+    haPost('music_assistant/transfer_queue', { entity_id: job.to, source_player: job.from, auto_play: true }).then(function () {
+      if (S.moveQueue !== job) { return; }
+      closeMoveQueue();
+      if (S.mpl) { S.mplCur = job.to; S.mplSig = ''; mplDraw(true); }
+      setTimeout(poll, 800); setTimeout(poll, 2500);
+    }).catch(function (e) {
+      if (S.moveQueue === job) { $('mvq_m').textContent = 'Couldn\u2019t move the queue: ' + e.message; }
+    });
+  }
+  function closeMoveQueue() { S.moveQueue = null; $('mvq').style.display = 'none'; }
   // a service call that reports Home Assistant's own error text; resolves with the service response, if any
   function haPost(service, data, wantResponse) {
     return fetch(S.url + '/api/services/' + service + (wantResponse ? '?return_response' : ''), { method: 'POST', headers: { 'Authorization': 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -3886,6 +4239,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('sl_close').addEventListener('click', closeSl);
     $('vc_close').addEventListener('click', closeVc);
     $('td_close').addEventListener('click', closeTd); $('mpl_close').addEventListener('click', closeMpl);
+    $('mvq_close').addEventListener('click', closeMoveQueue);
+    $('mvq_no').addEventListener('click', function () { S.moveQueue.to = ''; $('mvq_c').style.display = 'none'; moveQueueDraw(); });
+    $('mvq_yes').addEventListener('click', moveQueueGo);
     $('ms_close').addEventListener('click', closeMs); $('ms_go').addEventListener('click', msSearch);
     $('ms_q').addEventListener('keydown', function (e) { if (e.keyCode === 13) { msSearch(); } }); $('mq_close').addEventListener('click', closeMq); $('mq_clear').addEventListener('click', mqClearTap);
     $('td_addb').addEventListener('click', tdAdd);
@@ -3952,7 +4308,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return d && DOM[d] ? DOM[d].i : '\uD83D\uDCC1';
   }
   function makeGroupTile(name, items) {
-    var st = groupStatus(items), t = el('div', 'tile gl gtile' + (st.tot ? (st.act === st.tot ? ' on' : (st.act === 0 ? ' off' : ' mix')) : ''));
+    var st = groupStatus(items), t = el('div', 'tile gl gtile' + (st.tot ? (st.act === st.tot ? ' on' : (st.act === 0 ? ' off' : ' mix')) : '') + toyColourClass(name));
     t.appendChild(iconNode(groupIcon(name, items, st)));
     t.appendChild(el('div', 'nm', name));
     if (st.tot) {
@@ -3985,7 +4341,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.curCols = cols;
     var pills = $('grp_bp');                      // badges sit under the title; the status bar above still counts them
     pills.innerHTML = '';
+    b.className = toyColourClass(name); pills.className = 'bprow' + toyColourClass(name);   // the pop-up's cards take the group's colour
+    S.inGroup = true;
     items.forEach(function (s) { if (isBadge(s.entity_id)) { pills.appendChild(makeBadge(s)); } else { b.appendChild(makeTile(s, true)); } });
+    S.inGroup = false;
     S.curCols = prev;
     $('grp').scrollTop = keepTop;
   }
@@ -4634,6 +4993,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     else { n.textContent = str; }
     return n;
   }
+  // declares the optional Backyard font; the browser only fetches the file when Backyard is showing
+  function addExtrasFonts() {
+    if (!CONFIG.extrasPath) { return; }
+    var style = document.createElement('style');
+    style.textContent = '@font-face{font-family:"Blue Custard";src:url("' + CONFIG.extrasPath + BACKYARD_FONT_FILE + '") format("opentype");font-display:swap}';
+    document.head.appendChild(style);
+  }
   function loadMdi() {
     if (!CONFIG.mdiCss) { S.mdiOk = false; return; }
     var l = document.createElement('link');
@@ -5257,8 +5623,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   /* ---------- settings ---------- */
   /* ---------- the settings pop-up: tabs for Connection, Look, Cameras, Night dimming and Backup ----------
-     Opens on the tab used last (Connection the first time, and while there is no token). Only Connection has
-     Cancel / Save; the other tabs save each change straight away, as the Edit sections did. */
+     Opens on the tab used last (Connection the first time, and while there is no token). The other tabs save each
+     change straight away. One button at the top right says Done, and Save (with Cancel beside it) once the address
+     or token has been edited or there is no connection yet; Save works from any tab. */
   var CFG_TABS = ['conn', 'look', 'cam', 'dim', 'bk'];
   function cfgTab(name) {
     S.cfgTab = name;
@@ -5268,6 +5635,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function openCfg(tab) {
     $('url').value = S.url; showTokenField(!S.token); $('updch').value = updateChannel(); $('cfg').style.display = 'block';
+    updateCfgButton();
     fillDimEnt();
     cfgTab(tab || (S.token ? (S.cfgTab || 'conn') : 'conn'));
     showGh();
@@ -5281,6 +5649,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('toksaved').textContent = 'Token saved (ends \u2026' + S.token.slice(-4) + ')';
   }
   function replaceToken() { showTokenField(true); $('tok').focus(); }
+  function cfgConnectionEdited() {
+    var typedUrl = $('url').value.replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
+    return typedUrl !== S.url || $('tok').value.replace(/\s+/g, '') !== '';
+  }
+  // Done, or Save + Cancel while the address or token has an unsaved edit (Save straight away on a device with no token)
+  function updateCfgButton() {
+    var edited = cfgConnectionEdited();
+    $('cfg_done').textContent = edited || !S.token ? 'Save' : 'Done';
+    $('cancel').style.display = edited ? '' : 'none';
+  }
+  function cfgDoneOrSave() { if (cfgConnectionEdited() || !S.token) { saveCfg(); } else { closeCfg(); } }
   function closeCfg() { $('cfg').style.display = 'none'; }
   function saveCfg() {
     S.url = $('url').value.replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
@@ -5372,8 +5751,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // Only the pop-ups listed here; the Edit-menu pop-ups, Add event and the Christmas question need a button press.
   // The press must start and end on the dark area, so a drag that starts in the box (a slider, selecting text) never closes it.
   var TAP_OUTSIDE_CLOSE_BUTTONS = { calm: 'calm_close', cev: 'cev_close', grp: 'grp_close', sl: 'sl_close', vc: 'vc_close', td: 'td_close',
-    mpl: 'mpl_close', ms: 'ms_close', timers: 'timers_close', timers_done: 'timers_done_ok', mq: 'mq_close', vm: 'vm_close',
-    mb: 'mb_close', det: 'det_close', live: 'live_close' };
+    mpl: 'mpl_close', ms: 'ms_close', mvq: 'mvq_close', timers: 'timers_close', timers_done: 'timers_done_ok', mq: 'mq_close', vm: 'vm_close',
+    mb: 'mb_close', det: 'det_close', live: 'live_close', wn: 'wn_close' };
   Object.keys(TAP_OUTSIDE_CLOSE_BUTTONS).forEach(function (modalId) {
     var modal = $(modalId), pressStartedOnBackdrop = false;
     function notePressStart(event) { pressStartedOnBackdrop = event.target === modal; }
@@ -5395,12 +5774,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.ghNew = ''; S.ghLatest = ''; S.ghErr = ''; S.ghBusy = false; installDisarm(); $('ghinst_msg').textContent = ''; showGh(); checkRepo();
   });
   $('bld').textContent = 'Build ' + BUILD;
+  $('wn_open').addEventListener('click', function () { whatsNewList(''); $('wn').style.display = 'block'; });
+  $('wn_close').addEventListener('click', function () { $('wn').style.display = 'none'; });
   $('gear').addEventListener('click', function () { $('mnu').className = ''; openCfg(); });
   $('setbtn').addEventListener('click', function () { openCfg(); });
-  $('cfg_done').addEventListener('click', closeCfg);
+  $('cfg_done').addEventListener('click', cfgDoneOrSave);
+  $('url').addEventListener('input', updateCfgButton);
+  $('tok').addEventListener('input', updateCfgButton);
   [].forEach.call($('cfg_tabs').children, function (b) { b.addEventListener('click', function () { cfgTab(b.getAttribute('data-tab')); }); });
   $('cancel').addEventListener('click', closeCfg);
-  $('save').addEventListener('click', saveCfg);
   $('tokreplace').addEventListener('click', replaceToken);
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
@@ -5505,7 +5887,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.rstArm = false; clearTimeout(S.rstT); b.textContent = 'Reset layout';
     S.layout = defLayout(); saveAll(); applyLayout(); render();
   });
-  $('c_wide').addEventListener('change', updSizeOpts);
+  $('c_size').addEventListener('change', updSizeOpts);
   $('c_group').addEventListener('change', function () { var n = this.value === '__new'; $('c_gnew').style.display = n ? 'block' : 'none'; if (n) { $('c_gnew').focus(); } });
   $('c_save').addEventListener('click', saveCard);
   $('c_cancel').addEventListener('click', function () { $('ced').style.display = 'none'; });
@@ -5521,7 +5903,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!o || typeof o !== 'object') { throw new Error('not a backup'); }
     S.layout = defLayout();
       for (k in (o.layout || {})) { S.layout[k] = o.layout[k]; }
-      S.cards = o.cards || {};
+      S.cards = convertOldSizes(o.cards || {});
       if (o.pages && o.pages.length) {
         S.pages = o.pages; S.pageIndex = 0; pageUnpack(S.pages[0]);
       } else {                                         // from a build before pages: it becomes page 1
@@ -5650,6 +6032,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.drag) { render(); } if (S.layout.calmode === 'head') { renderCal(); } else if ($('cal').style.display === 'block') { fitWeekForecast(); } }, 250); });
   $('c_icon').addEventListener('input', function () { iconSearch('c_icon', 'ic_res'); });
   $('c_icon2').addEventListener('input', function () { iconSearch('c_icon2', 'ic_res2'); });
+  addExtrasFonts();
   loadMdi();
   applyLayout();
   $('dim').addEventListener('touchstart', dimWakeUp, false);

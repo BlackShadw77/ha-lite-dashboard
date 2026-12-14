@@ -21,7 +21,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 - **Timers**: a timer bubble and pop-up, using Home Assistant timer helpers or running on the tablet, with a chime or spoken message on a speaker.
 - **Robot vacuum**: suction, mop intensity, map, clean by area, battery and current room.
 - **Bubbles**: small launcher buttons in a bottom corner for media, to-do lists, timers and the calendar.
-- **Themes**: Dark, Light, Parchment, Whiteboard and a seasonal Christmas theme.
+- **Themes**: Dark, Light, Parchment, Whiteboard, Backyard (bright, chunky and kid-friendly) and a seasonal Christmas theme.
 - **Night dimming**, backup and restore, **layouts saved in Home Assistant**, and a self-update button.
 
 ## Install
@@ -48,7 +48,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 
 ## Using it
 
-Open the menu (top right) and choose **Edit**. Tap **+ Add** to put cards, groups or stacks on the page, **×** to take one off, and **✎** (or the card itself) to change its name, icon, size and style. Press and hold a card to move it. The ✎ on the calendar, the corner buttons and the media bar open their settings. **Settings** (beside Done, or in the menu) holds Connection, Look, Cameras, Night dimming and Backup.
+Open the menu (top right) and choose **Edit**. Tap **+ Add** to put cards, groups or stacks on the page, **×** to take one off, and **✎** (or the card itself) to change its name, icon, size and style. Press and hold a card to move it. The ✎ on the calendar, the corner buttons and the media bar open their settings. **Settings** (the cog beside Done while editing, or in the menu) holds Connection, Look, Cameras, Night dimming and Backup.
 
 ![Edit mode](docs/img/edit-mode.png)
 
@@ -67,6 +67,7 @@ Open the menu (top right) and choose **Edit**. Tap **+ Add** to put cards, group
 - **Clean by area** needs Home Assistant 2026.3 or newer, and the vacuum's rooms mapped to areas. A non-admin user can't read the mapping, so pick the areas to offer in the vacuum card's settings.
 - **The Music Assistant queue** shows the whole list only where Home Assistant supports it. Otherwise it shows the current and next track.
 - **Icons** load from a CDN. To work offline, self-host `@mdi/font` and point `mdiCss` at it. Without the font, emoji are used.
+- **Backyard font (optional):** download [Blue Custard](https://www.dafont.com/blue-custard.font) (free; the author asks for a small charity donation) and put `Blue_Custard_v1.01.otf` in `/config/www/lite-dash-extras/`, beside the `lite-dash` folder, so updates leave it alone. Without it, Backyard uses a rounded system font where there is one. Files in that folder open without a login, so don't put anything private there.
 - **Sound** in camera live view and the timer beep need a tap on the page first (an iOS rule).
 - Tested on one iPad mini 2. Other devices and integrations may behave differently, so please open an issue if something doesn't work.
 

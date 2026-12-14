@@ -109,9 +109,9 @@ with sync_playwright() as p:
     check('no script errors with saved layouts', not errs, errs)
     b.close()
     # media player controls survive (a duplicate top-level name once removed them)
-    ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False}}
+    ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_cards': {'media_player.lounge': {'size': '2x1'}}, 'ha_layout': {'style': 'std', 'cal': False}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
-    check('media player card has transport buttons', pg.locator('.tile:has-text("Lounge speaker") button').count() >= 2, pg.locator('.tile button').count())
+    check('media player card has transport buttons', pg.locator('.tile.mcard button').count() >= 3, pg.locator('.tile button').count())
     b.close()
     # media pop-up: opened from the bubble, cover art, progress, shuffle and repeat
     harness.calls.clear()
@@ -127,8 +127,8 @@ with sync_playwright() as p:
     pg.locator('#mpl [aria-label="Repeat: off"]').click(); pg.wait_for_timeout(300)
     check('repeat button sends repeat_set all', any(c[0] == 'media_player/repeat_set' and json.loads(c[1]).get('repeat') == 'all' for c in harness.calls), harness.calls)
     pg.wait_for_timeout(500)
-    check('Music Assistant player gets a Search button', pg.locator('#mpl .mpx-more .btn:has-text("Search")').count() == 1)
-    pg.locator('#mpl .mpx-more .btn:has-text("Search")').click(); pg.fill('#ms_q', 'kacey'); pg.locator('#ms_go').click(); pg.wait_for_timeout(500)
+    check('Music Assistant player gets a Search button', pg.locator('#mpl .mpx-more .btn[aria-label="Search"]').count() == 1)
+    pg.locator('#mpl .mpx-more .btn[aria-label="Search"]').click(); pg.fill('#ms_q', 'kacey'); pg.locator('#ms_go').click(); pg.wait_for_timeout(500)
     sent = [json.loads(c[1]) for c in harness.calls if c[0].startswith('music_assistant/search')]
     check('search asks Music Assistant beyond the library', sent and sent[0].get('library_only') is False and sent[0].get('config_entry_id') == 'mass_entry_1', sent)
     check('search lists songs and artists', pg.locator('#ms_l .mbr').count() == 3, pg.locator('#ms_l').text_content())
@@ -143,7 +143,7 @@ with sync_playwright() as p:
     pg.locator('#mq_clear').click(); pg.wait_for_timeout(300)
     check('second tap sends media_player.clear_playlist', any(c[0] == 'media_player/clear_playlist' and json.loads(c[1]).get('entity_id') == 'media_player.lounge' for c in harness.calls), harness.calls)
     pg.locator('#mq_close').click(); pg.locator('#mpl_tabs .tab').nth(1).click(); pg.wait_for_timeout(500)
-    check('other players get no Search button', pg.locator('#mpl .mpx-more .btn:has-text("Search")').count() == 0)
+    check('other players get no Search button', pg.locator('#mpl .mpx-more .btn[aria-label="Search"]').count() == 0)
     check('no script errors in the media pop-up', not errs, errs)
     b.close()
     # timers on this device (no helpers picked): bubble, pop-up, start, pause, resume, two-tap cancel, and the done pop-up
@@ -245,6 +245,134 @@ with sync_playwright() as p:
     check('Badge size shows Hide the name, not the Glance name option', pg.locator('#c_bname').is_visible() and not pg.locator('#c_gname').is_visible())
     check('no script errors with badges', not errs, errs)
     b.close()
+    # Backyard theme (2026-12-11s): its card minimum height must not reach badges
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'sensor.temp': False}, 'ha_groups': ['Box'], 'ha_layout': {'style': 'std', 'cal': False, 'theme': 'yard'},
+          'ha_cards': {'light.kitchen': {'size': 'badge'}, 'sensor.temp': {'size': 'badge', 'group': 'Box'}}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    heights = pg.evaluate("function(){return [].map.call(document.querySelectorAll('.bpill'),function(t){return Math.round(t.getBoundingClientRect().height);});}")
+    check('Backyard badges stay one line tall', len(heights) == 2 and max(heights) < 50, heights)
+    check('no script errors with Backyard badges', not errs, errs)
+    b.close()
+    # card sizes (2026-12-11o): WxH values, old normal/wide/big converted on load, never wider than the grid or group they sit in
+    ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'light.bedroom': False, 'switch.coffee': False, 'lock.front': False, 'cover.blinds': False},
+          'ha_groups': ['Box'], 'ha_gcfg': {'Box': {'w': 2}}, 'ha_layout': {'style': 'std', 'cal': False},
+          'ha_cards': {'light.kitchen': {'size': 'big'}, 'light.bedroom': {'wide': True}, 'switch.coffee': {'size': '3x1'}, 'lock.front': {'size': '3x2'}, 'cover.blinds': {'size': '3x1', 'group': 'Box'}}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    spans = pg.evaluate("""function(){var out={};[].forEach.call(document.querySelectorAll('#grid .tile'),function(t){out[t.querySelector('.nm')?t.querySelector('.nm').textContent:t.textContent.slice(0,20)]=[t.className,getComputedStyle(t).gridColumnStart,t.parentNode.className];});return out;}""")
+    def find(word): return [v for k, v in spans.items() if word.lower() in k.lower()]
+    coffee, lock, blinds = find('coffee'), find('front'), find('blind')
+    check('3x1 card spans 3 columns', coffee and 'w3' in coffee[0][0] and coffee[0][1] == 'span 3', coffee)
+    check('3x2 card spans 3 columns and 2 rows', lock and 'w3' in lock[0][0] and 'big' in lock[0][0], lock)
+    check('3x1 card in a 2-column group is capped to 2', blinds and 'wide' in blinds[0][0] and 'w3' not in blinds[0][0] and blinds[0][1] == 'span 2', blinds)
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(500)
+    def size_in_editor(word):
+        pg.locator('#grid .tile', has_text=word).first.click(); pg.wait_for_timeout(300)
+        v = pg.locator('#c_size').input_value(); pg.locator('#c_cancel').click(); pg.wait_for_timeout(200); return v
+    kitchen, bedroom, coffee_v = size_in_editor('Kitchen'), size_in_editor('Bedroom'), size_in_editor('Coffee')
+    check('old sizes are converted (big to 2x2, wide flag to 2x1)', kitchen == '2x2' and bedroom == '2x1', (kitchen, bedroom))
+    check('editor shows the 3x1 size', coffee_v == '3x1', coffee_v)
+    check('no script errors with card sizes', not errs, errs)
+    b.close()
+    # media cards with cover art (2026-12-11t): layout by size, search only for Music Assistant players, tap opens the pop-up
+    for size, layout in [('1x1', 'mc1'), ('2x1', 'mcw'), ('2x2', 'mcb')]:
+        ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False, 'media_player.tv': False}, 'ha_layout': {'style': 'std', 'cal': False}, 'ha_cards': {'media_player.lounge': {'size': size}}}
+        b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(600)
+        card = pg.locator('.tile.mcard')
+        check('%s media card uses the %s layout with cover art' % (size, layout), card.count() == 1 and layout in card.get_attribute('class') and card.locator('.mca img').count() == 1)
+        check('%s media card has %s search button' % (size, 'a' if size == '2x2' else 'no'), card.locator('.rb[title="Search"]').count() == (1 if size == '2x2' else 0))
+        if size == '2x2': check('2x2 media card has a volume slider', card.locator('input[type=range]').count() == 1)
+        if size == '2x2': check('2x2 media card has a progress bar', card.locator('.mcp .mpx-fill').count() == 1)
+        if size == '1x1':
+            check('off player card shows no search (not Music Assistant)', pg.locator('.tile:has-text("Living room TV") .mpbtn:has-text("Search")').count() == 0)
+            card.click(position={'x': 20, 'y': 60}); pg.wait_for_timeout(500)
+            check('tapping a media card opens the media pop-up on it', pg.locator('#mpl').is_visible() and 'Golden Hour' in pg.locator('#mpl').inner_text())
+        check('no script errors with %s media card' % size, not errs, errs)
+        b.close()
+    # a media card too narrow for its buttons drops Previous / Next and keeps Play (2026-12-14b)
+    ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_layout': {'style': 'std', 'cal': False}, 'ha_cards': {'media_player.lounge': {'size': '2x2'}}}
+    b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(600)
+    pg.add_style_tag(content='.tile.mcard{max-width:200px}'); pg.evaluate("function(){window.dispatchEvent(new Event('resize'));return 1;}"); pg.wait_for_timeout(700)
+    shown = pg.evaluate("function(){return [].filter.call(document.querySelectorAll('.tile.mcard .mcc .rb'),function(e){return e.offsetWidth>0;}).map(function(e){return e.title;});}")
+    check('a squeezed media card drops Previous and Next but keeps Play', 'Previous' not in shown and 'Next' not in shown and 'Pause' in shown, shown)
+    b.close()
+    # optional Backyard font from the extras folder (2026-12-14c): only Backyard asks for it, and a missing file is no error
+    for theme in ['yard', 'dark']:
+        b, pg, errs = page(p, {'ha_layout': {'theme': theme, 'cal': False}})
+        asked = []; pg.on('request', lambda r: asked.append(r.url) if 'lite-dash-extras/Blue_Custard' in r.url else None)
+        open_dashboard(pg); pg.wait_for_timeout(600)
+        family = pg.evaluate("function(){return getComputedStyle(document.body).fontFamily;}")
+        if theme == 'yard': check('Backyard asks for Blue Custard first, from the extras folder', family.startswith('"Blue Custard"') and len(asked) == 1, (family[:40], asked))
+        else: check('other themes never fetch the Backyard font', not asked, asked)
+        check('no script errors with the Backyard font missing (%s)' % theme, not errs, errs)
+        b.close()
+    # Glance media tile with a song (2026-12-11u): art behind the name, no controls, tap opens the pop-up
+    ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_layout': {'style': 'glance', 'cal': False}, 'ha_cards': {}}
+    b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(600)
+    tile = pg.locator('.tile.gl.mcard')
+    check('Glance media tile shows the cover art and no controls', tile.count() == 1 and tile.locator('.mca img').count() == 1 and tile.locator('button').count() == 0)
+    check('Glance media tile is a normal height', tile.bounding_box()['height'] > 90)
+    tile.click(); pg.wait_for_timeout(500)
+    check('tapping a Glance media tile opens the media pop-up', pg.locator('#mpl').is_visible())
+    check('no script errors with a Glance media tile', not errs, errs)
+    b.close()
+    # camera cards follow their rows (2026-12-11v): 1 row and 2 rows tall at any width; the whole picture unless Fill the frame
+    CAM = {"entity_id": "camera.front_door", "state": "idle", "attributes": {"friendly_name": "Front door camera", "entity_picture": "/api/camera_proxy/camera.front_door?token=x"}}
+    heights = {}
+    for size, fill in [('2x1', False), ('3x1', True), ('2x2', False)]:
+        ls = {'ha_defhid': '1', 'ha_hidden': {'camera.front_door': False, 'light.kitchen': False}, 'ha_layout': {'style': 'std', 'cal': False},
+              'ha_cards': {'camera.front_door': dict({'size': size}, **({'fill': True} if fill else {}))}}
+        b, pg, errs = page(p, ls, states=harness.mkstates() + [CAM]); open_dashboard(pg); pg.wait_for_timeout(800)
+        heights[size] = round(pg.locator('.tile.camt').bounding_box()['height'])
+        fit = pg.evaluate("function(){return getComputedStyle(document.querySelector('.tile.camt .cam img')).objectFit;}")
+        check('%s camera shows %s' % (size, 'a cropped picture' if fill else 'the whole picture'), fit == ('cover' if fill else 'contain'), fit)
+        check('no script errors with a %s camera' % size, not errs, errs)
+        b.close()
+    check('1-row cameras are the same height at 2 and 3 wide', heights['2x1'] == heights['3x1'], heights)
+    check('a 2-row camera is two rows tall', heights['2x2'] == heights['2x1'] * 2 + 10, heights)
+    # 3x2 spans 3 columns and 2 rows (2026-12-11w: .big later in the file used to win and make it 2 wide)
+    ls = {'ha_defhid': '1', 'ha_hidden': {'switch.coffee': False}, 'ha_layout': {'style': 'std', 'cal': False}, 'ha_cards': {'switch.coffee': {'size': '3x2'}}}
+    b, pg, errs = page(p, ls); open_dashboard(pg)
+    spans = pg.evaluate("function(){var t=document.querySelector('#grid .tile.big');var c=getComputedStyle(t);return [c.gridColumnStart,c.gridRowStart];}")
+    check('3x2 card spans 3 columns and 2 rows', spans == ['span 3', 'span 2'], spans)
+    b.close()
+    # What's new (2026-12-11w): after an update, not on a new device, never in the Backyard theme
+    for name, extra, expect in [('after an update', {'ha_seen_build': '2026-12-11t'}, True), ('on a new device', {'ha_seen_build': None}, False),
+                                ('in the Backyard theme', {'ha_seen_build': '2026-12-11t', 'ha_layout': {'style': 'std', 'cal': False, 'theme': 'yard'}}, False)]:
+        ls = {'ha_defhid': '1', 'ha_hidden': {'switch.coffee': False}, 'ha_layout': {'style': 'std', 'cal': False}}
+        ls.update(extra)
+        if extra.get('ha_seen_build', '') is None:
+            ls.pop('ha_seen_build'); ls.pop('ha_layout'); ls['ha_seen_build'] = ''
+        b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(400)
+        shown = pg.locator('#wn').is_visible()
+        check('What\'s new %s %s' % ('shows' if expect else 'stays hidden', name), shown == expect, shown)
+        if expect:
+            items = pg.locator('#wn_l li').count()
+            import re
+            builds = re.findall(r"\['(\d{4}-\d{2}-\d{2}[a-z])', '", open(harness.HTML_PATH if hasattr(harness, 'HTML_PATH') else 'lite-dash/ha-lite-dashboard.html', encoding='utf-8').read())
+            expected = len([x for x in builds if x > '2026-12-11t'])
+            check('What\'s new lists only builds newer than the last one seen', items == expected, (items, expected))
+            pg.locator('#wn_close').click()
+        check('no script errors with What\'s new %s' % name, not errs, errs)
+        b.close()
+    # move the queue (2026-12-11x): media bar Music Assistant players only, a busy one asks first, then transfer_queue
+    KITCHEN = {"entity_id": "media_player.kitchen", "state": "playing", "attributes": {"friendly_name": "Kitchen", "media_title": "Morning Mix", "supported_features": 152511}}
+    BEDROOM = {"entity_id": "media_player.bedroom", "state": "idle", "attributes": {"friendly_name": "Bedroom", "supported_features": 152511}}
+    ls = {'ha_defhid': '1', 'ha_hidden': {}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge', 'media_player.kitchen', 'media_player.bedroom', 'media_player.tv']}}
+    b, pg, errs = page(p, ls, states=harness.mkstates() + [KITCHEN, BEDROOM]); open_dashboard(pg)
+    pg.locator('#bub .bb[aria-label="Media"]').click(); pg.wait_for_timeout(800)
+    pg.locator('#mpl_tabs', has_text='Lounge').locator('text=Lounge speaker').first.click(); pg.wait_for_timeout(500)
+    check('Search and Move the queue are icon-only buttons', pg.locator('#mpl .mpx-more .btn.ico[aria-label="Search"] i.mdi-magnify').count() == 1 and pg.locator('#mpl .mpx-more .btn.ico i.mdi-transfer-right').count() == 1)
+    pg.locator('#mpl .mpx-more .btn.ico i.mdi-transfer-right').click(); pg.wait_for_timeout(300)
+    names = pg.locator('#mvq_l .mvqp span').all_inner_texts()
+    check('move list shows the other Music Assistant players only', sorted(names) == ['Bedroom', 'Kitchen'], names)
+    harness.calls.clear(); pg.locator('#mvq_l .mvqp', has_text='Kitchen').click(); pg.wait_for_timeout(300)
+    check('a busy player asks first', pg.locator('#mvq_c').is_visible() and 'already rocking to' in pg.locator('#mvq_q').inner_text() and not harness.calls, pg.locator('#mvq_q').inner_text())
+    pg.locator('#mvq_no').click(); pg.locator('#mvq_l .mvqp', has_text='Bedroom').click(); pg.wait_for_timeout(600)
+    moved = [c for c in harness.calls if c[0] == 'music_assistant/transfer_queue']
+    check('an idle player gets the queue straight away', len(moved) == 1 and '"entity_id": "media_player.bedroom"' in moved[0][1].replace('":"', '": "') and 'media_player.lounge' in moved[0][1], harness.calls)
+    check('the move pop-up closes and the media pop-up shows the new player', not pg.locator('#mvq').is_visible() and 'Bedroom' in pg.locator('#mpl_tabs').inner_text())
+    check('no script errors when moving the queue', not errs, errs)
+    b.close()
     # editing on the dashboard itself (2026-12-11i): real cards with x and pencil, no Hidden cards, choices for grouped cards
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False, 'light.bedroom': False, 'switch.coffee': False, 'lock.front': False, 'cover.blinds': False, 'scene.movie': False},
           'ha_groups': ['Box', 'Tiles'], 'ha_gcfg': {'Tiles': {'mode': 'tile'}}, 'ha_stacks': ['s1'], 'ha_scfg': {'s1': {'name': 'Side'}}, 'ha_layout': {'style': 'std', 'cal': False},
@@ -337,18 +465,20 @@ with sync_playwright() as p:
     b, pg, errs = page(p, ls); open_dashboard(pg)
     check('Settings is not beside the menu outside Edit', not pg.locator('#setbtn').is_visible())
     pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(400)
-    check('Edit shows Settings beside Done', pg.locator('#setbtn').is_visible() and pg.locator('#done').is_visible())
+    check('Edit shows a cog beside Done in place of the menu', pg.locator('#setbtn').is_visible() and pg.locator('#setbtn i.mdi-cog').count() == 1 and pg.locator('#done').is_visible() and not pg.locator('#menu').is_visible())
     check('Edit shows only the hint line above the cards', pg.locator('#editbar select, #editbar details, #editbar button').count() == 0 and pg.locator('#editbar p').count() == 1)
     pg.locator('#setbtn').click(); pg.wait_for_timeout(300)
     check('Settings opens on Connection the first time', pg.locator('#cfg').is_visible() and pg.locator('#cfgp_conn').is_visible() and pg.locator('#cfg_tabs .tab.sel').text_content() == 'Connection')
     pg.locator('#cfg_tabs [data-tab=look]').click(); pg.wait_for_timeout(200)
-    check('the Look tab shows the Look settings only', pg.locator('#l_theme').is_visible() and not pg.locator('#url').is_visible() and not pg.locator('#save').is_visible())
+    check('the Look tab shows the Look settings only', pg.locator('#l_theme').is_visible() and not pg.locator('#url').is_visible() and pg.locator('#cfg_done').text_content() == 'Done' and not pg.locator('#cancel').is_visible())
     pg.locator('#l_theme').select_option('light'); pg.wait_for_timeout(300)
     check('a Look change applies at once', 'light' in (pg.evaluate('document.documentElement.className') or '') and json.loads(pg.evaluate("localStorage.getItem('ha_layout')")).get('theme') == 'light')
     pg.locator('#cfg_tabs [data-tab=dim]').click(); pg.wait_for_timeout(200)
     check('Night dimming tab shows its settings', pg.locator('#l_dim').is_visible() and not pg.locator('#l_theme').is_visible())
     pg.locator('#cfg_done').click(); pg.wait_for_timeout(200)
-    pg.locator('#done').click(); pg.locator('#menu').click(); pg.locator('#gear').click(); pg.wait_for_timeout(300)
+    pg.locator('#done').click()
+    check('the menu is back after Done', pg.locator('#menu').is_visible() and not pg.locator('#setbtn').is_visible())
+    pg.locator('#menu').click(); pg.locator('#gear').click(); pg.wait_for_timeout(300)
     check('Settings reopens on the tab used last', pg.locator('#cfg_tabs .tab.sel').text_content() == 'Night dimming' and pg.locator('#cfgp_dim').is_visible())
     check('no script errors in the settings pop-up', not errs, errs)
     b.close()
@@ -391,13 +521,22 @@ with sync_playwright() as p:
     b, pg, errs = page(p, {'ha_defhid': '1'}); open_dashboard(pg)
     pg.evaluate("document.getElementById('gear').click()"); pg.wait_for_timeout(300)
     check('saved token is hidden behind "Token saved"', pg.locator('#tokline').is_visible() and not pg.locator('#tok').is_visible() and 'ends' in pg.locator('#toksaved').text_content())
-    pg.locator('#save').click(); pg.wait_for_timeout(300)
-    check('Save without a new token keeps the stored one', pg.evaluate("localStorage.getItem('ha_token')") == 'x')
+    check('Settings button says Done with no edits, and no Cancel', pg.locator('#cfg_done').text_content() == 'Done' and not pg.locator('#cancel').is_visible())
+    pg.locator('#url').fill('http://example.invalid:8123'); pg.wait_for_timeout(100)
+    check('editing the address turns Done into Save and shows Cancel', pg.locator('#cfg_done').text_content() == 'Save' and pg.locator('#cancel').is_visible())
+    pg.locator('#cancel').click(); pg.wait_for_timeout(200)
+    check('Cancel closes without saving the address', not pg.locator('#cfg').is_visible() and pg.evaluate("localStorage.getItem('ha_url')") != 'http://example.invalid:8123')
+    pg.evaluate("document.getElementById('gear').click()"); pg.wait_for_timeout(300)
+    check('reopening after Cancel shows the saved address and Done', pg.locator('#url').input_value() != 'http://example.invalid:8123' and pg.locator('#cfg_done').text_content() == 'Done')
+    pg.locator('#cfg_done').click(); pg.wait_for_timeout(300)
+    check('Done without a new token keeps the stored one', pg.evaluate("localStorage.getItem('ha_token')") == 'x' and not pg.locator('#cfg').is_visible())
     pg.evaluate("document.getElementById('gear').click()"); pg.wait_for_timeout(300)
     pg.locator('#tokreplace').click()
     check('Replace token shows an empty field', pg.locator('#tok').is_visible() and pg.locator('#tok').input_value() == '' and not pg.locator('#tokline').is_visible())
-    pg.locator('#tok').fill('newtoken1234'); pg.locator('#save').click(); pg.wait_for_timeout(300)
-    check('Save stores a pasted token', pg.evaluate("localStorage.getItem('ha_token')") == 'newtoken1234')
+    pg.locator('#tok').fill('newtoken1234'); pg.locator('#cfg_tabs [data-tab=look]').click(); pg.wait_for_timeout(100)
+    check('Save stays on another tab', pg.locator('#cfg_done').text_content() == 'Save')
+    pg.locator('#cfg_done').click(); pg.wait_for_timeout(300)
+    check('Save from the Look tab stores a pasted token', pg.evaluate("localStorage.getItem('ha_token')") == 'newtoken1234')
     pg.evaluate("document.getElementById('gear').click()"); pg.wait_for_timeout(300)
     check('the new token shows only its last four characters', pg.locator('#toksaved').text_content().endswith('1234)') and pg.locator('#tok').input_value() == '')
     check('no script errors in Connection settings', not errs, errs)

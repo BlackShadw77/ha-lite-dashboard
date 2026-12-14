@@ -49,6 +49,18 @@ def _cover_png():
         im.save(p)
     return open(p, 'rb').read()
 
+MASS_PLAYERS = ['media_player.lounge', 'media_player.kitchen', 'media_player.bedroom']   # the mock's Music Assistant players (kitchen and bedroom only when a test adds them)
+
+def _cam_png():
+    """A stand-in 16:9 camera picture: a path to a door, with a frame so cropping and black bars are easy to see."""
+    p = os.path.join(HERE, '_cam.png')
+    if not os.path.exists(p):
+        im = Image.new('RGB', (640, 360), (110, 140, 110)); d = ImageDraw.Draw(im)
+        d.rectangle((0, 0, 639, 359), outline=(240, 240, 240), width=8); d.rectangle((270, 90, 370, 300), fill=(120, 80, 50))
+        d.polygon([(250, 359), (390, 359), (360, 300), (280, 300)], fill=(190, 180, 160))
+        im.save(p)
+    return open(p, 'rb').read()
+
 def _map_png():
     p = os.path.join(HERE, '_map.png')
     if not os.path.exists(p):
@@ -129,6 +141,7 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
     if seed and ls is not None:
         ls = dict(ls)
         ls.setdefault('ha_xmas', {'on': 9999, 'off': 9999})   # the yearly Christmas question would cover the page in December/January
+        ls.setdefault('ha_seen_build', '9999')               # the What's new pop-up would cover the page after each build
         init = "if(!localStorage.getItem('ha_url')){localStorage.setItem('ha_url',location.origin);localStorage.setItem('ha_token','x');" + ''.join(
             "localStorage.setItem(%s,%s);" % (json.dumps(k), json.dumps(v if isinstance(v, str) else json.dumps(v))) for k, v in ls.items()) + "}"
         pg.add_init_script(init)
@@ -142,6 +155,7 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
         elif u.endswith('/api/calendars'): route.fulfill(status=200, content_type='application/json', body=json.dumps([{"entity_id": "calendar.family", "name": "Family"}]))
         elif '/api/template' in u: route.fulfill(status=401, body='{"message": "Unauthorized"}')   # admin only in real HA
         elif '/api/media_player_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_cover_png())
+        elif '/api/camera_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_cam_png())
         elif '/api/image_proxy' in u: route.fulfill(status=200, content_type='image/png', body=_map_png())
         else:
             ex = EXTRA(u, r.post_data) if (EXTRA and '/api/services/' in u) else None
@@ -181,7 +195,7 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
                 if err:
                     ws.send(json.dumps({"id": j['id'], "type": "result", "success": False, "error": {"code": "template_error", "message": err}})); return
                 txt = AREAS_NAMES_ONLY if 'area_name' in j['template'] else ''
-                if "config_entry_id('media_player.lounge')" in j['template']: txt = 'mass_entry_1'   # the Lounge speaker is a Music Assistant player
+                if any("config_entry_id('%s')" % e in j['template'] for e in MASS_PLAYERS): txt = 'mass_entry_1'   # Music Assistant players
                 ws.send(json.dumps({"id": j['id'], "type": "result", "success": True, "result": None}))
                 ws.send(json.dumps({"id": j['id'], "type": "event", "event": {"result": txt, "listeners": {}}}))
         ws.on_message(on_message)
