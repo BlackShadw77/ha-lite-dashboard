@@ -94,6 +94,13 @@ button.tab{border:0;-webkit-appearance:none;font-family:inherit}
 #xask{z-index:11}
 #cfg .ch{margin-bottom:12px}
 .cfgpane{display:none}
+/* Settings on a portrait tablet: the tabs run down the left side instead of across the top */
+@media (orientation:portrait) and (min-width:600px){
+  #cfg .box{position:relative;padding-left:170px;min-height:300px}
+  #cfg_tabs{position:absolute;left:14px;width:140px;white-space:normal;overflow:visible;-webkit-align-self:flex-start;align-self:flex-start}   /* no top: starts at the box's own top padding (Parchment's is taller) */
+  #cfg_tabs .tab{display:block;width:100%;margin:0 0 8px;text-align:left}
+  #cfg .ch{-webkit-box-pack:end;-webkit-justify-content:flex-end;justify-content:flex-end}
+}
 .cfgpane.sel{display:block}
 #cfgp_conn h2{margin-top:4px}
 #setbtn{margin-left:8px;padding:8px 11px;font-size:22px;line-height:1}     /* the cog that replaces the menu while editing */
@@ -271,7 +278,7 @@ html.xmas .xmc{display:block;color:#c8102e}
 #bub .xflip .lbl{display:block;font-size:11px;line-height:13px;color:#8b6b70;padding:0 4px 8px}
 /* Backyard (kids) theme: sunny sky, bunting, chunky rounded cards, bigger touch targets. Builds on Light. Toy box colours come in 11p. */
 html.yard{--bg:#bfe6fb;--panel:#fffaf0;--panel2:#e2f1fb;--text:#1d3f5e;--muted:#587a96;--on:#ffa53a;--ink:#3a1d00;--bad:#e0413a;--yline:#1d4f80;--yshade:rgba(29,79,128,.25)}
-html.yard body{min-height:100vh;font-family:"Arial Rounded MT Bold","Chalkboard SE",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='420'><g fill='%23ffffff' fill-opacity='.7'><ellipse cx='90' cy='90' rx='48' ry='20'/><ellipse cx='122' cy='76' rx='30' ry='22'/><ellipse cx='400' cy='240' rx='56' ry='22'/><ellipse cx='432' cy='224' rx='32' ry='24'/><ellipse cx='210' cy='360' rx='40' ry='16'/></g></svg>") repeat,var(--bg)}
+html.yard body{min-height:100vh;font-family:"Blue Custard","Arial Rounded MT Bold","Chalkboard SE",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='420'><g fill='%23ffffff' fill-opacity='.7'><ellipse cx='90' cy='90' rx='48' ry='20'/><ellipse cx='122' cy='76' rx='30' ry='22'/><ellipse cx='400' cy='240' rx='56' ry='22'/><ellipse cx='432' cy='224' rx='32' ry='24'/><ellipse cx='210' cy='360' rx='40' ry='16'/></g></svg>") repeat,var(--bg)}
 html.yard button,html.yard input,html.yard select,html.yard textarea{font-family:inherit}
 html.yard header{padding-top:46px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='52'><path d='M0 4 Q140 36 280 4' fill='none' stroke='%237a5230' stroke-width='2'/><path d='M14.0 7.0 L44.0 12.5 L29.0 35.8 Z' fill='%23f28b2c'/><path d='M58.0 14.5 L88.0 17.8 L73.0 42.2 Z' fill='%232a8fd6'/><path d='M102.0 18.8 L132.0 19.9 L117.0 45.4 Z' fill='%233e9a4e'/><path d='M146.0 20.0 L176.0 18.9 L161.0 45.5 Z' fill='%23e8508a'/><path d='M190.0 18.0 L220.0 14.8 L205.0 42.4 Z' fill='%23f5c518'/><path d='M234.0 12.8 L264.0 7.4 L249.0 36.1 Z' fill='%237a52c7'/></svg>") repeat-x left top}
 html.yard .clock{font-weight:400;letter-spacing:0;color:var(--yline)}
@@ -417,7 +424,12 @@ html.sf .gh{font-style:normal}
 .mc1 .mcc .rb{width:34px;height:34px;border-radius:17px;font-size:18px;margin:0 0 0 6px;background:rgba(0,0,0,.55);color:#fff}
 .mc1 .mcc .rb.pri{background:rgba(0,0,0,.55);color:#fff}
 .mcw .mcbody,.mcb .mctop{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-.mcw .mca{width:92px;height:92px;border-radius:10px;font-size:40px;line-height:92px;margin-right:12px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
+.mcw .mca{width:calc(var(--rowh,96px) - 24px);height:calc(var(--rowh,96px) - 24px);border-radius:10px;font-size:34px;line-height:calc(var(--rowh,96px) - 24px);margin-right:12px;-webkit-box-flex:0;-webkit-flex:none;flex:none}   /* art as tall as the row */
+.tile.mcw{min-height:var(--rowh,96px)}
+.mcw .mcc{margin-top:4px}
+.mcw .mcc .rb{width:32px;height:32px;border-radius:16px;font-size:17px;margin-right:6px}
+.mcard .mcc{overflow:hidden}        /* never spill off the card; mediaCardsFitControls drops Previous / Next when they don't fit */
+.mcard .mcc.tight .rb.mskip{display:none}
 .mcw .mci,.mcb .mci{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
 .mcb .mca{width:120px;height:120px;border-radius:12px;font-size:50px;line-height:120px;margin-right:14px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
 .mcb .mct{font-size:1.15em;white-space:normal;max-height:2.5em}
@@ -500,7 +512,9 @@ html.light .segs span:not(.a){background:rgba(0,0,0,.15)}   /* off dashes on whi
 .cli span{color:var(--muted)}
 #cln_hw{margin-bottom:10px}
 #mb,#sl,#vc,#vm,#td,#mpl,#mq{z-index:10}
-#vm_i{display:block;max-width:100%;max-height:calc(100vh - 150px);min-height:120px;margin:0 auto;border-radius:10px;background:var(--panel2)}   /* the whole map fits the screen */
+#vm_i{display:block;max-width:100%;max-height:calc(100vh - 140px);min-height:120px;margin:0 auto;border-radius:10px;background:var(--panel2)}   /* the whole map fits the screen */
+#vm .box.wide{margin-top:10px;margin-bottom:10px}   /* small margins so the pop-up fits without scrolling */
+#vm_m:empty{display:none}
 /* media bar, bubbles, to-do and queue pop-ups */
 #bub{position:fixed;z-index:7;bottom:calc(14px + constant(safe-area-inset-bottom));bottom:calc(14px + env(safe-area-inset-bottom));display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
 #bub.r{right:14px;-webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end}
@@ -808,7 +822,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 <div id="empty" style="display:none"></div>
 
 <div id="cfg" class="modal"><div class="box wide">
-  <div class="ch"><div id="cfg_tabs" class="mpx-tabs"><button class="tab" data-tab="conn">Connection</button><button class="tab" data-tab="look">Look</button><button class="tab" data-tab="cam">Cameras</button><button class="tab" data-tab="dim">Night dimming</button><button class="tab" data-tab="bk">Backup</button></div><button class="btn go" id="cfg_done">Done</button></div>
+  <div class="ch"><div id="cfg_tabs" class="mpx-tabs"><button class="tab" data-tab="conn">Connection</button><button class="tab" data-tab="look">Look</button><button class="tab" data-tab="cam">Cameras</button><button class="tab" data-tab="dim">Night dimming</button><button class="tab" data-tab="bk">Backup</button></div><button class="btn" id="cancel" style="display:none">Cancel</button><button class="btn go" id="cfg_done">Done</button></div>
   <div class="cfgpane" id="cfgp_conn">
   <a id="gh2" target="_blank" rel="noopener" style="display:none">Update available on GitHub &rarr;</a>
   <div id="ghinst" style="display:none"><button class="btn" id="ghinst_btn" style="margin-left:0"></button><span id="ghinst_msg"></span></div>
@@ -824,7 +838,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <select id="updch"><option value="stable">Stable</option><option value="beta">Beta (testing builds)</option></select>
   <p id="ghline"><a href="#" id="ghcheck">Check now</a><span id="ghstat"></span></p>
   <p id="ghfail" style="display:none"></p>
-  <div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn go" id="save">Save</button></div>
   </div>
   <div class="cfgpane" id="cfgp_look">
     <div class="lay">
@@ -1161,11 +1174,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-14a';
+  var BUILD = '2026-12-14d';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-14d', 'Settings has one button at the top: Done, which turns into Save (with Cancel) when you change the connection.'],
+    ['2026-12-14c', 'Backyard can use the Blue Custard font: see the README for where to put it.'],
+    ['2026-12-14b', 'Media cards fit better: small ones lose the Search button (it\u2019s in the player pop-up), and buttons never run off a card. On a tablet held upright, Settings tabs sit down the side. The vacuum map fits without scrolling.'],
     ['2026-12-14a', 'In Edit, a cog opens Settings straight away (it takes the menu\u2019s place). Search and Move the queue in the player pop-up are now icon buttons.'],
     ['2026-12-11x', 'Move what\u2019s playing to another Music Assistant speaker: tap the speakers button in the player pop-up.'],
     ['2026-12-11w', '3\u00D72 cards are 3 columns wide again. And this pop-up, which lists what changed after each update (also under Settings > Connection).'],
@@ -1190,8 +1206,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     updateRepo:     'BlackShadw77/ha-lite-dashboard',
     // Home Assistant's icons are Material Design Icons. This loads them as a font.
     // To work offline, self-host the @mdi/font package and use e.g. '/local/mdi/css/materialdesignicons.min.css'
-    mdiCss:         'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css'
+    mdiCss:         'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css',
+    // Optional files you add by hand (e.g. the Backyard font). The folder sits beside lite-dash, so updates never touch it.
+    // Only fonts, pictures and sounds are loaded from it, never scripts. Files there open without a login: nothing private.
+    extrasPath:     '../lite-dash-extras/'
   };
+  var BACKYARD_FONT_FILE = 'Blue_Custard_v1.01.otf';   // optional; if it isn't in the extras folder, Backyard uses the next font in its list
   var S = { stacks: [], scfg: {}, cam: {}, live: null, gcfg: {}, curCols: 1, inGroup: false, cals: [], evMain: null, evMonth: {}, calHidden: {}, calInit: false, calDay: '', lastMin: '', mY: 0, mM: 0, mSel: null, groups: [], cards: {}, order: {}, layout: defLayout(), editId: null, dt: null, cols: 1, edit: false, local: {}, shownIds: [], q: '', url: '', token: '', states: {}, pages: [], pageIndex: 0, busy: false, timer: null, drag: false };
 
   // domain -> label, icon, how a tap behaves
@@ -1712,6 +1732,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (S.grp && !S.drag) { renderGrp(); }
     em.textContent = list.length ? '' : (S.edit ? 'Nothing on this page yet. Tap + Add for cards.' : 'Nothing on this page yet. Tap Edit to add cards. (Check Settings if no cards can be found.)');
     if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); }
+    mediaCardsFitControls();
+  }
+  // a media card whose round buttons don't fit its width drops Previous and Next, so Play stays on the card.
+  // Runs once per redraw and only reads widths when a media card with controls is on the page.
+  function mediaCardsFitControls() {
+    var rows = document.querySelectorAll('#grid .mcard .mcc'), i;
+    for (i = 0; i < rows.length; i++) {
+      rows[i].className = 'mcc';
+      if (rows[i].scrollWidth > rows[i].clientWidth + 1) { rows[i].className = 'mcc tight'; }
+    }
   }
 
   function setEdit(on) {
@@ -2811,15 +2841,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var who = a.media_artist || a.media_series_title;
     if (who) { info.appendChild(el('div', 'mcr', who)); }
     var where = [nameOf(s), layout === 'big' ? (a.app_name || a.source) : '', s.state === 'paused' ? 'Paused' : ''];   // which player: there may be several
-    info.appendChild(el('div', 'mcs', where.filter(function (x) { return x; }).join(' \u00B7 ')));
+    if (layout !== 'wide') { info.appendChild(el('div', 'mcs', where.filter(function (x) { return x; }).join(' \u00B7 '))); }   // 2x1: no room beside art that fits the row
     if (layout !== 'one' && has(MP.prev)) { ctl.appendChild(mpBtn('skip-previous', '\u23EE', 'Previous', function () { svc('media_previous_track'); })); }
     if (playing && has(MP.pause)) { button = mpBtn('pause', '\u23F8', 'Pause', function () { svc('media_pause'); }); }
     else if (!playing && has(MP.play)) { button = mpBtn('play', '\u25B6', 'Play', function () { svc('media_play'); }); }
     if (button) { button.className = 'pri'; ctl.appendChild(button); }
     if (layout !== 'one' && has(MP.next)) { ctl.appendChild(mpBtn('skip-next', '\u23ED', 'Next', function () { svc('media_next_track'); })); }
-    var search = mediaSearchButton(s, true);
+    var search = layout === 'big' ? mediaSearchButton(s, true) : null;   // 1x1 and 2x1 have no room for it; the media pop-up has Search
     if (search) { ctl.appendChild(search); }
-    [].forEach.call(ctl.childNodes, function (b) { b.className = 'rb' + (b.className === 'pri' ? ' pri' : ''); });
+    [].forEach.call(ctl.childNodes, function (b) { b.className = 'rb' + (b.className === 'pri' ? ' pri' : (b.title === 'Previous' || b.title === 'Next' ? ' mskip' : '')); });
     if (layout === 'one') { t.appendChild(art); t.appendChild(info); if (!noControls) { t.appendChild(ctl); } }
     else if (layout === 'wide') { var body = el('div', 'mcbody'); info.appendChild(ctl); body.appendChild(art); body.appendChild(info); t.appendChild(body); }
     else {
@@ -4963,6 +4993,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     else { n.textContent = str; }
     return n;
   }
+  // declares the optional Backyard font; the browser only fetches the file when Backyard is showing
+  function addExtrasFonts() {
+    if (!CONFIG.extrasPath) { return; }
+    var style = document.createElement('style');
+    style.textContent = '@font-face{font-family:"Blue Custard";src:url("' + CONFIG.extrasPath + BACKYARD_FONT_FILE + '") format("opentype");font-display:swap}';
+    document.head.appendChild(style);
+  }
   function loadMdi() {
     if (!CONFIG.mdiCss) { S.mdiOk = false; return; }
     var l = document.createElement('link');
@@ -5586,8 +5623,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 
   /* ---------- settings ---------- */
   /* ---------- the settings pop-up: tabs for Connection, Look, Cameras, Night dimming and Backup ----------
-     Opens on the tab used last (Connection the first time, and while there is no token). Only Connection has
-     Cancel / Save; the other tabs save each change straight away, as the Edit sections did. */
+     Opens on the tab used last (Connection the first time, and while there is no token). The other tabs save each
+     change straight away. One button at the top right says Done, and Save (with Cancel beside it) once the address
+     or token has been edited or there is no connection yet; Save works from any tab. */
   var CFG_TABS = ['conn', 'look', 'cam', 'dim', 'bk'];
   function cfgTab(name) {
     S.cfgTab = name;
@@ -5597,6 +5635,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function openCfg(tab) {
     $('url').value = S.url; showTokenField(!S.token); $('updch').value = updateChannel(); $('cfg').style.display = 'block';
+    updateCfgButton();
     fillDimEnt();
     cfgTab(tab || (S.token ? (S.cfgTab || 'conn') : 'conn'));
     showGh();
@@ -5610,6 +5649,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('toksaved').textContent = 'Token saved (ends \u2026' + S.token.slice(-4) + ')';
   }
   function replaceToken() { showTokenField(true); $('tok').focus(); }
+  function cfgConnectionEdited() {
+    var typedUrl = $('url').value.replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
+    return typedUrl !== S.url || $('tok').value.replace(/\s+/g, '') !== '';
+  }
+  // Done, or Save + Cancel while the address or token has an unsaved edit (Save straight away on a device with no token)
+  function updateCfgButton() {
+    var edited = cfgConnectionEdited();
+    $('cfg_done').textContent = edited || !S.token ? 'Save' : 'Done';
+    $('cancel').style.display = edited ? '' : 'none';
+  }
+  function cfgDoneOrSave() { if (cfgConnectionEdited() || !S.token) { saveCfg(); } else { closeCfg(); } }
   function closeCfg() { $('cfg').style.display = 'none'; }
   function saveCfg() {
     S.url = $('url').value.replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
@@ -5728,10 +5778,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('wn_close').addEventListener('click', function () { $('wn').style.display = 'none'; });
   $('gear').addEventListener('click', function () { $('mnu').className = ''; openCfg(); });
   $('setbtn').addEventListener('click', function () { openCfg(); });
-  $('cfg_done').addEventListener('click', closeCfg);
+  $('cfg_done').addEventListener('click', cfgDoneOrSave);
+  $('url').addEventListener('input', updateCfgButton);
+  $('tok').addEventListener('input', updateCfgButton);
   [].forEach.call($('cfg_tabs').children, function (b) { b.addEventListener('click', function () { cfgTab(b.getAttribute('data-tab')); }); });
   $('cancel').addEventListener('click', closeCfg);
-  $('save').addEventListener('click', saveCfg);
   $('tokreplace').addEventListener('click', replaceToken);
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
@@ -5981,6 +6032,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.drag) { render(); } if (S.layout.calmode === 'head') { renderCal(); } else if ($('cal').style.display === 'block') { fitWeekForecast(); } }, 250); });
   $('c_icon').addEventListener('input', function () { iconSearch('c_icon', 'ic_res'); });
   $('c_icon2').addEventListener('input', function () { iconSearch('c_icon2', 'ic_res2'); });
+  addExtrasFonts();
   loadMdi();
   applyLayout();
   $('dim').addEventListener('touchstart', dimWakeUp, false);
