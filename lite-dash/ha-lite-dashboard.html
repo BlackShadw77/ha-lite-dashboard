@@ -94,6 +94,13 @@ button.tab{border:0;-webkit-appearance:none;font-family:inherit}
 #xask{z-index:11}
 #cfg .ch{margin-bottom:12px}
 .cfgpane{display:none}
+/* Settings on a portrait tablet: the tabs run down the left side instead of across the top */
+@media (orientation:portrait) and (min-width:600px){
+  #cfg .box{position:relative;padding-left:170px;min-height:300px}
+  #cfg_tabs{position:absolute;left:14px;width:140px;white-space:normal;overflow:visible;-webkit-align-self:flex-start;align-self:flex-start}   /* no top: starts at the box's own top padding (Parchment's is taller) */
+  #cfg_tabs .tab{display:block;width:100%;margin:0 0 8px;text-align:left}
+  #cfg .ch{-webkit-box-pack:end;-webkit-justify-content:flex-end;justify-content:flex-end}
+}
 .cfgpane.sel{display:block}
 #cfgp_conn h2{margin-top:4px}
 #setbtn{margin-left:8px;padding:8px 11px;font-size:22px;line-height:1}     /* the cog that replaces the menu while editing */
@@ -417,7 +424,12 @@ html.sf .gh{font-style:normal}
 .mc1 .mcc .rb{width:34px;height:34px;border-radius:17px;font-size:18px;margin:0 0 0 6px;background:rgba(0,0,0,.55);color:#fff}
 .mc1 .mcc .rb.pri{background:rgba(0,0,0,.55);color:#fff}
 .mcw .mcbody,.mcb .mctop{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-.mcw .mca{width:92px;height:92px;border-radius:10px;font-size:40px;line-height:92px;margin-right:12px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
+.mcw .mca{width:calc(var(--rowh,96px) - 24px);height:calc(var(--rowh,96px) - 24px);border-radius:10px;font-size:34px;line-height:calc(var(--rowh,96px) - 24px);margin-right:12px;-webkit-box-flex:0;-webkit-flex:none;flex:none}   /* art as tall as the row */
+.tile.mcw{min-height:var(--rowh,96px)}
+.mcw .mcc{margin-top:4px}
+.mcw .mcc .rb{width:32px;height:32px;border-radius:16px;font-size:17px;margin-right:6px}
+.mcard .mcc{overflow:hidden}        /* never spill off the card; mediaCardsFitControls drops Previous / Next when they don't fit */
+.mcard .mcc.tight .rb.mskip{display:none}
 .mcw .mci,.mcb .mci{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
 .mcb .mca{width:120px;height:120px;border-radius:12px;font-size:50px;line-height:120px;margin-right:14px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
 .mcb .mct{font-size:1.15em;white-space:normal;max-height:2.5em}
@@ -500,7 +512,9 @@ html.light .segs span:not(.a){background:rgba(0,0,0,.15)}   /* off dashes on whi
 .cli span{color:var(--muted)}
 #cln_hw{margin-bottom:10px}
 #mb,#sl,#vc,#vm,#td,#mpl,#mq{z-index:10}
-#vm_i{display:block;max-width:100%;max-height:calc(100vh - 150px);min-height:120px;margin:0 auto;border-radius:10px;background:var(--panel2)}   /* the whole map fits the screen */
+#vm_i{display:block;max-width:100%;max-height:calc(100vh - 140px);min-height:120px;margin:0 auto;border-radius:10px;background:var(--panel2)}   /* the whole map fits the screen */
+#vm .box.wide{margin-top:10px;margin-bottom:10px}   /* small margins so the pop-up fits without scrolling */
+#vm_m:empty{display:none}
 /* media bar, bubbles, to-do and queue pop-ups */
 #bub{position:fixed;z-index:7;bottom:calc(14px + constant(safe-area-inset-bottom));bottom:calc(14px + env(safe-area-inset-bottom));display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
 #bub.r{right:14px;-webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end}
@@ -1161,11 +1175,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-14a';
+  var BUILD = '2026-12-14b';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-14b', 'Media cards fit better: small ones lose the Search button (it\u2019s in the player pop-up), and buttons never run off a card. On a tablet held upright, Settings tabs sit down the side. The vacuum map fits without scrolling.'],
     ['2026-12-14a', 'In Edit, a cog opens Settings straight away (it takes the menu\u2019s place). Search and Move the queue in the player pop-up are now icon buttons.'],
     ['2026-12-11x', 'Move what\u2019s playing to another Music Assistant speaker: tap the speakers button in the player pop-up.'],
     ['2026-12-11w', '3\u00D72 cards are 3 columns wide again. And this pop-up, which lists what changed after each update (also under Settings > Connection).'],
@@ -1712,6 +1727,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (S.grp && !S.drag) { renderGrp(); }
     em.textContent = list.length ? '' : (S.edit ? 'Nothing on this page yet. Tap + Add for cards.' : 'Nothing on this page yet. Tap Edit to add cards. (Check Settings if no cards can be found.)');
     if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); }
+    mediaCardsFitControls();
+  }
+  // a media card whose round buttons don't fit its width drops Previous and Next, so Play stays on the card.
+  // Runs once per redraw and only reads widths when a media card with controls is on the page.
+  function mediaCardsFitControls() {
+    var rows = document.querySelectorAll('#grid .mcard .mcc'), i;
+    for (i = 0; i < rows.length; i++) {
+      rows[i].className = 'mcc';
+      if (rows[i].scrollWidth > rows[i].clientWidth + 1) { rows[i].className = 'mcc tight'; }
+    }
   }
 
   function setEdit(on) {
@@ -2811,15 +2836,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var who = a.media_artist || a.media_series_title;
     if (who) { info.appendChild(el('div', 'mcr', who)); }
     var where = [nameOf(s), layout === 'big' ? (a.app_name || a.source) : '', s.state === 'paused' ? 'Paused' : ''];   // which player: there may be several
-    info.appendChild(el('div', 'mcs', where.filter(function (x) { return x; }).join(' \u00B7 ')));
+    if (layout !== 'wide') { info.appendChild(el('div', 'mcs', where.filter(function (x) { return x; }).join(' \u00B7 '))); }   // 2x1: no room beside art that fits the row
     if (layout !== 'one' && has(MP.prev)) { ctl.appendChild(mpBtn('skip-previous', '\u23EE', 'Previous', function () { svc('media_previous_track'); })); }
     if (playing && has(MP.pause)) { button = mpBtn('pause', '\u23F8', 'Pause', function () { svc('media_pause'); }); }
     else if (!playing && has(MP.play)) { button = mpBtn('play', '\u25B6', 'Play', function () { svc('media_play'); }); }
     if (button) { button.className = 'pri'; ctl.appendChild(button); }
     if (layout !== 'one' && has(MP.next)) { ctl.appendChild(mpBtn('skip-next', '\u23ED', 'Next', function () { svc('media_next_track'); })); }
-    var search = mediaSearchButton(s, true);
+    var search = layout === 'big' ? mediaSearchButton(s, true) : null;   // 1x1 and 2x1 have no room for it; the media pop-up has Search
     if (search) { ctl.appendChild(search); }
-    [].forEach.call(ctl.childNodes, function (b) { b.className = 'rb' + (b.className === 'pri' ? ' pri' : ''); });
+    [].forEach.call(ctl.childNodes, function (b) { b.className = 'rb' + (b.className === 'pri' ? ' pri' : (b.title === 'Previous' || b.title === 'Next' ? ' mskip' : '')); });
     if (layout === 'one') { t.appendChild(art); t.appendChild(info); if (!noControls) { t.appendChild(ctl); } }
     else if (layout === 'wide') { var body = el('div', 'mcbody'); info.appendChild(ctl); body.appendChild(art); body.appendChild(info); t.appendChild(body); }
     else {

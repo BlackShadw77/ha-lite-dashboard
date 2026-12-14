@@ -109,9 +109,9 @@ with sync_playwright() as p:
     check('no script errors with saved layouts', not errs, errs)
     b.close()
     # media player controls survive (a duplicate top-level name once removed them)
-    ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': False}}
+    ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_cards': {'media_player.lounge': {'size': '2x1'}}, 'ha_layout': {'style': 'std', 'cal': False}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
-    check('media player card has transport buttons', pg.locator('.tile:has-text("Lounge speaker") button').count() >= 2, pg.locator('.tile button').count())
+    check('media player card has transport buttons', pg.locator('.tile.mcard button').count() >= 3, pg.locator('.tile button').count())
     b.close()
     # media pop-up: opened from the bubble, cover art, progress, shuffle and repeat
     harness.calls.clear()
@@ -279,7 +279,7 @@ with sync_playwright() as p:
         b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(600)
         card = pg.locator('.tile.mcard')
         check('%s media card uses the %s layout with cover art' % (size, layout), card.count() == 1 and layout in card.get_attribute('class') and card.locator('.mca img').count() == 1)
-        check('%s media card has a search button' % size, card.locator('.rb[title="Search"]').count() == 1)
+        check('%s media card has %s search button' % (size, 'a' if size == '2x2' else 'no'), card.locator('.rb[title="Search"]').count() == (1 if size == '2x2' else 0))
         if size == '2x2': check('2x2 media card has a volume slider', card.locator('input[type=range]').count() == 1)
         if size == '2x2': check('2x2 media card has a progress bar', card.locator('.mcp .mpx-fill').count() == 1)
         if size == '1x1':
@@ -288,6 +288,13 @@ with sync_playwright() as p:
             check('tapping a media card opens the media pop-up on it', pg.locator('#mpl').is_visible() and 'Golden Hour' in pg.locator('#mpl').inner_text())
         check('no script errors with %s media card' % size, not errs, errs)
         b.close()
+    # a media card too narrow for its buttons drops Previous / Next and keeps Play (2026-12-14b)
+    ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_layout': {'style': 'std', 'cal': False}, 'ha_cards': {'media_player.lounge': {'size': '2x2'}}}
+    b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(600)
+    pg.add_style_tag(content='.tile.mcard{max-width:200px}'); pg.evaluate("function(){window.dispatchEvent(new Event('resize'));return 1;}"); pg.wait_for_timeout(700)
+    shown = pg.evaluate("function(){return [].filter.call(document.querySelectorAll('.tile.mcard .mcc .rb'),function(e){return e.offsetWidth>0;}).map(function(e){return e.title;});}")
+    check('a squeezed media card drops Previous and Next but keeps Play', 'Previous' not in shown and 'Next' not in shown and 'Pause' in shown, shown)
+    b.close()
     # Glance media tile with a song (2026-12-11u): art behind the name, no controls, tap opens the pop-up
     ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_layout': {'style': 'glance', 'cal': False}, 'ha_cards': {}}
     b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(600)
