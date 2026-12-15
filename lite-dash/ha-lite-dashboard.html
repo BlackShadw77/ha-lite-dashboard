@@ -1174,11 +1174,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-14d';
+  var BUILD = '2026-12-15a';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-15a', 'Backyard has the Font setting too (Settings > Look): its own rounded font or the standard one.'],
     ['2026-12-14d', 'Settings has one button at the top: Done, which turns into Save (with Cancel) when you change the connection.'],
     ['2026-12-14c', 'Backyard can use the Blue Custard font: see the README for where to put it.'],
     ['2026-12-14b', 'Media cards fit better: small ones lose the Search button (it\u2019s in the player pop-up), and buttons never run off a card. On a tablet held upright, Settings tabs sit down the side. The vacuum map fits without scrolling.'],
@@ -1772,7 +1773,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     map:   { pageClasses: 'map',        ownColours: true,  fontChoice: true },     // Parchment (old map)
     board: { pageClasses: 'board',      ownColours: true,  fontChoice: true },     // Whiteboard (sticky notes)
     xmas:  { pageClasses: 'light xmas', ownColours: true,  fontChoice: false },    // Christmas builds on Light
-    yard:  { pageClasses: 'light yard', ownColours: true,  fontChoice: false }     // Backyard (kids) builds on Light
+    yard:  { pageClasses: 'light yard', ownColours: true,  fontChoice: true }     // Backyard (kids) builds on Light
   };
   function themeSettings(themeName) { return THEMES.hasOwnProperty(themeName) ? THEMES[themeName] : THEMES.dark; }
   var ACC = { amber: ['#f2b134', '#241a05'], teal: ['#3cc7b0', '#04231e'], blue: ['#5aa9f2', '#04182b'], rose: ['#f0708f', '#2b0613'], green: ['#8bd05a', '#102105'] };

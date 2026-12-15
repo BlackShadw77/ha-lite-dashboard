@@ -305,6 +305,13 @@ with sync_playwright() as p:
         else: check('other themes never fetch the Backyard font', not asked, asked)
         check('no script errors with the Backyard font missing (%s)' % theme, not errs, errs)
         b.close()
+    # Backyard has the Font setting (2026-12-15a): Standard switches it to the system font
+    b, pg, errs = page(p, {'ha_layout': {'theme': 'yard', 'cal': False, 'font': 'system'}}); open_dashboard(pg)
+    family = pg.evaluate("function(){return getComputedStyle(document.body).fontFamily;}")
+    pg.evaluate("document.getElementById('gear').click()"); pg.wait_for_timeout(300); pg.locator('#cfg_tabs [data-tab=look]').click(); pg.wait_for_timeout(200)
+    check('Backyard shows the Font setting, and Standard uses the system font', pg.locator('#l_font').is_visible() and 'Custard' not in family, family[:40])
+    check('no script errors with the Backyard font setting', not errs, errs)
+    b.close()
     # Glance media tile with a song (2026-12-11u): art behind the name, no controls, tap opens the pop-up
     ls = {'ha_defhid': '1', 'ha_hidden': {'media_player.lounge': False}, 'ha_layout': {'style': 'glance', 'cal': False}, 'ha_cards': {}}
     b, pg, errs = page(p, ls); open_dashboard(pg); pg.wait_for_timeout(600)
