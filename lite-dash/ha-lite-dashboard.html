@@ -575,11 +575,11 @@ body.haspagebar.hasbar{padding-bottom:170px}
 #bar .tx b,#bar .tx span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bar .tx span{font-size:13px;color:var(--muted)}
 #bar .rb.lit{background:var(--on);color:var(--ink)}
-#statban{display:none;position:fixed;z-index:11;left:0;right:0;top:38%;text-align:center;pointer-events:none}
+#statban{display:none;position:fixed;z-index:11;left:0;right:0;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);text-align:center;pointer-events:none}   /* centred, whatever its height */
 #statban .sbx{display:inline-block;padding:18px 40px;border-radius:24px;background:#d7263d;color:#fff;box-shadow:0 6px 30px rgba(0,0,0,.45)}
 #statban b{display:block;font-size:64px;font-weight:800;letter-spacing:4px}
 #statban_or{font-size:26px;font-weight:700;margin:2px 0 4px}          /* FREEZE! or (a pose to copy) */
-#statban_pose{font-size:120px;line-height:1.15}
+#statban_pose{font-size:45vh;line-height:1.1}                          /* as big as the screen allows (iOS 12 draws emoji up to 160 px, so larger may look a little soft) */
 #statpose{z-index:10}                                                    /* opened from the media settings pop-up */
 #statpose_grid button{width:56px;height:56px;margin:0 6px 6px 0;padding:0;font-size:32px;line-height:56px;border:0;border-radius:12px;background:var(--panel2);-webkit-appearance:none}
 #statpose_grid button.off{opacity:.25}
@@ -1187,7 +1187,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-15b';
+  var BUILD = '2026-12-15c';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
