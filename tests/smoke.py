@@ -10,6 +10,27 @@ def check(name, ok, detail=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' - ' + str(detail)) if detail and not ok else ''))
     if not ok: failures.append(name)
 
+def page_cards(page):
+    """every card id on a stored page (badges, then each column's groups), in order"""
+    out = list(page.get('badges', []))
+    def walk(items):
+        for item in items:
+            if isinstance(item, str): out.append(item)
+            elif isinstance(item, dict): walk(item.get('items', []))
+    for column in page.get('columns', []): walk(column.get('items', []))
+    return out
+
+def find_group(page, name):
+    """a group anywhere on a stored page, nested ones too"""
+    found = []
+    def walk(items):
+        for item in items:
+            if isinstance(item, dict):
+                if item.get('group') == name: found.append(item)
+                walk(item.get('items', []))
+    for column in page.get('columns', []): walk(column.get('items', []))
+    return found[0] if found else None
+
 with sync_playwright() as p:
     for style in ['std', 'modern', 'glance']:
         harness.calls.clear()
@@ -229,7 +250,7 @@ with sync_playwright() as p:
           'ha_gcfg': {'Tile': {'mode': 'tile'}}, 'ha_stacks': ['s1'], 'ha_layout': {'style': 'std', 'cal': False},
           'ha_cards': {'light.kitchen': {'size': 'badge', 'stack': 's1'}, 'sensor.temp': {'size': 'badge', 'group': 'Box', 'gname': 'hide'}, 'light.lounge_lamp': {'size': 'badge', 'group': 'Tile'}}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
-    check('loose badge sits in the strip, not its stack', pg.locator('#bpstrip .bpill').count() == 1 and pg.locator('.stk .bpill').count() == 0)
+    check('loose badge sits in the strip (an old stack does not take it)', pg.locator('#bpstrip .bpill').count() == 1 and pg.locator('.gcol .bpill').count() == 1)
     check('badge sits under its group header', pg.locator('.gbox .bprow .bpill').count() == 1)
     check('badge with Hide the name shows no name', pg.locator('.gbox .bpill .bpn').count() == 0 and pg.locator('#bpstrip .bpill .bpn').count() == 1)
     harness.calls.clear(); pg.locator('#bpstrip .bpill').click(); pg.wait_for_timeout(300)
@@ -241,7 +262,7 @@ with sync_playwright() as p:
     check('Edit mode keeps badges as pills', pg.locator('#bpstrip .bpill').count() == 1 and pg.locator('.gbox .bprow .bpill').count() == 1)
     harness.calls.clear(); pg.locator('#bpstrip .bpill').click(); pg.wait_for_timeout(300)
     check('tapping a badge in Edit opens its settings, not its action', pg.locator('#ced').is_visible() and not harness.calls, harness.calls)
-    check('Badge size hides the Stack option', not pg.locator('#c_swrap').is_visible())
+    check('the card editor has no Stack option', pg.locator('#c_swrap, #c_stack').count() == 0)
     check('Badge size shows Hide the name, not the Glance name option', pg.locator('#c_bname').is_visible() and not pg.locator('#c_gname').is_visible())
     check('no script errors with badges', not errs, errs)
     b.close()
@@ -398,7 +419,7 @@ with sync_playwright() as p:
     pg.locator('#grid .tile[data-id="switch.coffee"] .eact.ex').click(); pg.wait_for_timeout(300)
     check('x on a grouped card offers two choices', pg.locator('#xask').is_visible() and pg.locator('#xask_b .btn').count() == 2)
     pg.locator('#xask_b .btn:has-text("Out of the group")').click(); pg.wait_for_timeout(300)
-    check('Out of the group leaves the card on the page, outside the group', pg.locator('.gbox .tile[data-id="switch.coffee"]').count() == 0 and pg.locator('#grid > .tile[data-id="switch.coffee"]').count() == 1)
+    check('Out of the group puts the card in the header-less group of its column', pg.locator('.gbox:not(.nohead) .tile[data-id="switch.coffee"]').count() == 0 and pg.locator('.gbox.nohead .tile[data-id="switch.coffee"]').count() == 1)
     check('a Tile group shows as its tile in Edit', pg.locator('#grid .gtile[data-g="Tiles"]').count() == 1 and pg.locator('.gbox[data-g="Tiles"]').count() == 0)
     harness.calls.clear(); pg.locator('#grid .gtile[data-g="Tiles"]').click(); pg.wait_for_timeout(400)
     check('tapping the group tile opens its cards to edit, without All on / All off', pg.locator('#grp_b .tile.edt').count() == 1 and pg.locator('#grp_c .btn').count() == 0 and not harness.calls, harness.calls)
@@ -406,19 +427,18 @@ with sync_playwright() as p:
     pg.locator('#xask_b .btn:has-text("Off this page")').click(); pg.wait_for_timeout(400)
     check('Off this page from the pop-up removes the card', pg.locator('.tile[data-id="cover.blinds"]').count() == 0 and not pg.locator('#grp').is_visible())
     # drag a card onto the (now empty) group tile with the mouse
-    src = pg.locator('#grid > .tile[data-id="light.kitchen"]').bounding_box(); dst = pg.locator('#grid .gtile[data-g="Tiles"]').bounding_box()
+    src = pg.locator('#grid .tile[data-id="light.kitchen"]').bounding_box(); dst = pg.locator('#grid .gtile[data-g="Tiles"]').bounding_box()
     pg.mouse.move(src['x'] + src['width'] / 2, src['y'] + 30); pg.mouse.down(); pg.mouse.move(src['x'] + src['width'] / 2 + 20, src['y'] + 50, steps=3)
     pg.mouse.move(dst['x'] + dst['width'] / 2, dst['y'] + dst['height'] / 2, steps=8)
     ring = pg.locator('.dmark.ring').count(); pg.mouse.up(); pg.wait_for_timeout(500)
-    pages = pg.evaluate('JSON.parse(localStorage.getItem("ha_pages"))')
-    tiles_group = [i for i in pages[0]['items'] if isinstance(i, dict) and i.get('group') == 'Tiles']
-    check('dropping a card on a group tile adds it to the group', ring == 1 and tiles_group and tiles_group[0].get('items') == ['light.kitchen'], tiles_group)
+    pages = pg.evaluate('JSON.parse(localStorage.getItem("ha_pages2"))')
+    tiles_group = find_group(pages[0], 'Tiles')
+    check('dropping a card on a group tile adds it to the group', ring == 1 and tiles_group and tiles_group.get('items') == ['light.kitchen'], tiles_group)
     pg.locator('.gh[data-g="Box"] button:has-text("\u00D7")').click(); pg.wait_for_timeout(300)
     pg.locator('#xask_b .btn:has-text("Keep its cards")').click(); pg.wait_for_timeout(300)
-    check('removing a group can keep its cards on the page', pg.locator('.gbox[data-g="Box"]').count() == 0 and pg.locator('#grid > .tile[data-id="lock.front"]').count() == 1)
-    pg.locator('.stk .sh button:has-text("\u00D7")').click(); pg.wait_for_timeout(300)
-    pg.locator('#xask_b .btn:has-text("Remove the stack")').click(); pg.wait_for_timeout(300)
-    check('removing a stack keeps its cards', pg.locator('.stk').count() == 0 and pg.locator('#grid > .tile[data-id="scene.movie"]').count() == 1)
+    box = find_group(json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))[0], 'Box')
+    check('removing a group can keep its cards: it stays as a header-less group', box and box.get('nohead') is True and pg.locator('.gbox.nohead[data-g="Box"] .tile[data-id="lock.front"]').count() == 1, box)
+    check('an old stack became a column of its own', pg.locator('.gcol').count() == 2 and pg.locator('.gcol[data-c="c2"] .tile[data-id="scene.movie"]').count() == 1)
     check('Edit shows the + Add tile at the end', pg.locator('#grid > .addtile').count() == 1 and pg.locator('#q').is_visible() is False)
     pg.locator('#grid .addtile').click(); pg.wait_for_timeout(300)
     check('+ Add lists the types of devices not on this page, folded', pg.locator('#addp').is_visible() and pg.locator('#addp_l .addsec:has-text("Lights")').count() == 1 and pg.locator('#addp_l .addrow').count() == 0)
@@ -456,7 +476,7 @@ with sync_playwright() as p:
     pg.locator('#l_mbar').select_option('1'); pg.locator('#ipm_close').click(); pg.locator('#cal_pen').click(); pg.wait_for_timeout(300)
     check('the calendar pencil opens calendar and clock settings', pg.locator('#ipm_t').text_content() == 'Calendar and clock' and pg.locator('#ipm #l_calmode').count() == 1 and pg.locator('#ipm #l_clock').count() == 1)
     pg.locator('#ipm_calpage').uncheck(); pg.wait_for_timeout(300)
-    pages = pg.evaluate('JSON.parse(localStorage.getItem("ha_pages"))')
+    pages = pg.evaluate('JSON.parse(localStorage.getItem("ha_pages2"))')
     check('Show the calendar on this page saves to the page', pages[0].get('calendar') is False, pages[0])
     pg.locator('#ipm_close').click(); pg.wait_for_timeout(200)
     check('a hidden calendar leaves a placeholder in Edit', pg.locator('#calph').is_visible() and 'hidden on this page' in pg.locator('#calph').text_content() and not pg.locator('#cal').is_visible())
@@ -579,17 +599,17 @@ with sync_playwright() as p:
           'ha_stacks': ['s1'], 'ha_scfg': {'s1': {'name': 'Left', 'w': 1}},
           'ha_cards': {'light.lounge_lamp': {'group': 'Lights', 'name': 'Lamp'}, 'light.kitchen': {'stack': 's1'}}, 'ha_layout': {'style': 'std', 'cal': False}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
-    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages')") or 'null')
-    want = [{'name': 'Home', 'icon': 'mdi:home', 'items': ['sensor.temp',
-             {'stack': 's1', 'name': 'Left', 'items': [{'group': 'Lights', 'mode': 'tile', 'items': ['light.lounge_lamp']}, 'light.kitchen']},
-             {'group': 'Empty', 'w': 3, 'items': []}]}]
-    check('older records become page 1 in ha_pages', pages == want, pages)
+    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages2')") or 'null')
+    want = [{'name': 'Home', 'icon': 'mdi:home', 'columns': [
+             {'w': 4, 'items': [{'group': 'Cards', 'nohead': True, 'w': 0, 'items': ['sensor.temp']}, {'group': 'Empty', 'w': 3, 'items': []}]},
+             {'w': 1, 'items': [{'group': 'Lights', 'mode': 'tile', 'items': ['light.lounge_lamp']}, {'group': 'Cards 2', 'nohead': True, 'w': 0, 'items': ['light.kitchen']}]}]}]
+    check('older records become page 1 in ha_pages2: loose cards in a header-less group, the stack a column', pages == want, pages)
     cards = json.loads(pg.evaluate("localStorage.getItem('ha_cards')"))
     check('card settings are stored without group or stack', cards == {'light.lounge_lamp': {'name': 'Lamp'}}, cards)
-    check('the converted page shows the same cards', pg.locator('.gtile').count() == 1 and pg.locator('.stk').count() == 1 and pg.locator('.tile[data-id], #grid .tile').count() >= 2)
+    check('the converted page shows the same cards', pg.locator('.gtile').count() == 1 and pg.locator('.gcol').count() == 2 and pg.locator('.tile[data-id], #grid .tile').count() >= 2)
     check('domain tabs are gone', pg.locator('#tabs').count() == 0)
     pg.reload(); open_dashboard(pg)
-    check('a reload keeps the pages record as it was', json.loads(pg.evaluate("localStorage.getItem('ha_pages')")) == want)
+    check('a reload keeps the pages record as it was', json.loads(pg.evaluate("localStorage.getItem('ha_pages2')")) == want)
     pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(400)
     pg.evaluate("document.getElementById('bkbtn').click()"); pg.wait_for_timeout(200)
     backup = json.loads(pg.locator('#bk_t').input_value())
@@ -597,8 +617,9 @@ with sync_playwright() as p:
     old = {'layout': {'style': 'std', 'cal': False}, 'cards': {'climate.ac': {'group': 'Heat'}}, 'show': ['climate.ac', 'light.kitchen'], 'hide': ['sensor.temp'],
            'order': {'light.kitchen': 10, 'g:Heat': 20}, 'groups': ['Heat'], 'gcfg': {'Heat': {'mode': 'box', 'w': 1}}, 'stacks': [], 'scfg': {}}
     pg.locator('#bk_t').fill(json.dumps(old)); pg.locator('#bk_apply').click(); pg.wait_for_timeout(400)
-    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages')"))
-    check('an older backup becomes page 1', pages == [{'name': 'Home', 'icon': 'mdi:home', 'items': ['light.kitchen', {'group': 'Heat', 'w': 1, 'items': ['climate.ac']}]}], pages)
+    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))
+    check('an older backup becomes page 1', pages == [{'name': 'Home', 'icon': 'mdi:home', 'columns': [{'w': 4, 'items': [
+        {'group': 'Cards', 'nohead': True, 'w': 0, 'items': ['light.kitchen']}, {'group': 'Heat', 'w': 1, 'items': ['climate.ac']}]}]}], pages)
     two = {'layout': {'style': 'std', 'cal': False}, 'cards': {'light.gone': {'name': 'Old'}},
            'pages': [{'name': 'Home', 'icon': 'mdi:home', 'items': ['light.kitchen']}, {'name': 'Two', 'icon': 'mdi:sofa', 'items': ['light.gone', {'group': 'G', 'items': ['light.gone', 'sensor.temp']}]}]}
     pg.evaluate("document.getElementById('bkbtn').click()"); pg.wait_for_timeout(200)
@@ -606,8 +627,8 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('clnbtn').click()"); pg.wait_for_timeout(400)
     check('clean-up finds a card that is only on another page', 'light.gone' in pg.locator('#cln_l').text_content(), pg.locator('#cln_l').text_content())
     pg.locator('#cln_go').click(); pg.locator('#cln_go').click(); pg.wait_for_timeout(400)   # two taps
-    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages')"))
-    check('clean-up takes it off every page', pages[1]['items'] == [{'group': 'G', 'items': ['sensor.temp']}] and pages[0]['items'] == ['light.kitchen'], pages)
+    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))
+    check('clean-up takes it off every page', page_cards(pages[1]) == ['sensor.temp'] and find_group(pages[1], 'G')['items'] == ['sensor.temp'] and page_cards(pages[0]) == ['light.kitchen'], pages)
     check('no script errors with pages', not errs, errs)
     b.close()
     # page bar: hidden with one page (except in Edit), switching, calendar per page, add / rename / delete, drag to reorder
@@ -632,18 +653,18 @@ with sync_playwright() as p:
     pg.locator('#pagebar .pb.add').click(); pg.wait_for_timeout(300)
     check('+ adds a page and opens its settings', pg.locator('#ped').is_visible() and pg.locator('#pagebar .pb:not(.add)').count() == 3)
     pg.locator('#p_name').fill('Kitchen'); pg.locator('#p_icon').fill('mdi:silverware'); pg.locator('#p_save').click(); pg.wait_for_timeout(200)
-    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages')"))
-    check('page settings save the name and icon', pages[2]['name'] == 'Kitchen' and pages[2]['icon'] == 'mdi:silverware' and pages[2]['items'] == [], pages)
+    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))
+    check('page settings save the name and icon', pages[2]['name'] == 'Kitchen' and pages[2]['icon'] == 'mdi:silverware' and page_cards(pages[2]) == [], pages)
     pg.locator('#pagebar .pb[aria-label="Kitchen"]').click(); pg.wait_for_timeout(200)
     pg.locator('#p_del').click()
-    check('Delete page asks first', pg.locator('#p_del').text_content() == 'Tap again to delete' and len(json.loads(pg.evaluate("localStorage.getItem('ha_pages')"))) == 3)
+    check('Delete page asks first', pg.locator('#p_del').text_content() == 'Tap again to delete' and len(json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))) == 3)
     pg.locator('#p_del').click(); pg.wait_for_timeout(300)
-    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages')"))
+    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))
     check('second tap deletes the page', [x['name'] for x in pages] == ['Home', 'Lounge'] and pg.locator('#pagebar .pb.sel').get_attribute('aria-label') == 'Lounge', pages)
     home, lounge = pg.locator('#pagebar .pb[aria-label="Home"]').bounding_box(), pg.locator('#pagebar .pb[aria-label="Lounge"]').bounding_box()
     pg.mouse.move(home['x'] + 10, home['y'] + 20); pg.mouse.down(); pg.mouse.move(home['x'] + 30, home['y'] + 20); pg.mouse.move(lounge['x'] + lounge['width'] - 5, lounge['y'] + 20); pg.mouse.up(); pg.wait_for_timeout(300)
-    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages')"))
-    check('dragging an icon reorders the pages', [x['name'] for x in pages] == ['Lounge', 'Home'] and not pg.locator('#ped').is_visible() and pages[0]['items'] == ['light.lounge_lamp'], pages)
+    pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))
+    check('dragging an icon reorders the pages', [x['name'] for x in pages] == ['Lounge', 'Home'] and not pg.locator('#ped').is_visible() and page_cards(pages[0]) == ['light.lounge_lamp'], pages)
     check('no script errors with the page bar', not errs, errs)
     b.close()
     # swiping between pages: clearly sideways and long enough, not from a slider or the media bar, not in Edit, and a Look setting turns it off

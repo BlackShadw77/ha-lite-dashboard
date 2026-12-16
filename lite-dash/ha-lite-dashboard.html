@@ -326,6 +326,16 @@ html.sf .gh{font-style:normal}
 .gh{-webkit-user-select:none;user-select:none;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 8px;font-weight:600;font-size:1.05em}
 .gh select{width:auto;margin-left:6px;font-size:13px;padding:5px 24px 5px 8px}
 .gin{display:grid;grid-gap:10px}
+/* columns of groups: #grid places the columns, each column places its groups in rows (.gcin) */
+.gcol{min-width:0}
+.gcin{display:grid;grid-gap:10px;align-items:start}
+.gcol.ed{border:1px dashed var(--muted);border-radius:16px;padding:8px}
+.colh{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 8px;font-size:.9em;font-weight:600;color:var(--muted)}
+.colh .cn{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.colh .cn small{font-weight:400}
+html .gbox.nohead{background:transparent;border:0;border-radius:0;padding:0}
+.gbox.nohead .gin{align-items:start}     /* like the loose cards of older builds: each card keeps its own height */
+html .gcol.ed .gbox.nohead{border:1px dashed var(--panel2);border-radius:12px;padding:6px}
 .gempty{grid-column:1 / -1;color:var(--muted);font-size:.85em;padding:14px 4px}
 .gh .gn{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gh button,.sh button{border:0;border-radius:8px;background:var(--panel2);color:var(--text);font-size:13px;padding:5px 9px;margin-left:6px;-webkit-appearance:none}
@@ -737,21 +747,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 .mbo,.mbmore{padding:12px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--panel2)}
 #grp_b{display:grid;grid-gap:10px;font-size:16px;margin-top:6px}
 .gn small{font-weight:400;color:var(--muted);margin-left:6px}
-#g_err,#s_err{color:#e5604d;font-size:14px;margin:8px 0 0}
+#g_err{color:#e5604d;font-size:14px;margin:8px 0 0}
 /* Clear queue floats at the bottom of the queue pop-up while the list scrolls (sticky: no script, no animation) */
 .mq-clear-bar{position:-webkit-sticky;position:sticky;bottom:0;margin:0;padding:10px 0 14px}
 #mq_clear{box-shadow:0 2px 8px rgba(0,0,0,.35)}
-#g_del.armed,#s_del.armed,#mq_clear.armed,#p_del.armed{background:#e5604d;color:#fff}
-/* stacks: a column of groups and cards that stays together */
-.stk{min-width:0;align-self:stretch;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
-.stk.ed{border:1px dashed var(--muted);border-radius:16px;padding:8px}
-.sh{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 8px;font-size:.9em;font-weight:600;color:var(--muted)}
-.sh .sn{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sh .sn small{font-weight:400}
-.sh.dragc{background:var(--panel2);padding:8px 12px;border-radius:12px}
-.sin{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-box-flex:1;-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0}
-.sin>*{-webkit-box-flex:1;-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0}
-.sin>*+*{margin-top:10px}
+#g_del.armed,#mq_clear.armed,#p_del.armed{background:#e5604d;color:#fff}
 #live_act{margin-top:6px}
 #live_act .arow{display:inline-block;vertical-align:top;max-width:100%;margin:10px 18px 0 0}
 #live_act .arow.one{margin-right:0}
@@ -788,7 +788,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="cal_body"><div id="cal_today"></div><div id="cal_week"></div></div>
 </div>
 <div id="editbar">
-  <p>Press and hold a card to move it. &times; takes it off this page, &#9998; opens its settings. Tap a badge for its settings, and + Add for more cards, a group or a stack.</p>
+  <p>Press and hold a card to move it. &times; takes it off this page, &#9998; opens its settings. Tap a badge for its settings, and + Add for more cards or a group.</p>
 </div>
 <!-- Settings opened with the pencils while editing (inPlaceOpen moves each part into #ipm and back here) -->
 <div id="setpark" style="display:none">
@@ -924,8 +924,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <label for="c_group">Group</label>
   <select id="c_group"></select>
   <input id="c_gnew" type="text" maxlength="40" placeholder="New group name" style="display:none;margin-top:8px">
-  <div id="c_swrap"><label for="c_stack">Stack (used when the card is not in a group)</label>
-  <select id="c_stack"></select></div>
   <label for="c_trig" id="c_trig_l" style="display:none">Open the live view when this triggers (doorbell, motion)</label>
   <select id="c_trig" style="display:none"></select>
   <label class="cs" id="c_fill_w" style="display:none"><input type="checkbox" id="c_fill"> Fill the frame (crops the picture; off shows all of it)</label>
@@ -1013,16 +1011,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 </div></div>
 
 <div id="dim"></div>
-<div id="sed" class="modal"><div class="box">
-  <h2>Edit stack</h2>
-  <p>A stack lines its groups and cards up in one column, so they stay together whatever the screen shape.</p>
-  <label for="s_name">Name</label>
-  <input id="s_name" type="text" maxlength="40" autocorrect="off">
-  <label for="s_w">Width</label>
-  <select id="s_w"><option value="1">1 column</option><option value="2">2 columns</option><option value="3">3 columns</option><option value="4">4 columns</option><option value="0">Full row</option></select>
-  <p id="s_err"></p>
-  <div class="row"><button class="btn" id="s_del">Delete stack</button><button class="btn" id="s_cancel">Cancel</button><button class="btn go" id="s_save">Save</button></div>
-</div></div>
 <div id="aed" class="modal"><div class="box">
   <h2>Live view actions</h2>
   <p>These appear under the picture when this camera is open full screen. Pick a lock, a button, a script, a switch, or a quick-reply selector.</p>
@@ -1035,13 +1023,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <h2>Edit group</h2>
   <label for="g_name">Name</label>
   <input id="g_name" type="text" maxlength="40" autocorrect="off">
-  <div id="g_swrap"><label for="g_stack">Stack</label>
-  <select id="g_stack"></select></div>
   <label for="g_mode">Display</label>
   <select id="g_mode"><option value="box">Box (cards shown on the page)</option><option value="tile">Tile (opens a pop-up)</option></select>
   <div id="g_wrap">
     <label for="g_w">Width</label>
-    <select id="g_w"><option value="1">1 column</option><option value="2">2 columns</option><option value="3">3 columns</option><option value="4">4 columns</option><option value="0">Full row</option></select>
+    <select id="g_w"><option value="1">1 card wide</option><option value="2">2 cards wide</option><option value="3">3 cards wide</option><option value="4">4 cards wide</option><option value="0">The whole column</option></select>
+    <label class="cs"><input type="checkbox" id="g_nohead"> Hide the header (the cards look loose on the page)</label>
   </div>
   <div id="g_iwrap">
     <label for="g_icon">Icon: search by name (e.g. blinds), or type an mdi: name or an emoji. Blank chooses one automatically.</label>
@@ -1076,7 +1063,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 </div></div>
 <div id="addp" class="modal"><div class="box">
   <div class="ch"><b>Add to this page</b><button class="btn go" id="addp_close">Done</button></div>
-  <div class="addnew"><button class="btn" id="addgroup">New group</button><button class="btn" id="addstack">New stack</button></div>
+  <div class="addnew"><button class="btn" id="addgroup">New group</button></div>
   <input id="q" type="search" placeholder="Search devices not on this page" autocapitalize="off" autocorrect="off">
   <p id="addp_msg"></p>
   <div id="addp_l"></div>
@@ -1187,7 +1174,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-15c';
+  var BUILD = '2026-12-16a';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
@@ -1227,7 +1214,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     extrasPath:     '../lite-dash-extras/'
   };
   var BACKYARD_FONT_FILE = 'Blue_Custard_v1.01.otf';   // optional; if it isn't in the extras folder, Backyard uses the next font in its list
-  var S = { stacks: [], scfg: {}, cam: {}, live: null, gcfg: {}, curCols: 1, inGroup: false, cals: [], evMain: null, evMonth: {}, calHidden: {}, calInit: false, calDay: '', lastMin: '', mY: 0, mM: 0, mSel: null, groups: [], cards: {}, order: {}, layout: defLayout(), editId: null, dt: null, cols: 1, edit: false, local: {}, shownIds: [], q: '', url: '', token: '', states: {}, pages: [], pageIndex: 0, busy: false, timer: null, drag: false };
+  var S = { columns: [], ccfg: {}, cam: {}, live: null, gcfg: {}, curCols: 1, inGroup: false, cals: [], evMain: null, evMonth: {}, calHidden: {}, calInit: false, calDay: '', lastMin: '', mY: 0, mM: 0, mSel: null, groups: [], cards: {}, order: {}, layout: defLayout(), editId: null, dt: null, cols: 1, edit: false, local: {}, shownIds: [], q: '', url: '', token: '', states: {}, pages: [], pageIndex: 0, busy: false, timer: null, drag: false };
 
   // domain -> label, icon, how a tap behaves
   var DOM = {
@@ -1620,60 +1607,55 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return ' ytoy yc' + (n % 6);
   }
   function isBadge(id) { var c = S.cards[id]; return !!c && c.size === 'badge'; }
-  function stackOf(id) { var c = S.cards[id]; return c && c.size !== 'badge' && c.stack && S.stacks.indexOf(c.stack) > -1 ? c.stack : ''; }
-  function gstack(name) { var c = S.gcfg[name]; return c && c.stack && S.stacks.indexOf(c.stack) > -1 ? c.stack : ''; }
-  function stackW(sid) { var c = S.scfg[sid]; return c && c.w !== undefined ? c.w : 1; }                 // columns; 0 = full row
-  function stackName(sid) { var c = S.scfg[sid]; return (c && c.name) || 'Stack'; }
-  function gwidth(name) { var c = S.gcfg[name]; return c && c.w !== undefined ? c.w : 2; }   // columns; 0 = full row
-  function makeGroupBox(name, items, stackSpan) {
-    var inStack = stackSpan !== undefined, w = gwidth(name), span = inStack ? stackSpan : (w === 0 ? S.cols : Math.min(w, S.cols));
-    var box = el('div', 'gbox' + ((S.gcfg[name] || {}).mode === 'tile' ? ' astile' : '') + toyColourClass(name)), wasInGroup = S.inGroup;
+  function gwidth(name) { var c = S.gcfg[name]; return c && c.w !== undefined ? c.w : 2; }   // card widths; 0 = the whole column
+  // a Box group: its header (hidden outside Edit when "Hide the header" is on), badges, then its cards and nested Tile groups.
+  // units: { k, o, card } or { k, o, g } sorted; colSpan: the width of its column, in card widths
+  function makeGroupBox(name, units, colSpan, byG) {
+    var w = gwidth(name), span = w === 0 ? colSpan : Math.min(w, colSpan), noHead = groupNoHead(name);
+    var box = el('div', 'gbox' + (noHead ? ' nohead' : '') + toyColourClass(name)), wasInGroup = S.inGroup;
     S.inGroup = true;                                                    // its cards and badges take the group's colour
     box.setAttribute('data-g', name);
-    if (!inStack) { box.style.gridColumn = span >= S.cols ? '1 / -1' : 'span ' + span; }
-    box.appendChild(groupHeader(name));
-    var badges = items.filter(function (s) { return isBadge(s.entity_id); });
+    box.style.gridColumn = span >= colSpan ? '1 / -1' : 'span ' + span;
+    if (!noHead || S.edit) { box.appendChild(groupHeader(name)); }
+    var badges = units.filter(function (u) { return u.card && isBadge(u.k); });
     if (badges.length) {
-      box.appendChild(badgeRow(badges, 'bprow'));
-      items = items.filter(function (s) { return !isBadge(s.entity_id); });
-      if (!items.length) { S.inGroup = wasInGroup; return box; }          // only badges: no empty card area under them
+      box.appendChild(badgeRow(badges.map(function (u) { return u.card; }), 'bprow'));
+      units = units.filter(function (u) { return !u.card || !isBadge(u.k); });
+      if (!units.length) { S.inGroup = wasInGroup; return box; }          // only badges: no empty card area under them
     }
     var inner = el('div', 'gin'), prev = S.curCols;
     inner.style.gridTemplateColumns = 'repeat(' + span + ',minmax(0,1fr))';
     S.curCols = span;
-    items.forEach(function (s) { inner.appendChild(makeTile(s)); S.shownIds.push(s.entity_id); });
+    units.forEach(function (u) {
+      if (u.card) { inner.appendChild(makeTile(u.card)); S.shownIds.push(u.k); }
+      else { inner.appendChild(makeGroupTile(u.g, byG[u.g])); }
+    });
     S.curCols = prev;
-    if (!items.length) { inner.appendChild(el('div', 'gempty', S.edit ? 'Empty. Drag cards here.' : '')); }
+    if (!units.length) { inner.appendChild(el('div', 'gempty', S.edit ? 'Empty. Drag cards here.' : '')); }
     box.appendChild(inner);
     S.inGroup = wasInGroup;
     return box;
   }
-
-  function stackHeader(sid) {
-    var h = el('div', 'sh'), sp = el('span', 'sn', stackName(sid)), eb = el('button', '', '\u270E'), xb = el('button', '', '\u00D7');
-    sp.appendChild(el('small', '', ' \u00B7 stack'));
-    h.appendChild(sp);
-    eb.setAttribute('aria-label', 'Stack settings'); xb.setAttribute('aria-label', 'Remove the stack');
-    eb.addEventListener('click', function () { openStackEd(sid); });
-    xb.addEventListener('click', function () { if (!S.noClick) { stackRemoveAsk(sid); } });
-    h.appendChild(xb); h.appendChild(eb);
+  function columnHeader(colId) {
+    var h = el('div', 'colh'), label = el('span', 'cn', 'Column ' + (S.columns.indexOf(colId) + 1));
+    label.appendChild(el('small', '', ' · ' + colWidth(colId) + ' wide'));
+    h.appendChild(label);
     return h;
   }
-  function makeStack(sid, members, byG) {
-    var w = stackW(sid), span = w === 0 ? S.cols : Math.min(w, S.cols), box = el('div', 'stk' + (S.edit ? ' ed' : '')), inner = el('div', 'sin'), prev = S.curCols;
-    box.setAttribute('data-s', sid);
-    box.style.gridColumn = span >= S.cols ? '1 / -1' : 'span ' + span;
-    if (S.edit) { box.appendChild(stackHeader(sid)); }
-    S.curCols = 1;
-    members.forEach(function (u) {
-      if (u.card) { inner.appendChild(makeTile(u.card)); S.shownIds.push(u.k); }
-      else if ((S.gcfg[u.g] || {}).mode === 'tile') { inner.appendChild(makeGroupTile(u.g, byG[u.g])); }
-      else { inner.appendChild(makeGroupBox(u.g, byG[u.g], span)); }
+  // one column: its groups fill rows in order, side by side when they fit; a column wider than the screen shrinks to fit
+  function makeColumn(colId, units, inGroupUnits, byG) {
+    var span = Math.min(colWidth(colId), S.cols), column = el('div', 'gcol' + (S.edit ? ' ed' : '')), inner = el('div', 'gcin');
+    column.setAttribute('data-c', colId);
+    column.style.gridColumn = span >= S.cols ? '1 / -1' : 'span ' + span;
+    if (S.edit) { column.appendChild(columnHeader(colId)); }
+    inner.style.gridTemplateColumns = 'repeat(' + span + ',minmax(0,1fr))';
+    units.forEach(function (u) {
+      if ((S.gcfg[u.g] || {}).mode === 'tile') { inner.appendChild(makeGroupTile(u.g, byG[u.g])); }
+      else { inner.appendChild(makeGroupBox(u.g, inGroupUnits[u.g].sort(unitCmp), span, byG)); }
     });
-    S.curCols = prev;
-    if (!members.length) { inner.appendChild(el('div', 'gempty', S.edit ? 'Empty. Drag groups or cards here.' : '')); }
-    box.appendChild(inner);
-    return box;
+    if (!units.length) { inner.appendChild(el('div', 'gempty', S.edit ? 'Empty column. Drag groups here.' : '')); }
+    column.appendChild(inner);
+    return column;
   }
 
   // a refresh only redraws the cards if something you can see actually changed (and never while editing)
@@ -1712,30 +1694,24 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.cols = Math.max(1, Math.floor((gridW + 10) / (SIZES[S.layout.size] + 10)));
     S.shownIds = [];
     S.curCols = S.cols;
-    var gi = {}, byG = {}, byS = {}, loose = [], stripBadges = [];
-    S.groups.forEach(function (g, i) { gi[g] = i; byG[g] = []; });
-    S.stacks.forEach(function (sid) { byS[sid] = []; });
+    adoptLooseCards();
+    // byG: each group's cards (for a Tile group's status); inGroupUnits: what a Box group shows (cards and nested Tile groups)
+    var byG = {}, inGroupUnits = {}, inColumn = {}, stripBadges = [];
+    S.groups.forEach(function (g) { byG[g] = []; inGroupUnits[g] = []; });
+    S.columns.forEach(function (colId) { inColumn[colId] = []; });
     list.forEach(function (s) {
-      var g = groupOf(s.entity_id), sk = g ? '' : stackOf(s.entity_id);
-      if (g) { byG[g].push(s); }
+      var g = groupOf(s.entity_id);
+      if (g) { byG[g].push(s); inGroupUnits[g].push({ k: s.entity_id, o: S.order[s.entity_id], card: s }); }
       else if (isBadge(s.entity_id)) { stripBadges.push(s); }  // not in a group: the strip above the cards
-      else if (sk) { byS[sk].push({ k: s.entity_id, o: S.order[s.entity_id], card: s }); }
-      else { loose.push(s); }
     });
-    var showEmpty = S.edit;
-    var units = loose.map(function (s) { return { k: s.entity_id, o: S.order[s.entity_id], card: s }; });
-    S.groups.forEach(function (g) {
-      if (!byG[g].length && !showEmpty) { return; }
-      var u = { k: 'g:' + g, o: S.order['g:' + g], g: g, gi: gi[g] }, sk = gstack(g);
-      if (sk) { byS[sk].push(u); } else { units.push(u); }
+    S.groups.forEach(function (g, index) {                     // empty groups and columns only show while editing
+      var u = { k: 'g:' + g, o: S.order['g:' + g], g: g, gi: index }, parent = groupParent(g);
+      if (parent) { if (byG[g].length || S.edit) { inGroupUnits[parent].push(u); } }
+      else { inColumn[groupColumn(g)].push(u); }
     });
-    S.stacks.forEach(function (sid, i) { if (byS[sid].length || showEmpty) { units.push({ k: 's:' + sid, o: S.order['s:' + sid], stack: sid, gi: 1000 + i }); } });
-    units.sort(unitCmp);
-    units.forEach(function (u) {
-      if (u.card) { grid.appendChild(makeTile(u.card)); S.shownIds.push(u.k); }
-      else if (u.stack) { grid.appendChild(makeStack(u.stack, byS[u.stack].sort(unitCmp), byG)); }
-      else if ((S.gcfg[u.g] || {}).mode === 'tile') { grid.appendChild(makeGroupTile(u.g, byG[u.g])); }
-      else { grid.appendChild(makeGroupBox(u.g, byG[u.g])); }
+    S.columns.forEach(function (colId) {
+      var units = inColumn[colId].filter(function (u) { return S.edit || inGroupUnits[u.g].length; }).sort(unitCmp);
+      if (units.length || S.edit) { grid.appendChild(makeColumn(colId, units, inGroupUnits, byG)); }
     });
     if (S.edit) { grid.appendChild(addTile()); }
     var strip = $('bpstrip'); strip.innerHTML = '';
@@ -1798,17 +1774,20 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function loadJ(k, def) { try { return JSON.parse(store(k)) || def; } catch (e) { return def; } }
   function saveAll() {
     pageStoreCurrent();
-    store('ha_layout', JSON.stringify(S.layout)); store('ha_cards', JSON.stringify(cardsToStore())); store('ha_pages', JSON.stringify(S.pages));
+    store('ha_layout', JSON.stringify(S.layout)); store('ha_cards', JSON.stringify(cardsToStore())); store('ha_pages2', JSON.stringify(S.pages));
   }
 
   /* ---------- pages ----------
-     S.pages = [{ name, icon, items, calendar }]: items lists the page's cards (entity ids) in order, and its groups
-     { group: name, items, mode, w, icon, tap } and stacks { stack: id, name, w, items }; a stack's items are cards and groups.
-     Only values that differ from the defaults are kept (calendar: false only where it is hidden).
+     S.pages = [{ name, icon, calendar, badges, columns }], stored as ha_pages2. badges: the page's badges that are not in a
+     group (the strip above the cards). columns: [{ w, items }], w = 1 to 4 card widths; items are groups
+     { group: name, items, mode, w, icon, tap, nohead }. A group's items are cards (entity ids) and, in a Box group only,
+     Tile groups (one level). Group w: card widths, 0 = the whole column, capped to the column. Only values that differ
+     from the defaults are kept (group mode 'box', w 2, no nohead; calendar unless false).
      The page on screen is unpacked into the working records the rest of the script uses: S.local (cards on the page),
-     S.order, S.groups, S.gcfg, S.stacks, S.scfg and each card's group and stack. saveAll() packs them back. */
-  function pageDefault() { return { name: 'Home', icon: 'mdi:home', items: [] }; }
-  function cardsToStore() {                             // card settings are shared by every page; group and stack belong to a page
+     S.order (10, 20, ... among siblings), S.groups, S.gcfg (each group's settings plus col, or parent for a nested Tile
+     group), S.columns (column ids c1, c2, ... in order), S.ccfg (id -> { w }) and each card's group. saveAll() packs them back. */
+  function pageDefault() { return { name: 'Home', icon: 'mdi:home', columns: [] }; }
+  function cardsToStore() {                             // card settings are shared by every page; a card's group belongs to a page
     var out = {};
     Object.keys(S.cards).forEach(function (id) {
       var kept = {}, key, any = false;
@@ -1817,86 +1796,213 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     });
     return out;
   }
+  function columnWidthClamp(w) { w = parseInt(w, 10); return w >= 1 ? Math.min(4, w) : 2; }
+  function colWidth(colId) { var c = S.ccfg[colId]; return columnWidthClamp(c && c.w); }
+  // a nested Tile group's parent ('' if none): only a Tile group can sit inside a group, and only inside a Box group on this page
+  function groupParent(name) {
+    var c = S.gcfg[name] || {}, parent = c.parent;
+    if (!parent || c.mode !== 'tile' || S.groups.indexOf(parent) < 0 || (S.gcfg[parent] || {}).mode === 'tile') { return ''; }
+    return parent;
+  }
+  function groupColumn(name) {                          // a nested group sits in its parent's column; an unknown column means column 1
+    var parent = groupParent(name), c = S.gcfg[parent || name] || {};
+    return c.col && S.columns.indexOf(c.col) > -1 ? c.col : S.columns[0];
+  }
+  function groupNoHead(name) { var c = S.gcfg[name] || {}; return !!c.nohead && c.mode !== 'tile'; }
+  function groupNameFree(base) { var name = base, n = 2; while (S.groups.indexOf(name) > -1) { name = base + ' ' + n; n++; } return name; }
+  function columnAdd(w) { var n = 1; while (S.columns.indexOf('c' + n) > -1) { n++; } S.columns.push('c' + n); S.ccfg['c' + n] = { w: columnWidthClamp(w) }; return 'c' + n; }
+  // the header-less group at the top of a column; with create, a new one is made there if the column has none
+  function headerlessGroup(colId, create) {
+    var found = '', lowest = 0, name;
+    S.groups.forEach(function (g) {
+      var place = S.order['g:' + g] || 0;
+      if (!groupParent(g) && groupColumn(g) === colId) {
+        if (place < lowest || lowest === 0) { lowest = place; }
+        if (groupNoHead(g) && (!found || place < (S.order['g:' + found] || 0))) { found = g; }
+      }
+    });
+    if (found || !create) { return found; }
+    name = groupNameFree('Cards');
+    S.groups.push(name); S.gcfg[name] = { mode: 'box', w: 0, nohead: true, col: colId }; S.order['g:' + name] = lowest - 10;
+    return name;
+  }
+  // there are no loose cards: a card on the page that is in no group (and is not a badge) goes into the header-less group at the top of column 1
+  function adoptLooseCards() {
+    Object.keys(S.local).forEach(function (id) {
+      if (S.local[id] !== false || isBadge(id) || groupOf(id)) { return; }
+      if (!S.cards[id]) { S.cards[id] = {}; }
+      S.cards[id].group = headerlessGroup(S.columns[0], true);
+      if (S.order[id] === undefined) { S.order[id] = 1e6; }
+    });
+  }
   function pageUnpack(page) {
-    S.local = {}; S.order = {}; S.groups = []; S.gcfg = {}; S.stacks = []; S.scfg = {};
+    S.local = {}; S.order = {}; S.groups = []; S.gcfg = {}; S.columns = []; S.ccfg = {};
     Object.keys(S.cards).forEach(function (id) { delete S.cards[id].group; delete S.cards[id].stack; });
     function copyExtras(from, skip) {
       var to = {}, key;
       for (key in from) { if (from.hasOwnProperty(key) && skip.indexOf(key) < 0) { to[key] = from[key]; } }
       return to;
     }
-    function walk(items, groupName, stackId) {
-      (items || []).forEach(function (item, index) {
-        var position = (index + 1) * 10;
-        if (typeof item === 'string') {
-          S.local[item] = false; S.order[item] = position;
-          if (groupName || stackId) {
-            if (!S.cards[item]) { S.cards[item] = {}; }
-            if (groupName) { S.cards[item].group = groupName; } else { S.cards[item].stack = stackId; }
-          }
-        } else if (item && item.group !== undefined && S.groups.indexOf(item.group) < 0) {
-          S.groups.push(item.group); S.order['g:' + item.group] = position;
-          S.gcfg[item.group] = copyExtras(item, ['group', 'items']);
-          if (stackId) { S.gcfg[item.group].stack = stackId; }
-          walk(item.items, item.group, '');
-        } else if (item && item.stack && !groupName && !stackId && S.stacks.indexOf(item.stack) < 0) {
-          S.stacks.push(item.stack); S.order['s:' + item.stack] = position;
-          S.scfg[item.stack] = copyExtras(item, ['stack', 'items']);
-          walk(item.items, '', item.stack);
-        }
+    function addGroup(item, position, colId, parentName) {
+      if (!item || typeof item !== 'object' || item.group === undefined || item.group === '' || S.groups.indexOf(item.group) > -1) { return; }
+      var name = String(item.group);
+      S.groups.push(name); S.order['g:' + name] = position;
+      S.gcfg[name] = copyExtras(item, ['group', 'items', 'col', 'parent']);
+      if (parentName) { S.gcfg[name].parent = parentName; S.gcfg[name].mode = 'tile'; } else { S.gcfg[name].col = colId; }
+      (item.items || []).forEach(function (sub, index) {
+        var subPosition = (index + 1) * 10;
+        if (typeof sub === 'string') {
+          S.local[sub] = false; S.order[sub] = subPosition;
+          if (!S.cards[sub]) { S.cards[sub] = {}; }
+          S.cards[sub].group = name;
+        } else if (!parentName) { addGroup(sub, subPosition, colId, name); }
       });
     }
-    walk(page.items, '', '');
+    (page.badges || []).forEach(function (id, index) { if (typeof id === 'string') { S.local[id] = false; S.order[id] = (index + 1) * 10; } });
+    (page.columns || []).forEach(function (column) {
+      var colId = columnAdd(column && column.w);
+      ((column && column.items) || []).forEach(function (item, index) { addGroup(item, (index + 1) * 10, colId, ''); });
+    });
+    if (!S.columns.length) { columnAdd(4); }
+    if (!S.groups.length) { headerlessGroup(S.columns[0], true); }     // a new or empty page starts with one header-less group
   }
-  function pagePackItems() {                            // the working records back into a page's items, in the order they show
-    var gi = {}, byGroup = {}, byStack = {}, top = [];
-    S.groups.forEach(function (g, i) { gi[g] = i; byGroup[g] = []; });
-    S.stacks.forEach(function (sid) { byStack[sid] = []; });
+  function pagePack() {                                 // the working records back into the page's badges and columns, in the order they show
+    var inGroup = {}, inColumn = {}, badges = [];
+    adoptLooseCards();
+    S.groups.forEach(function (g) { inGroup[g] = []; });
+    S.columns.forEach(function (colId) { inColumn[colId] = []; });
     Object.keys(S.local).forEach(function (id) {
       if (S.local[id] !== false) { return; }
-      var unit = { k: id, o: S.order[id], card: S.states[id] || { entity_id: id, attributes: {} } }, g = groupOf(id), sk = g ? '' : stackOf(id);
-      if (g) { byGroup[g].push(unit); } else if (sk) { byStack[sk].push(unit); } else { top.push(unit); }
+      var unit = { k: id, o: S.order[id], card: S.states[id] || { entity_id: id, attributes: {} } }, g = groupOf(id);
+      if (g) { inGroup[g].push(unit); } else { badges.push(unit); }
     });
-    S.groups.forEach(function (g) {
-      var unit = { k: 'g:' + g, o: S.order['g:' + g], g: g, gi: gi[g] }, sk = gstack(g);
-      if (sk) { byStack[sk].push(unit); } else { top.push(unit); }
+    S.groups.forEach(function (g, index) {
+      var unit = { k: 'g:' + g, o: S.order['g:' + g], g: g, gi: index }, parent = groupParent(g);
+      if (parent) { inGroup[parent].push(unit); } else { inColumn[groupColumn(g)].push(unit); }
     });
-    S.stacks.forEach(function (sid, i) { top.push({ k: 's:' + sid, o: S.order['s:' + sid], stack: sid, gi: 1000 + i }); });
-    function extras(item, cfg, isDefault) {
-      var key;
-      for (key in cfg) { if (cfg.hasOwnProperty(key) && key !== 'stack' && cfg[key] !== '' && cfg[key] !== undefined && !isDefault(key, cfg[key])) { item[key] = cfg[key]; } }
+    function groupItem(g) {
+      var cfg = S.gcfg[g] || {}, item = { group: g }, key;
+      for (key in cfg) {
+        if (!cfg.hasOwnProperty(key) || key === 'col' || key === 'parent' || key === 'stack' || cfg[key] === '' || cfg[key] === undefined) { continue; }
+        if ((key === 'mode' && cfg[key] === 'box') || (key === 'w' && cfg[key] === 2) || (key === 'nohead' && !cfg[key])) { continue; }
+        item[key] = cfg[key];
+      }
+      item.items = inGroup[g].sort(unitCmp).map(function (u) { return u.card ? u.k : groupItem(u.g); });
       return item;
     }
-    function pack(units) {
-      return units.sort(unitCmp).map(function (u) {
-        if (u.card) { return u.k; }
-        if (u.g !== undefined) {
-          return extras({ group: u.g, items: pack(byGroup[u.g]) }, S.gcfg[u.g] || {}, function (key, value) { return (key === 'mode' && value === 'box') || (key === 'w' && value === 2); });
-        }
-        return extras({ stack: u.stack, items: pack(byStack[u.stack]) }, S.scfg[u.stack] || {}, function (key, value) { return key === 'w' && value === 1; });
-      });
+    var packed = { columns: S.columns.map(function (colId) {
+      return { w: colWidth(colId), items: inColumn[colId].sort(unitCmp).map(function (u) { return groupItem(u.g); }) };
+    }) };
+    if (badges.length) { packed.badges = badges.sort(unitCmp).map(function (u) { return u.k; }); }
+    return packed;
+  }
+  function pageWalk(page, visit) {                      // visit(item, list, index) for every card and group in a stored page, nested ones too
+    function walk(list) {
+      (list || []).forEach(function (item, index) { visit(item, list, index); if (item && typeof item === 'object') { walk(item.items); } });
     }
-    return pack(top);
+    walk(page.badges);
+    (page.columns || []).forEach(function (column) { walk(column.items); });
   }
   function pagesCardIds() {                             // every card on any page: id -> true
     var found = {};
     pageStoreCurrent();
-    function walk(items) { (items || []).forEach(function (item) { if (typeof item === 'string') { found[item] = true; } else if (item) { walk(item.items); } }); }
-    S.pages.forEach(function (page) { walk(page.items); });
+    S.pages.forEach(function (page) { pageWalk(page, function (item) { if (typeof item === 'string') { found[item] = true; } }); });
     return found;
   }
   function pagesRemoveCards(idSet) {                    // takes these cards off every page, then unpacks the page on screen again
     pageStoreCurrent();
-    function keep(items) {
-      return (items || []).filter(function (item) { return typeof item !== 'string' || !idSet[item]; })
-        .map(function (item) { if (typeof item !== 'string' && item) { item.items = keep(item.items); } return item; });
-    }
-    S.pages.forEach(function (page) { page.items = keep(page.items); });
+    function keep(list) { return (list || []).filter(function (item) { return typeof item !== 'string' || !idSet[item]; }); }
+    S.pages.forEach(function (page) {
+      page.badges = keep(page.badges);
+      pageWalk(page, function (item) { if (item && typeof item === 'object') { item.items = keep(item.items); } });
+    });
     pageUnpack(S.pages[S.pageIndex]);
   }
   function pageStoreCurrent() {
     if (!S.pages.length) { S.pages.push(pageDefault()); }
-    S.pages[S.pageIndex].items = pagePackItems();
+    var page = S.pages[S.pageIndex], packed = pagePack();
+    page.columns = packed.columns;
+    if (packed.badges) { page.badges = packed.badges; } else { delete page.badges; }
+    delete page.items;
+  }
+  // A page saved by builds 2026-12-11f to 2026-12-15c ({ name, icon, calendar, items }: loose cards, groups and stacks,
+  // stored as ha_pages) as columns of groups: loose cards (and top-level Tile groups) go into a header-less group at the
+  // top of column 1, the other groups follow in column 1, and each stack becomes a column of its own.
+  function pageFromItems(old) {
+    var page = { name: old.name || 'Home', icon: old.icon || 'mdi:home', columns: [] }, badges = [], loose = null, firstGroups = [], stackColumns = [], taken = {};
+    if (old.calendar === false) { page.calendar = false; }
+    function collectNames(list) { (list || []).forEach(function (item) { if (item && typeof item === 'object') { if (item.group !== undefined) { taken[item.group] = true; } collectNames(item.items); } }); }
+    collectNames(old.items);
+    function headerless(items) {
+      var name = 'Cards', n = 2;
+      while (taken[name]) { name = 'Cards ' + n; n++; }
+      taken[name] = true;
+      return { group: name, nohead: true, w: 0, items: items };
+    }
+    function groupCopy(item) {
+      var copy = {}, key;
+      for (key in item) { if (item.hasOwnProperty(key) && key !== 'stack') { copy[key] = item[key]; } }
+      copy.items = (item.items || []).filter(function (x) { return typeof x === 'string'; });
+      return copy;
+    }
+    (old.items || []).forEach(function (item) {
+      if (typeof item === 'string' && isBadge(item)) { badges.push(item); }
+      else if (typeof item === 'string' || (item && item.group !== undefined && item.mode === 'tile')) {
+        if (!loose) { loose = headerless([]); }
+        loose.items.push(typeof item === 'string' ? item : groupCopy(item));
+      }
+      else if (item && item.group !== undefined) { firstGroups.push(groupCopy(item)); }
+      else if (item && item.stack) {
+        var w = item.w === undefined ? 1 : (item.w === 0 ? 4 : item.w), column = { w: columnWidthClamp(w), items: [] }, run = null;
+        (item.items || []).forEach(function (sub) {
+          if (typeof sub === 'string') {
+            if (isBadge(sub)) { badges.push(sub); return; }
+            if (!run) { run = headerless([]); column.items.push(run); }
+            run.items.push(sub);
+          } else if (sub && sub.group !== undefined) { run = null; column.items.push(groupCopy(sub)); }
+        });
+        stackColumns.push(column);
+      }
+    });
+    if (loose) { firstGroups.unshift(loose); }
+    if (firstGroups.length || !stackColumns.length) { page.columns.push({ w: 4, items: firstGroups }); }
+    page.columns = page.columns.concat(stackColumns);
+    if (badges.length) { page.badges = badges; }
+    return page;
+  }
+  // The separate records of builds before pages (before 2026-12-11f) as the items of one page, in the form pageFromItems reads.
+  // shown: id -> true; cards may still hold each card's group and stack.
+  function legacyItems(shown, order, groups, gcfg, stacks, scfg, cards) {
+    var inGroup = {}, inStack = {}, top = [];
+    // saved order first; without one, cards come before groups, cards by type then name (as those builds showed them), groups in their list order
+    function compareUnits(a, b) {
+      var orderA = order[a.key], orderB = order[b.key], isCardA = typeof a.item === 'string', isCardB = typeof b.item === 'string', typeA, typeB, nameA, nameB;
+      if (orderA !== undefined && orderB !== undefined) { return orderA - orderB; }
+      if (orderA !== undefined || orderB !== undefined) { return orderA !== undefined ? -1 : 1; }
+      if (isCardA !== isCardB) { return isCardA ? -1 : 1; }
+      if (!isCardA) { return a.index - b.index; }
+      typeA = ORDER.indexOf(domainOf(a.key)); typeB = ORDER.indexOf(domainOf(b.key));
+      if (typeA !== typeB) { return typeA - typeB; }
+      nameA = nameOf(S.states[a.key] || { entity_id: a.key }).toLowerCase(); nameB = nameOf(S.states[b.key] || { entity_id: b.key }).toLowerCase();
+      return nameA < nameB ? -1 : (nameA > nameB ? 1 : 0);
+    }
+    function sorted(units) { units.forEach(function (u, index) { u.index = index; }); return units.sort(compareUnits).map(function (u) { return u.item; }); }
+    groups.forEach(function (g) { inGroup[g] = []; });
+    stacks.forEach(function (sid) { inStack[sid] = []; });
+    Object.keys(shown).forEach(function (id) {
+      var c = cards[id] || {}, unit = { key: id, item: id };
+      if (c.group && inGroup[c.group]) { inGroup[c.group].push(unit); }
+      else if (c.stack && inStack[c.stack] && c.size !== 'badge') { inStack[c.stack].push(unit); }
+      else { top.push(unit); }
+    });
+    groups.forEach(function (g) {
+      var cfg = gcfg[g] || {}, item = { group: g }, key;
+      for (key in cfg) { if (cfg.hasOwnProperty(key) && key !== 'stack') { item[key] = cfg[key]; } }
+      item.items = sorted(inGroup[g]);
+      if (cfg.stack && inStack[cfg.stack]) { inStack[cfg.stack].push({ key: 'g:' + g, item: item }); } else { top.push({ key: 'g:' + g, item: item }); }
+    });
+    stacks.forEach(function (sid) { top.push({ key: 's:' + sid, item: { stack: sid, w: (scfg[sid] || {}).w, items: sorted(inStack[sid]) } }); });
+    return sorted(top);
   }
   function pageIconNode(icon) {
     var node = el('span');
@@ -1942,7 +2048,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function pageAdd() {
     saveAll();
-    S.pages.push({ name: 'Page ' + (S.pages.length + 1), icon: 'mdi:star-outline', items: [] });
+    S.pages.push({ name: 'Page ' + (S.pages.length + 1), icon: 'mdi:star-outline', columns: [] });
     pageShow(S.pages.length - 1); saveAll(); openPageEd();
   }
   function openPageEd() {
@@ -2050,20 +2156,25 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }, { passive: true });
     document.addEventListener('touchcancel', function () { swipe = null; }, { passive: true });
   }
-  function pagesLoad() {                                // from ha_pages, or converted once from the older separate records
-    var pages = loadJ('ha_pages', null);
+  function pagesLoad() {                                // from ha_pages2, else converted once from ha_pages or the older separate records
+    var pages = loadJ('ha_pages2', null), converted = false, oldPages;
     S.cards = convertOldSizes(loadJ('ha_cards', {}));
+    if (!pages || !pages.length) {                      // ha_pages is left in place, unused, so an older build still finds its layout
+      oldPages = loadJ('ha_pages', null);
+      if (oldPages && oldPages.length) { pages = oldPages.map(function (page) { return pageFromItems(page || {}); }); converted = true; }
+    }
     if (pages && pages.length) {
       S.pages = pages;
       S.pageIndex = Math.max(0, Math.min(pages.length - 1, parseInt(store('ha_page'), 10) || 0));
       pageUnpack(S.pages[S.pageIndex]);
+      if (converted) { saveAll(); }
       return;
     }
-    S.local = {};
-    var oldShown = loadJ('ha_hidden', {});
-    Object.keys(oldShown).forEach(function (id) { if (oldShown[id] === false) { S.local[id] = false; } });
-    S.order = loadJ('ha_order', {}); S.groups = loadJ('ha_groups', []); S.gcfg = loadJ('ha_gcfg', {}); S.stacks = loadJ('ha_stacks', []); S.scfg = loadJ('ha_scfg', {}); ensureGroups();
-    S.pages = [pageDefault()]; S.pageIndex = 0;
+    var oldShown = loadJ('ha_hidden', {}), shown = {}, page = pageDefault();
+    Object.keys(oldShown).forEach(function (id) { if (oldShown[id] === false) { shown[id] = true; } });
+    page.items = legacyItems(shown, loadJ('ha_order', {}), loadJ('ha_groups', []), loadJ('ha_gcfg', {}), loadJ('ha_stacks', []), loadJ('ha_scfg', {}), S.cards);
+    S.pages = [pageFromItems(page)]; S.pageIndex = 0;
+    pageUnpack(S.pages[0]);
     if (store('ha_layout') !== null || store('ha_hidden') !== null) { saveAll(); }   // the older records are left in place, unused
   }
   function pretty(o) { o = String(o).replace(/_/g, ' '); return o.charAt(0).toUpperCase() + o.slice(1); }
@@ -2238,7 +2349,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_size').value = cardSizeName(id); $('c_modes').value = c.modes || '';
     $('c_remove').style.display = isHidden(id) ? 'none' : 'block';
     fillGroups(groupOf(id));
-    fillStackSelect($('c_stack'), stackOf(id)); updSizeOpts();
+    updSizeOpts();
     $('c_gname').value = c.gname || ''; $('c_style').value = c.style || '';
     $('c_styling').value = (c.style || (c.gname && c.size !== 'badge') || c.modes) ? '1' : '';
     $('c_bname').checked = c.size === 'badge' && c.gname === 'hide';
@@ -2270,12 +2381,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('c_icon_l').textContent = sf ? 'Icon when on / open / unlocked: search by name (e.g. lamp), or type an mdi: name or an emoji. Blank uses the default.' : 'Icon: search by name (e.g. lamp), or type an mdi: name or an emoji. Blank uses the default.';
     $('ic_res').innerHTML = ''; $('ced').style.display = 'block';
   }
-  // choosing Badge: the Stack option hides and clears (a badge can't sit in a stack on its own),
-  // and "Hide the name" shows in place of Custom's "Name in Glance style" (both are the card's gname)
+  // choosing Badge: "Hide the name" shows in place of Custom's "Name in Glance style" (both are the card's gname)
   function updSizeOpts() {
     var badge = $('c_size').value === 'badge';
-    if (badge) { $('c_stack').value = ''; }
-    $('c_swrap').style.display = S.stacks.length && !badge ? 'block' : 'none';
     $('c_bname_w').style.display = badge ? 'block' : 'none';
     updCust();
   }
@@ -2304,7 +2412,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (gn) { if (S.groups.indexOf(gn) < 0) { S.groups.push(gn); } g = gn; }
     }
     if (g) { c.group = g; }
-    if ($('c_stack').value && !g && c.size !== 'badge') { c.stack = $('c_stack').value; }
     if (c.size === 'badge') { if ($('c_bname').checked) { c.gname = 'hide'; } }
     else if (cust && $('c_gname').value) { c.gname = $('c_gname').value; }
     if (cust && $('c_style').value) { c.style = $('c_style').value; }
@@ -4456,12 +4563,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
      Touch: press and hold, then drag. Mouse: just click and drag. */
   var DR = null;
   function hasCls(n, c) { return (' ' + n.className + ' ').indexOf(' ' + c + ' ') > -1; }
-  // the card, group heading, group tile or stack heading pressed, inside one of the drag areas (data-droot: the grid,
+  // the card, group heading or group tile pressed, inside one of the drag areas (data-droot: the grid,
   // the badge strip, and the group pop-up's cards and badges)
   function dragItem(n) {
     while (n && n !== document.body) {
       if (n.getAttribute && n.getAttribute('data-droot')) { return null; }
-      if (n.className && (hasCls(n, 'tile') || hasCls(n, 'gh') || hasCls(n, 'sh'))) { return n; }
+      if (n.className && (hasCls(n, 'tile') || hasCls(n, 'gh'))) { return n; }
       n = n.parentNode;
     }
     return null;
@@ -4484,7 +4591,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!it) { return; }
     while (n && n !== it) { if (n.tagName === 'BUTTON' || n.tagName === 'SELECT') { return; } n = n.parentNode; }
     var groupTile = hasCls(it, 'gtile');
-    DR = { it: it, kind: (hasCls(it, 'gh') || groupTile) ? 'group' : (hasCls(it, 'sh') ? 'stack' : 'card'), groupTile: groupTile, local: groupTile ? null : localDragArea(it),
+    DR = { it: it, kind: (hasCls(it, 'gh') || groupTile) ? 'group' : 'card', groupTile: groupTile, local: groupTile ? null : localDragArea(it),
       mouse: !!mouse, x0: x, y0: y, x: x, y: y, on: false, dir: 0, raf: 0, tgt: null };
     if (!mouse) { DR.timer = setTimeout(dragBegin, 280); }   // finger: press and hold (so scrolling still works). Mouse: just drag.
   }
@@ -4499,28 +4606,32 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (e && e.cancelable) { e.preventDefault(); }
     dragUpdate();
   }
-  // measurements of one card, or of one group box together with its cards
+  function rectOf(k, sx, sy) { var r = k.getBoundingClientRect(); return { el: k, l: r.left + sx, t: r.top + sy, r: r.right + sx, b: r.bottom + sy }; }
+  // measurements of a group tile, or of a group box with its cards and nested Tile groups (tiles: { id } or { g }; hb: header bottom)
   function boxOf(k, sx, sy) {
-    var r = k.getBoundingClientRect(), u = { el: k, l: r.left + sx, t: r.top + sy, r: r.right + sx, b: r.bottom + sy }, tl, j, hd;
-    if (hasCls(k, 'gbox')) {
-      u.box = true; u.g = k.getAttribute('data-g'); u.tiles = [];
-      hd = k.children[0].getBoundingClientRect(); u.hb = hd.bottom + sy;
-      tl = [];
-      for (j = 1; j < k.children.length; j++) { if (hasCls(k.children[j], 'gin')) { tl = k.children[j].children; } }
-      for (j = 0; j < tl.length; j++) {
-        if (hasCls(tl[j], 'tile')) { r = tl[j].getBoundingClientRect(); u.tiles.push({ el: tl[j], id: tl[j].getAttribute('data-id'), l: r.left + sx, t: r.top + sy, r: r.right + sx, b: r.bottom + sy }); }
-      }
-    } else if (hasCls(k, 'gtile')) { u.groupTile = true; u.g = k.getAttribute('data-g'); }
-    else { u.id = k.getAttribute('data-id'); }
+    var u = rectOf(k, sx, sy), j, inner = null, tile;
+    u.g = k.getAttribute('data-g');
+    if (hasCls(k, 'gtile')) { u.groupTile = true; return u; }
+    u.box = true; u.tiles = []; u.hb = u.t;
+    for (j = 0; j < k.children.length; j++) {
+      if (hasCls(k.children[j], 'gh')) { u.hb = k.children[j].getBoundingClientRect().bottom + sy; }
+      if (hasCls(k.children[j], 'gin')) { inner = k.children[j]; }
+    }
+    for (j = 0; inner && j < inner.children.length; j++) {
+      if (!hasCls(inner.children[j], 'tile')) { continue; }
+      tile = rectOf(inner.children[j], sx, sy);
+      tile.id = inner.children[j].getAttribute('data-id'); tile.g = inner.children[j].getAttribute('data-g');
+      u.tiles.push(tile);
+    }
     return u;
   }
-  function unitKey(u) { return u.stack ? 's:' + u.sid : ((u.box || u.groupTile) ? 'g:' + u.g : u.id); }
+  function tileKey(tile) { return tile.id || 'g:' + tile.g; }
   function inside(u, px, py) { return px >= u.l && px <= u.r && py >= u.t && py <= u.b; }
   function dragBegin() {
     var d = DR; if (!d || d.on) { return; }
     d.on = true; S.drag = true;
-    var g = $('grid'), kids = d.local ? [] : g.children, sx = window.pageXOffset, sy = window.pageYOffset, i, j, r, k, u, inner;
-    d.units = [];
+    var kids = d.local ? [] : $('grid').children, sx = window.pageXOffset, sy = window.pageYOffset, i, j, r, k, u, col, parts;
+    d.units = []; d.columns = [];
     if (d.local) {                                 // one unit: the row or pop-up, measured in screen positions (it may sit in a fixed pop-up)
       r = d.local.getBoundingClientRect();
       u = { el: d.local, box: true, g: localDragGroup(d.local), hb: -1e9, l: r.left, t: r.top, r: r.right, b: r.bottom, tiles: [] };
@@ -4530,17 +4641,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       }
       d.units.push(u);
     }
-    for (i = 0; i < kids.length; i++) {
-      k = kids[i];
-      if (hasCls(k, 'addtile')) { continue; }
-      if (hasCls(k, 'stk')) {
-        r = k.getBoundingClientRect();
-        u = { el: k, stack: true, sid: k.getAttribute('data-s'), l: r.left + sx, t: r.top + sy, r: r.right + sx, b: r.bottom + sy, members: [] };
-        u.hb = k.children[0].getBoundingClientRect().bottom + sy;
-        inner = k.children[1].children;
-        for (j = 0; j < inner.length; j++) { if (hasCls(inner[j], 'gbox') || hasCls(inner[j], 'tile')) { u.members.push(boxOf(inner[j], sx, sy)); } }
-      } else { u = boxOf(k, sx, sy); }
-      d.units.push(u);
+    for (i = 0; i < kids.length; i++) {            // each column with its groups; hb: the bottom of the column's heading
+      if (!hasCls(kids[i], 'gcol')) { continue; }
+      col = rectOf(kids[i], sx, sy); col.c = kids[i].getAttribute('data-c'); col.hb = col.t; col.groups = [];
+      for (j = 0; j < kids[i].children.length; j++) {
+        k = kids[i].children[j];
+        if (hasCls(k, 'colh')) { col.hb = k.getBoundingClientRect().bottom + sy; }
+        if (hasCls(k, 'gcin')) { parts = k.children; }
+      }
+      for (j = 0; parts && j < parts.length; j++) { if (hasCls(parts[j], 'gbox') || hasCls(parts[j], 'gtile')) { col.groups.push(boxOf(parts[j], sx, sy)); } }
+      d.columns.push(col);
     }
     d.src = (d.kind === 'card' || d.groupTile) ? d.it : d.it.parentNode;
     r = d.it.getBoundingClientRect(); d.offX = d.x0 - r.left; d.offY = d.y0 - r.top;
@@ -4555,30 +4665,22 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var dx = px < o.l ? o.l - px : (px > o.r ? px - o.r : 0), dy = py < o.t ? o.t - py : (py > o.b ? py - o.b : 0);
     return dx * dx + dy * dy;
   }
-  // nearest card, group box or stack in the main flow; the marker sits on its left or right edge
-  function flowTarget(px, py, skipEl) {
-    var d = DR, best = null, bd = 1e12, i, o, dist;
-    for (i = 0; i < d.units.length; i++) {
-      o = d.units[i]; if (o.el === skipEl) { continue; }
-      dist = rectDist(o, px, py);
-      if (dist < bd) { bd = dist; best = o; }
-    }
-    if (!best) { return null; }
-    var after = px > (best.l + best.r) / 2;
-    return { top: true, key: unitKey(best), after: after, mark: { l: after ? best.r + 3 : best.l - 7, t: best.t, w: 4, h: best.b - best.t } };
+  function nearestColumn(px, py) {
+    var best = null, bestDist = 1e12, i, dist;
+    for (i = 0; i < DR.columns.length; i++) { dist = rectDist(DR.columns[i], px, py); if (dist < bestDist) { bestDist = dist; best = DR.columns[i]; } }
+    return best;
   }
-  // inside a stack: members sit one above the other, so before / after is decided by height
-  function stackTarget(u, px, py, skipEl) {
-    var best = null, bd = 1e12, i, o, dist, after;
-    for (i = 0; i < u.members.length; i++) {
-      o = u.members[i]; if (o.el === skipEl) { continue; }
-      dist = rectDist(o, px, py);
-      if (dist < bd) { bd = dist; best = o; }
-    }
-    if (!best || py <= u.hb) { return { stack: u.sid, start: true, mark: { l: u.l + 8, t: u.hb + 1, w: u.r - u.l - 16, h: 4 } }; }
-    after = py > (best.t + best.b) / 2;
-    return { stack: u.sid, key: unitKey(best), after: after, mark: { l: best.l, t: after ? best.b + 3 : best.t - 7, w: best.r - best.l, h: 4 } };
+  function groupUnder(col, px, py) {
+    var i;
+    for (i = 0; col && i < col.groups.length; i++) { if (inside(col.groups[i], px, py)) { return col.groups[i]; } }
+    return null;
   }
+  function boxUnit(d, g) {
+    var i, j;
+    for (i = 0; i < d.columns.length; i++) { for (j = 0; j < d.columns[i].groups.length; j++) { if (d.columns[i].groups[j].box && d.columns[i].groups[j].g === g) { return d.columns[i].groups[j]; } } }
+    return null;
+  }
+  // inside a group box (or the row / pop-up of a local drag): before or after the nearest card, or at the start under the header
   function inGroupTarget(u, px, py) {
     var d = DR, best = null, bd = 1e12, j, o, dist, after;
     for (j = 0; j < u.tiles.length; j++) {
@@ -4588,35 +4690,42 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     if (!best || py <= u.hb) { return { g: u.g, start: true, mark: { l: u.l + 10, t: u.hb + 1, w: u.r - u.l - 20, h: 4 } }; }
     after = px > (best.l + best.r) / 2;
-    return { g: u.g, id: best.id, after: after, mark: { l: after ? best.r + 3 : best.l - 7, t: best.t, w: 4, h: best.b - best.t } };
+    return { g: u.g, key: tileKey(best), after: after, mark: { l: after ? best.r + 3 : best.l - 7, t: best.t, w: 4, h: best.b - best.t } };
   }
+  // a card goes into the group box under the finger, or into the group tile under it (at the end); elsewhere it doesn't drop
   function cardTarget(px, py) {
-    var d = DR, i, j, u, m;
-    for (i = 0; i < d.units.length; i++) {
-      u = d.units[i];
-      if (!inside(u, px, py)) { continue; }
-      if (d.local) { return inGroupTarget(u, px, py); }
-      if (u.box) { return inGroupTarget(u, px, py); }
-      if (u.groupTile) { return intoGroupTileTarget(u); }
-      if (u.stack) {
-        for (j = 0; j < u.members.length; j++) {
-          m = u.members[j];
-          if (m.box && inside(m, px, py)) { return inGroupTarget(m, px, py); }
-          if (m.groupTile && inside(m, px, py)) { return intoGroupTileTarget(m); }
-        }
-        if (isBadge(d.it.getAttribute('data-id'))) { return null; }      // badges can't go into a stack on their own
-        return stackTarget(u, px, py, d.it);
-      }
-    }
-    if (d.local) { return null; }
-    return flowTarget(px, py, d.it);
+    var d = DR, u, j, col;
+    if (d.local) { return inside(d.units[0], px, py) ? inGroupTarget(d.units[0], px, py) : null; }
+    col = nearestColumn(px, py);
+    u = col && inside(col, px, py) ? groupUnder(col, px, py) : null;
+    if (!u) { return null; }
+    if (u.groupTile) { return intoGroupTileTarget(u); }
+    for (j = 0; j < u.tiles.length; j++) { if (u.tiles[j].g && inside(u.tiles[j], px, py)) { return intoGroupTileTarget(u.tiles[j]); } }
+    return inGroupTarget(u, px, py);
   }
   // a card let go over a group tile joins that group, at the end; a ring round the tile shows it
   function intoGroupTileTarget(u) { return { g: u.g, into: true, ring: true, mark: { l: u.l - 4, t: u.t - 4, w: u.r - u.l + 8, h: u.b - u.t + 8 } }; }
+  // a group goes before or after the nearest group in the nearest column (an empty column: at its top).
+  // A Tile group let go inside a Box group's cards goes into that group (one level only).
   function groupDragTarget(px, py) {
-    var d = DR, i, u;
-    for (i = 0; i < d.units.length; i++) { u = d.units[i]; if (u.stack && inside(u, px, py)) { return stackTarget(u, px, py, d.src); } }
-    return flowTarget(px, py, d.src);
+    var d = DR, col = nearestColumn(px, py), u, best = null, bestDist = 1e12, i, o, dist, after, target;
+    if (!col) { return null; }
+    if (d.groupTile) {
+      u = groupUnder(col, px, py);
+      if (u && u.box && u.el !== d.src && py > u.hb) { target = inGroupTarget(u, px, py); target.nest = true; return target; }
+    }
+    for (i = 0; i < col.groups.length; i++) {
+      o = col.groups[i]; if (o.el === d.src) { continue; }
+      dist = rectDist(o, px, py);
+      if (dist < bestDist) { bestDist = dist; best = o; }
+    }
+    if (!best) { return { c: col.c, start: true, mark: { l: col.l + 8, t: col.hb + 1, w: col.r - col.l - 16, h: 4 } }; }
+    if (best.r - best.l > (col.r - col.l) * 0.75) {          // a group as wide as its column: above or below it
+      after = py > (best.t + best.b) / 2;
+      return { c: col.c, key: 'g:' + best.g, after: after, mark: { l: best.l, t: after ? best.b + 3 : best.t - 7, w: best.r - best.l, h: 4 } };
+    }
+    after = px > (best.l + best.r) / 2;
+    return { c: col.c, key: 'g:' + best.g, after: after, mark: { l: after ? best.r + 3 : best.l - 7, t: best.t, w: 4, h: best.b - best.t } };
   }
   function dragUpdate() {
     var d = DR; if (!d || !d.on) { return; }
@@ -4625,7 +4734,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     d.dir = d.local ? 0 : (d.y < 70 ? -1 : (d.y > window.innerHeight - 70 ? 1 : 0));     // no scrolling while moving within a row or pop-up
     if (d.dir && !d.raf) { d.raf = requestAnimationFrame(dragScroll); }
     var px = d.x + (d.local ? 0 : window.pageXOffset), py = d.y + (d.local ? 0 : window.pageYOffset);
-    d.tgt = d.kind === 'card' ? cardTarget(px, py) : (d.kind === 'group' ? groupDragTarget(px, py) : flowTarget(px, py, d.src));
+    d.tgt = d.kind === 'card' ? cardTarget(px, py) : groupDragTarget(px, py);
     var m = d.mark.style, t = d.tgt;
     if (!t) { m.display = 'none'; return; }
     d.mark.className = t.ring ? 'dmark ring' : 'dmark';
@@ -4638,78 +4747,54 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     window.scrollBy(0, d.dir * 12);
     dragUpdate();
   }
-  // give every card on the dashboard (and every group and stack) an order number, in the sequence given
+  // give each card or group in the list an order number, in the sequence given (cards no longer on the page are skipped)
   function setUnitOrder(keys) {
     var k = 0;
     keys.forEach(function (key) {
-      if (key.indexOf('g:') !== 0 && key.indexOf('s:') !== 0 && isHidden(key)) { return; }
+      if (key.indexOf('g:') !== 0 && isHidden(key)) { return; }
       S.order[key] = k; k += 10;
     });
   }
-  function flowKeys(d, skipKey) {
-    var keys = [];
-    d.units.forEach(function (u) { var key = unitKey(u); if (key !== skipKey) { keys.push(key); } });
-    return keys;
-  }
-  function stackKeys(d, sid, skipKey) {
-    var keys = [];
-    d.units.forEach(function (u) { if (u.stack && u.sid === sid) { u.members.forEach(function (m) { var key = unitKey(m); if (key !== skipKey) { keys.push(key); } }); } });
-    return keys;
-  }
-  function boxUnit(d, g) {
-    var i, j, u;
-    for (i = 0; i < d.units.length; i++) {
-      u = d.units[i];
-      if (u.box && u.g === g) { return u; }
-      if (u.stack) { for (j = 0; j < u.members.length; j++) { if (u.members[j].box && u.members[j].g === g) { return u.members[j]; } } }
-    }
-    return null;
-  }
   function placeKey(keys, t, key) { keys.splice(t.start ? 0 : keys.indexOf(t.key) + (t.after ? 1 : 0), 0, key); }
   function dropCard(d) {
-    var t = d.tgt, id = d.it.getAttribute('data-id'), c = S.cards[id] || {}, keys, list = [], k = 0, bu;
+    var t = d.tgt, id = d.it.getAttribute('data-id'), c = S.cards[id] || {}, keys = [], k = 0, box;
     if (t.into) {
-      grpItems(t.g).forEach(function (s) { if (S.order[s.entity_id] >= k) { k = S.order[s.entity_id] + 10; } });
-      c.group = t.g; delete c.stack; S.order[id] = k;
-    } else if (t.g) {
-      bu = boxUnit(d, t.g);
-      if (bu) { bu.tiles.forEach(function (x) { if (x.id !== id) { list.push(x.id); } }); }
-      list.splice(t.start ? 0 : list.indexOf(t.id) + (t.after ? 1 : 0), 0, id);
-      c.group = t.g; delete c.stack;
-      list.forEach(function (x) { if (!isHidden(x)) { S.order[x] = k; k += 10; } });
-    } else if (t.stack) {
-      keys = stackKeys(d, t.stack, id); placeKey(keys, t, id);
-      delete c.group; c.stack = t.stack;
-      setUnitOrder(keys);
+      Object.keys(S.local).forEach(function (x) { if (groupOf(x) === t.g && S.order[x] >= k) { k = S.order[x] + 10; } });
+      c.group = t.g; S.order[id] = k;
     } else {
-      keys = flowKeys(d, id); placeKey(keys, t, id);
-      delete c.group; delete c.stack;
+      box = boxUnit(d, t.g);
+      if (box) { box.tiles.forEach(function (x) { if (tileKey(x) !== id) { keys.push(tileKey(x)); } }); }
+      placeKey(keys, t, id);
+      c.group = t.g;
       setUnitOrder(keys);
     }
-    if (Object.keys(c).length) { S.cards[id] = c; } else { delete S.cards[id]; }
+    S.cards[id] = c;
     saveAll();
   }
   // a badge or a card in a group pop-up moved among its neighbours: they swap order places, so other cards keep theirs
   function dropLocal(d) {
     var t = d.tgt, id = d.it.getAttribute('data-id'), ids = [], places = [], allKnown = true;
     d.units[0].tiles.forEach(function (x) { if (x.id !== id) { ids.push(x.id); } });
-    ids.splice(t.start ? 0 : ids.indexOf(t.id) + (t.after ? 1 : 0), 0, id);
+    ids.splice(t.start ? 0 : ids.indexOf(t.key) + (t.after ? 1 : 0), 0, id);
     ids.forEach(function (x) { if (S.order[x] === undefined) { allKnown = false; } places.push(S.order[x]); });
     places.sort(function (a, b) { return a - b; });
     ids.forEach(function (x, index) { S.order[x] = allKnown ? places[index] : index * 10; });
     saveAll();
   }
   function dropGroup(d) {
-    var g = d.it.getAttribute('data-g'), t = d.tgt, c = S.gcfg[g] || {}, keys;
-    if (t.stack) { keys = stackKeys(d, t.stack, 'g:' + g); c.stack = t.stack; } else { keys = flowKeys(d, 'g:' + g); delete c.stack; }
+    var g = d.it.getAttribute('data-g'), t = d.tgt, c = S.gcfg[g] || {}, keys = [], box, i;
+    if (t.nest) {                                  // a Tile group into a Box group
+      box = boxUnit(d, t.g);
+      if (box) { box.tiles.forEach(function (x) { if (tileKey(x) !== 'g:' + g) { keys.push(tileKey(x)); } }); }
+      c.parent = t.g; c.mode = 'tile'; delete c.col;
+    } else {
+      for (i = 0; i < d.columns.length; i++) {
+        if (d.columns[i].c === t.c) { d.columns[i].groups.forEach(function (x) { if (x.g !== g) { keys.push('g:' + x.g); } }); }
+      }
+      c.col = t.c; delete c.parent;
+    }
     placeKey(keys, t, 'g:' + g);
     S.gcfg[g] = c;
-    setUnitOrder(keys);
-    saveAll();
-  }
-  function dropStack(d) {
-    var keys = flowKeys(d, 's:' + d.it.parentNode.getAttribute('data-s'));
-    placeKey(keys, d.tgt, 's:' + d.it.parentNode.getAttribute('data-s'));
     setUnitOrder(keys);
     saveAll();
   }
@@ -4721,7 +4806,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (d.raf) { cancelAnimationFrame(d.raf); }
     document.body.removeChild(d.clone); document.body.removeChild(d.mark);
     S.drag = false; S.noClick = true; setTimeout(function () { S.noClick = false; }, 450);
-    if (apply && d.tgt) { if (d.local) { dropLocal(d); } else if (d.kind === 'card') { dropCard(d); } else if (d.kind === 'group') { dropGroup(d); } else { dropStack(d); } }
+    if (apply && d.tgt) { if (d.local) { dropLocal(d); } else if (d.kind === 'card') { dropCard(d); } else { dropGroup(d); } }
     render();
   }
   function wireDrag() { ['grid', 'bpstrip', 'grp_b', 'grp_bp'].forEach(function (areaId) { wireDragArea($(areaId)); }); wireDragDocument(); }
@@ -4773,15 +4858,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function groupEdToggle() {
     var t = $('g_mode').value === 'tile';
-    $('g_wrap').style.display = (t || $('g_stack').value) ? 'none' : 'block'; $('g_iwrap').style.display = t ? 'block' : 'none'; $('g_twrap').style.display = t ? 'block' : 'none';
+    $('g_wrap').style.display = t ? 'none' : 'block'; $('g_iwrap').style.display = t ? 'block' : 'none'; $('g_twrap').style.display = t ? 'block' : 'none';
   }
   function openGroupEd(name) {
     var c = S.gcfg[name] || {};
     S.gedit = name; S.gdelArm = false; clearTimeout(S.gdelT);
     $('g_name').value = name; $('g_mode').value = c.mode === 'tile' ? 'tile' : 'box';
     $('g_w').value = String(gwidth(name)); $('g_icon').value = c.icon || ''; $('g_tap').value = c.tap === 'toggle' ? 'toggle' : 'open';
-    $('g_hide').checked = false;
-    fillStackSelect($('g_stack'), gstack(name)); $('g_swrap').style.display = S.stacks.length ? 'block' : 'none';
+    $('g_hide').checked = false; $('g_nohead').checked = !!c.nohead;
     $('ic_res3').innerHTML = ''; $('g_err').textContent = ''; $('g_del').textContent = 'Delete group'; $('g_del').className = 'btn';
     groupEdToggle();
     $('ged').style.display = 'block';
@@ -4796,10 +4880,19 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (S.gcfg[old]) { S.gcfg[n] = S.gcfg[old]; delete S.gcfg[old]; }
       if (S.order['g:' + old] !== undefined) { S.order['g:' + n] = S.order['g:' + old]; delete S.order['g:' + old]; }
       Object.keys(S.cards).forEach(function (id) { if (S.cards[id].group === old) { S.cards[id].group = n; } });
+      Object.keys(S.gcfg).forEach(function (g) { if (S.gcfg[g].parent === old) { S.gcfg[g].parent = n; } });
     }
     c = S.gcfg[n] || {};
     c.mode = $('g_mode').value; c.w = parseInt($('g_w').value, 10);
-    if ($('g_stack').value) { c.stack = $('g_stack').value; } else { delete c.stack; }
+    if ($('g_nohead').checked && c.mode !== 'tile') { c.nohead = true; } else { delete c.nohead; }
+    if (c.parent && c.mode !== 'tile') {           // a nested group switched to Box moves out, just after the group it was in
+      c.col = groupColumn(c.parent); S.order['g:' + n] = (S.order['g:' + c.parent] || 0) + 5; delete c.parent;
+    }
+    if (c.mode === 'tile' && !c.parent) {          // a Box group becoming a Tile: the Tile groups inside it move out, just after it
+      S.groups.forEach(function (g, index) {
+        if ((S.gcfg[g] || {}).parent === n) { S.gcfg[g].col = groupColumn(n); delete S.gcfg[g].parent; S.order['g:' + g] = (S.order['g:' + n] || 0) + 1 + index / 1000; }
+      });
+    }
     ic = $('g_icon').value.replace(/\s+/g, '');
     if (ic) { c.icon = ic; } else { delete c.icon; }
     if ($('g_tap').value === 'toggle' && c.mode === 'tile') { c.tap = 'toggle'; } else { delete c.tap; }
@@ -4816,78 +4909,32 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     groupDelete(name, $('g_hide').checked);
     closeGroupEd();
   }
-  // removes a group from this page. Its cards either leave the page too, or take the group's place, in their order
+  // removes a group from this page. Keeping its cards: a nested Tile group's cards go into its parent group, in its place;
+  // any other group stays where it is as a header-less group. Removing them: its cards (and any nested groups) leave the page.
   function groupDelete(name, removeCards) {
-    var groupPlace = S.order['g:' + name] || 0, groupStack = gstack(name), members = grpItems(name), step = 10 / (members.length + 1);
+    groupDeleteQuiet(name, removeCards);
+    saveAll(); render();
+  }
+  function groupDeleteQuiet(name, removeCards) {
+    var parent = groupParent(name), c = S.gcfg[name] || {}, place = S.order['g:' + name] || 0, members = grpItems(name), step = 10 / (members.length + 1);
+    if (!removeCards && !parent) { c.mode = 'box'; c.nohead = true; delete c.tap; S.gcfg[name] = c; return; }
+    S.groups.filter(function (g) { return groupParent(g) === name; }).forEach(function (g) { groupDeleteQuiet(g, true); });
     members.forEach(function (s, index) {
-      var id = s.entity_id, c = S.cards[id];
-      delete c.group;
-      if (removeCards) { setHidden(id, true); }
-      else { S.order[id] = groupPlace + (index + 1) * step; if (groupStack) { c.stack = groupStack; } }
-      if (!Object.keys(c).length) { delete S.cards[id]; }
+      var id = s.entity_id, card = S.cards[id];
+      if (removeCards) { delete card.group; setHidden(id, true); if (!Object.keys(card).length) { delete S.cards[id]; } }
+      else { card.group = parent; S.order[id] = place + (index + 1) * step; }
     });
     S.groups.splice(S.groups.indexOf(name), 1);
     delete S.gcfg[name]; delete S.order['g:' + name];
-    saveAll(); render();
   }
-
-  /* ---------- stacks ---------- */
-  function fillStackSelect(sel, cur) {
-    var o = document.createElement('option');
-    sel.innerHTML = '';
-    o.value = ''; o.textContent = 'None'; sel.appendChild(o);
-    S.stacks.forEach(function (sid) { var op = document.createElement('option'); op.value = sid; op.textContent = stackName(sid); sel.appendChild(op); });
-    sel.value = cur || '';
-  }
-  function stackNameTaken(n, except) {
-    return S.stacks.some(function (sid) { return sid !== except && stackName(sid).toLowerCase() === n.toLowerCase(); });
-  }
-  function addGroup() {
-    var n = 1, nm;
+  function addGroup() {                            // a new group goes at the end of column 1
+    var n = 1, nm, last = 0;
     while (S.groups.indexOf('Group ' + n) > -1) { n++; }
-    nm = 'Group ' + n; S.groups.push(nm); S.gcfg[nm] = { mode: 'box', w: 1 };
+    S.groups.forEach(function (g) { if (!groupParent(g) && groupColumn(g) === S.columns[0]) { last = Math.max(last, S.order['g:' + g] || 0); } });
+    nm = 'Group ' + n; S.groups.push(nm); S.gcfg[nm] = { mode: 'box', w: 1, col: S.columns[0] }; S.order['g:' + nm] = last + 10;
     closeAddPicker();
     saveAll(); render(); openGroupEd(nm);
   }
-  function addStack() {
-    closeAddPicker();
-    var n = 1, sid = 's' + new Date().getTime().toString(36);
-    while (stackNameTaken('Stack ' + n)) { n++; }
-    S.stacks.push(sid); S.scfg[sid] = { name: 'Stack ' + n, w: 1 };
-    saveAll(); render(); openStackEd(sid);
-  }
-  function openStackEd(sid) {
-    S.sedit = sid; S.sdelArm = false; clearTimeout(S.sdelT);
-    $('s_name').value = stackName(sid); $('s_w').value = String(stackW(sid));
-    $('s_err').textContent = ''; $('s_del').textContent = 'Delete stack'; $('s_del').className = 'btn';
-    $('sed').style.display = 'block';
-  }
-  function closeStackEd() { clearTimeout(S.sdelT); S.sedit = null; $('sed').style.display = 'none'; }
-  function saveStackEd() {
-    var sid = S.sedit, n = $('s_name').value.replace(/^\s+|\s+$/g, ''), c;
-    if (!n) { $('s_err').textContent = 'Give the stack a name.'; return; }
-    if (stackNameTaken(n, sid)) { $('s_err').textContent = 'A stack with that name already exists.'; return; }
-    c = S.scfg[sid] || {}; c.name = n; c.w = parseInt($('s_w').value, 10); S.scfg[sid] = c;
-    saveAll(); closeStackEd(); render();
-  }
-  function deleteStackEd() {                       // two taps; the groups and cards go back to the main page
-    var sid = S.sedit, b = $('s_del');
-    if (!S.sdelArm) {
-      S.sdelArm = true; b.textContent = 'Tap again to delete'; b.className = 'btn armed';
-      S.sdelT = setTimeout(function () { S.sdelArm = false; b.textContent = 'Delete stack'; b.className = 'btn'; }, 3500);
-      return;
-    }
-    stackDelete(sid);
-    closeStackEd();
-  }
-  function stackDelete(sid) {                      // the stack's groups and cards stay on the page
-    S.stacks.splice(S.stacks.indexOf(sid), 1);
-    delete S.scfg[sid]; delete S.order['s:' + sid];
-    Object.keys(S.cards).forEach(function (id) { if (S.cards[id].stack === sid) { delete S.cards[id].stack; if (!Object.keys(S.cards[id]).length) { delete S.cards[id]; } } });
-    Object.keys(S.gcfg).forEach(function (g) { if (S.gcfg[g].stack === sid) { delete S.gcfg[g].stack; } });
-    saveAll(); render();
-  }
-
   /* ---------- settings in place (Edit): the pencils on the calendar, the corner buttons and the media bar ----------
      One pop-up (#ipm) borrows the matching parts of the Edit sections (their wiring stays as it is) and puts them back
      when it closes, so the same controls work in both places until the settings pop-up replaces the sections. */
@@ -4970,7 +5017,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     row.addEventListener('click', function () { cardAddToPage(id); $('addp_msg').textContent = 'Added ' + nameOf(s) + '.'; addPickerDraw(); });
     return row;
   }
-  function cardAddToPage(id) {                     // at the end of the page, after every card, group and stack
+  function cardAddToPage(id) {                     // a badge: the end of the strip; a card: the end of the header-less group at the top of column 1
     var last = 0;
     Object.keys(S.order).forEach(function (key) { if (S.order[key] > last) { last = S.order[key]; } });
     setHidden(id, false); S.order[id] = last + 10;
@@ -4993,20 +5040,23 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function cardOffPage(id) {
     var c = S.cards[id];
     setHidden(id, true);
-    if (c) { delete c.group; delete c.stack; if (!Object.keys(c).length) { delete S.cards[id]; } }
+    if (c) { delete c.group; if (!Object.keys(c).length) { delete S.cards[id]; } }
     saveAll(); render();
   }
-  function cardOutOfGroup(id) {                    // the card takes a place on the page just after its group (in the group's stack, if any)
-    var name = groupOf(id), c = S.cards[id], groupStack = gstack(name);
-    delete c.group;
-    if (groupStack) { c.stack = groupStack; }
-    S.order[id] = (S.order['g:' + name] || 0) + 5;
-    if (!Object.keys(c).length) { delete S.cards[id]; }
+  // a badge goes to the strip above the cards; a card in a nested Tile group goes into the group around it;
+  // any other card goes to the end of the header-less group at the top of its column
+  function cardOutOfGroup(id) {
+    var name = groupOf(id), c = S.cards[id], parent = groupParent(name), target;
+    if (isBadge(id)) { delete c.group; if (!Object.keys(c).length) { delete S.cards[id]; } }
+    else {
+      target = parent || headerlessGroup(groupColumn(name), true);
+      c.group = target; S.order[id] = 1e6;
+    }
     saveAll(); render();
   }
   function cardRemoveAsk(id) {
     var name = groupOf(id), s = S.states[id];
-    if (!name) { cardOffPage(id); return; }
+    if (!name || (groupNoHead(name) && !isBadge(id))) { cardOffPage(id); return; }   // loose-looking cards leave at once (they can be added again)
     removeAsk(s ? nameOf(s) : id, 'This card is in the group \u201C' + name + '\u201D.', [
       { label: 'Out of the group', run: function () { cardOutOfGroup(id); } },
       { label: 'Off this page', strong: true, run: function () { cardOffPage(id); } }
@@ -5018,12 +5068,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       { label: 'Remove its cards from the page too', strong: true, run: function () { groupDelete(name, true); } }
     ]);
   }
-  function stackRemoveAsk(sid) {
-    removeAsk('Remove the stack \u201C' + stackName(sid) + '\u201D?', 'Its groups and cards stay on the page.', [
-      { label: 'Remove the stack', strong: true, run: function () { stackDelete(sid); } }
-    ]);
-  }
-
   /* ---------- Home Assistant (Material Design) icons ---------- */
   var MDI = { light: 'lightbulb', switch: 'toggle-switch', input_boolean: 'toggle-switch', fan: 'fan', cover: 'window-shutter',
     lock: 'lock', climate: 'thermostat', input_select: 'format-list-bulleted', select: 'format-list-bulleted', scene: 'palette',
@@ -5761,9 +5805,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('g_cancel').addEventListener('click', closeGroupEd);
   $('g_del').addEventListener('click', deleteGroupEd);
   $('g_icon').addEventListener('input', function () { iconSearch('g_icon', 'ic_res3'); });
-  $('g_stack').addEventListener('change', groupEdToggle);
   $('addgroup').addEventListener('click', addGroup);
-  $('addstack').addEventListener('click', addStack);
   $('c_acts').addEventListener('click', openActEd);
   $('a_add').addEventListener('click', function () { if ($('a_list').children.length < 8) { $('a_list').appendChild(actRow({})); } else { $('a_err').textContent = 'That is the maximum of 8.'; } });
   $('a_save').addEventListener('click', saveActEd);
@@ -5779,9 +5821,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       L.wantSound = true; L.note = ''; L.tried = {}; L.seq = SEQ_VIDEO.slice(); startLive('rtc');
     }
   });
-  $('s_save').addEventListener('click', saveStackEd);
-  $('s_cancel').addEventListener('click', closeStackEd);
-  $('s_del').addEventListener('click', deleteStackEd);
   $('live_close').addEventListener('click', closeLive);
   $('live_jump').addEventListener('click', function () {
     var v = S.live && S.live.el;
@@ -5972,17 +6011,18 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.layout = defLayout();
       for (k in (o.layout || {})) { S.layout[k] = o.layout[k]; }
       S.cards = convertOldSizes(o.cards || {});
-      if (o.pages && o.pages.length) {
-        S.pages = o.pages; S.pageIndex = 0; pageUnpack(S.pages[0]);
+      if (o.pages && o.pages.length) {                 // pages of columns, or the pages of builds 2026-12-11f to 15c (items)
+        S.pages = o.pages.map(function (page) { page = page || {}; return page.columns ? page : pageFromItems(page); });
       } else {                                         // from a build before pages: it becomes page 1
-        S.order = o.order || {}; S.groups = o.groups || []; S.gcfg = o.gcfg || {}; S.stacks = o.stacks || []; S.scfg = o.scfg || {}; ensureGroups();
-        S.local = {};
-        (o.show || []).forEach(function (id) { S.local[id] = false; });
+        var shown = {}, page = pageDefault();
+        (o.show || []).forEach(function (id) { shown[id] = true; });
         if (o.hidden && !o.show && !o.hide) {        // from a much older build that only listed hidden cards
-          Object.keys(S.states).forEach(function (id) { if (DOM[domainOf(id)] && !o.hidden[id]) { S.local[id] = false; } });
+          Object.keys(S.states).forEach(function (id) { if (DOM[domainOf(id)] && !o.hidden[id]) { shown[id] = true; } });
         }
-        S.pages = [pageDefault()]; S.pageIndex = 0;
+        page.items = legacyItems(shown, o.order || {}, o.groups || [], o.gcfg || {}, o.stacks || [], o.scfg || {}, S.cards);
+        S.pages = [pageFromItems(page)];
       }
+      S.pageIndex = 0; pageUnpack(S.pages[0]);
       store('ha_page', '0');
     saveAll(); applyLayout(); render(); renderCal(); pagesBarDraw();
   }
