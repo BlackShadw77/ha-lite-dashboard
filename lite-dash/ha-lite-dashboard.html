@@ -575,8 +575,14 @@ body.haspagebar.hasbar{padding-bottom:170px}
 #bar .tx b,#bar .tx span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bar .tx span{font-size:13px;color:var(--muted)}
 #bar .rb.lit{background:var(--on);color:var(--ink)}
-#statban{display:none;position:fixed;z-index:11;left:0;right:0;top:38%;text-align:center;pointer-events:none}
-#statban b{display:inline-block;padding:18px 40px;border-radius:24px;background:#d7263d;color:#fff;font-size:64px;font-weight:800;letter-spacing:4px;box-shadow:0 6px 30px rgba(0,0,0,.45)}
+#statban{display:none;position:fixed;z-index:11;left:0;right:0;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);text-align:center;pointer-events:none}   /* centred, whatever its height */
+#statban .sbx{display:inline-block;padding:18px 40px;border-radius:24px;background:#d7263d;color:#fff;box-shadow:0 6px 30px rgba(0,0,0,.45)}
+#statban b{display:block;font-size:64px;font-weight:800;letter-spacing:4px}
+#statban_or{font-size:26px;font-weight:700;margin:2px 0 4px}          /* FREEZE! or (a pose to copy) */
+#statban_pose{font-size:45vh;line-height:1.1}                          /* as big as the screen allows (iOS 12 draws emoji up to 160 px, so larger may look a little soft) */
+#statpose{z-index:10}                                                    /* opened from the media settings pop-up */
+#statpose_grid button{width:56px;height:56px;margin:0 6px 6px 0;padding:0;font-size:32px;line-height:56px;border:0;border-radius:12px;background:var(--panel2);-webkit-appearance:none}
+#statpose_grid button.off{opacity:.25}
 #statnote{display:none;position:fixed;z-index:11;left:50%;top:24px;width:360px;max-width:90%;margin-left:-180px;padding:14px 16px;border-radius:14px;background:var(--panel);color:var(--text);text-align:center;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.45);pointer-events:none}
 #bar .rb.sw{width:auto;min-width:34px;padding:0 8px;font-size:13px}
 .tdi{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:8px 0;border-bottom:1px solid var(--panel2)}
@@ -801,7 +807,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <div class="lay">
       <label>Media bar<select id="l_mbar"><option value="1">Show while playing</option><option value="0">Off</option></select></label>
       <label>Musical statues freeze<select id="l_statuesFreeze"><option value="3">3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option><option value="6">6 seconds</option><option value="7">7 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label>
+      <label>Musical statues poses<select id="l_statuesPoses"><option value="1">Show a pose to copy</option><option value="0">Off</option></select></label>
     </div>
+    <p id="statpose_row"><button class="btn" id="statpose_open" style="margin-left:0"></button></p>
     <div id="mbpick" class="chips"></div></div>
     <div id="set_todo"><p>The to-do bubble opens the lists picked here. Pick none to hide it; to-do cards still work.</p>
     <div id="tdpick" class="chips"></div></div>
@@ -815,7 +823,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <div id="timerpick" class="chips"></div>
     <p>The chime needs <b>lite-dash-timer.mp3</b> beside this page (in the <b>lite-dash</b> folder in Home Assistant's www folder). The speaker plays only while a dashboard is open, and only from the device that started the timer.</p></div>
 </div>
-<div id="statban"><b>FREEZE!</b></div>
+<div id="statban"><div class="sbx"><b>FREEZE!</b><div id="statban_or">or</div><div id="statban_pose"></div></div></div>
 <div id="statnote"></div>
 <div id="bpstrip" data-droot="1" style="display:none"></div>
 <div id="grid" data-droot="1"></div>
@@ -1147,6 +1155,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="mq_list"></div>
   <p class="mq-clear-bar"><button class="btn" id="mq_clear" style="display:none">Clear queue</button></p>
 </div></div>
+<div id="statpose" class="modal"><div class="box">
+  <div class="ch"><b>Poses to copy</b><button class="btn go" id="statpose_close">Done</button></div>
+  <p>Tap a picture to leave it out of musical statues. Faded ones never show.</p>
+  <div id="statpose_grid"></div>
+</div></div>
 <div id="vm" class="modal"><div class="box wide">
   <div class="ch"><b id="vm_t"></b><button class="btn go" id="vm_close">Close</button></div>
   <img id="vm_i" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
@@ -1174,11 +1187,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-14d';
+  var BUILD = '2026-12-15c';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-15b', 'Musical statues shows a pose to copy when the music freezes, like an elephant or a ballerina. Pick the poses (or turn them off) in the media settings.'],
+    ['2026-12-15a', 'Backyard has the Font setting too (Settings > Look): its own rounded font or the standard one.'],
     ['2026-12-14d', 'Settings has one button at the top: Done, which turns into Save (with Cancel) when you change the connection.'],
     ['2026-12-14c', 'Backyard can use the Blue Custard font: see the README for where to put it.'],
     ['2026-12-14b', 'Media cards fit better: small ones lose the Search button (it\u2019s in the player pop-up), and buttons never run off a card. On a tablet held upright, Settings tabs sit down the side. The vacuum map fits without scrolling.'],
@@ -1772,11 +1787,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     map:   { pageClasses: 'map',        ownColours: true,  fontChoice: true },     // Parchment (old map)
     board: { pageClasses: 'board',      ownColours: true,  fontChoice: true },     // Whiteboard (sticky notes)
     xmas:  { pageClasses: 'light xmas', ownColours: true,  fontChoice: false },    // Christmas builds on Light
-    yard:  { pageClasses: 'light yard', ownColours: true,  fontChoice: false }     // Backyard (kids) builds on Light
+    yard:  { pageClasses: 'light yard', ownColours: true,  fontChoice: true }     // Backyard (kids) builds on Light
   };
   function themeSettings(themeName) { return THEMES.hasOwnProperty(themeName) ? THEMES[themeName] : THEMES.dark; }
   var ACC = { amber: ['#f2b134', '#241a05'], teal: ['#3cc7b0', '#04231e'], blue: ['#5aa9f2', '#04182b'], rose: ['#f0708f', '#2b0613'], green: ['#8bd05a', '#102105'] };
-  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', font: 'theme', wx: 'auto', timerBubble: true, statuesFreeze: 5, swipe: true }; }
+  function defLayout() { return { size: 'm', text: 'm', theme: 'dark', accent: 'amber', clock: true, icons: true, iconset: 'mdi', cal: true, wk: 1, camrate: 5, camauto: true, camhold: 45, camdef: 'video', calmode: 'full', caltext: 'm', dim: false, dimfrom: '22:00', dimto: '06:30', dimlvl: 85, dimwake: 30, dimEnt: '', wakeEnt: '', style: 'std', glname: 'show', font: 'theme', wx: 'auto', timerBubble: true, statuesFreeze: 5, statuesPoses: true, swipe: true }; }
   function card(id) { return S.cards[id] || {}; }
   function useMdi() { return S.layout.iconset === 'mdi' && S.mdiOk !== false; }      // the Material Design Icons font is chosen and has not failed to load
   function featHas(f, bit) { return f === undefined || f === null || (f & bit) !== 0; }   // supported_features check; unknown features count as supported
@@ -2061,6 +2076,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     vis('calmode', L.cal); vis('caltext', L.cal); vis('wk', L.cal); vis('wx', L.cal);
     vis('glname', L.style === 'glance'); vis('accent', !themeSettings(L.theme).ownColours); vis('font', themeSettings(L.theme).fontChoice);
     ['dimlvl', 'dimfrom', 'dimto', 'dimwake', 'dimEnt', 'wakeEnt'].forEach(function (k) { vis(k, L.dim); });
+    statposeRowUpdate();
   }
   function applyLayout() {
     var L = S.layout, r = document.documentElement, a = ACC[L.accent] || ACC.amber, g = $('grid');
@@ -2078,7 +2094,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('l_camrate').value = String(L.camrate); $('l_camauto').value = L.camauto ? '1' : '0'; $('l_camhold').value = String(L.camhold); $('l_camdef').value = L.camdef || 'video'; $('l_calmode').value = L.calmode || 'full';
     $('l_dim').value = L.dim ? '1' : '0'; $('l_dimlvl').value = String(L.dimlvl); $('l_dimwake').value = String(L.dimwake);
     $('l_swipe').value = L.swipe === false ? '0' : '1';
-    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_bside').value = L.bside === 'l' || L.bside === 'off' ? L.bside : 'r'; $('l_mbar').value = L.mbar === false ? '0' : '1'; $('l_statuesFreeze').value = String(L.statuesFreeze || 5); $('l_timerBubble').value = L.timerBubble === false ? '0' : '1'; $('l_timerSound').value = L.timerSound === 'speech' ? 'speech' : 'chime'; $('l_timerVoiceWrap').style.display = L.timerSound === 'speech' ? '' : 'none'; barUpdate(); bubUpdate(); $('l_glname').value = L.glname || 'show';
+    $('l_dimfrom').value = L.dimfrom || ''; $('l_dimto').value = L.dimto || ''; $('l_dimEnt').value = L.dimEnt || ''; $('l_wakeEnt').value = L.wakeEnt || ''; $('l_style').value = L.style || 'std'; $('l_sel').value = L.sel === 'btns' ? 'btns' : 'drop'; $('l_bside').value = L.bside === 'l' || L.bside === 'off' ? L.bside : 'r'; $('l_mbar').value = L.mbar === false ? '0' : '1'; $('l_statuesFreeze').value = String(L.statuesFreeze || 5); $('l_statuesPoses').value = L.statuesPoses === false ? '0' : '1'; $('l_timerBubble').value = L.timerBubble === false ? '0' : '1'; $('l_timerSound').value = L.timerSound === 'speech' ? 'speech' : 'chime'; $('l_timerVoiceWrap').style.display = L.timerSound === 'speech' ? '' : 'none'; barUpdate(); bubUpdate(); $('l_glname').value = L.glname || 'show';
     syncVis();
     dimCheck();
     clearInterval(S.camTimer); S.camTimer = 0;
@@ -3253,6 +3269,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!s || s.state !== 'playing') { statuesStop(true); return; }                     // someone else paused or stopped it
     game.phase = 'freeze';
     call('media_player/media_pause', { entity_id: game.id });
+    var pose = S.layout.statuesPoses === false ? '' : statuesPickPose();
+    $('statban_pose').textContent = pose;
+    $('statban_or').style.display = $('statban_pose').style.display = pose ? '' : 'none';
     $('statban').style.display = 'block';
     game.timer = setTimeout(statuesResume, (S.layout.statuesFreeze || 5) * 1000);
   }
@@ -3278,6 +3297,53 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (game.phase === 'freeze' && S.states[game.id] && S.states[game.id].state === 'paused') { call('media_player/media_play', { entity_id: game.id }); }   // never leave the music frozen
     if (showNote) { statuesNote('Party\u2019s over! Musical statues is off.'); }
     statuesRedraw();
+  }
+  /* poses to copy while frozen: emoji that iOS 12 has (Emoji 11 or older; newer ones show as empty boxes there).
+     Layout key statuesPosesOff lists the ones turned off, so poses added later start on. */
+  var STATUES_POSES = [
+    ['\uD83D\uDC83', 'Ballerina'], ['\uD83D\uDC18', 'Elephant'], ['\uD83E\uDD92', 'Giraffe'], ['\uD83D\uDC38', 'Frog'],
+    ['\uD83E\uDD96', 'Dinosaur'], ['\uD83C\uDF33', 'Tree'], ['\uD83E\uDD16', 'Robot'], ['\uD83E\uDDB8', 'Superhero'],
+    ['\uD83D\uDC08', 'Cat'], ['\uD83D\uDC36', 'Puppy'], ['\uD83E\uDD80', 'Crab'], ['\uD83D\uDC27', 'Penguin'],
+    ['\uD83D\uDC0D', 'Snake'], ['\u26C4', 'Snowman'], ['\uD83D\uDE80', 'Rocket'], ['\uD83D\uDC3B', 'Bear'],
+    ['\uD83E\uDD98', 'Kangaroo'], ['\uD83D\uDC28', 'Koala'], ['\uD83D\uDC12', 'Monkey'], ['\uD83E\uDD84', 'Unicorn'],
+    ['\uD83E\uDD81', 'Lion'], ['\uD83D\uDC22', 'Turtle'], ['\uD83D\uDC30', 'Bunny'], ['\uD83D\uDC14', 'Chicken'],
+    ['\uD83E\uDD86', 'Duck'], ['\uD83D\uDC0C', 'Snail'], ['\uD83D\uDC1D', 'Bee'], ['\uD83E\uDD8B', 'Butterfly'],
+    ['\uD83D\uDC19', 'Octopus'], ['\uD83D\uDC2C', 'Dolphin'], ['\uD83D\uDC34', 'Horse'], ['\uD83D\uDC37', 'Pig'],
+    ['\uD83E\uDD89', 'Owl'], ['\uD83E\uDDDA', 'Fairy'], ['\uD83E\uDDDC', 'Mermaid'], ['\uD83E\uDDD8', 'Yoga stretch'],
+    ['\uD83C\uDF3B', 'Flower'], ['\u2708\uFE0F', 'Aeroplane'], ['\uD83E\uDD93', 'Zebra'], ['\uD83E\uDDA2', 'Swan']
+  ];
+  function statuesPosesOff() { return S.layout.statuesPosesOff || []; }
+  function statuesPickPose() {           // a random pose that is turned on, not the same as last time when there is a choice
+    var off = statuesPosesOff();
+    var allowed = STATUES_POSES.filter(function (pose) { return off.indexOf(pose[0]) < 0; });
+    var fresh = allowed.filter(function (pose) { return pose[0] !== S.statuesLastPose; });
+    var choices = fresh.length ? fresh : allowed;
+    if (!choices.length) { return ''; }
+    S.statuesLastPose = choices[Math.floor(Math.random() * choices.length)][0];
+    return S.statuesLastPose;
+  }
+  function statposeRowUpdate() {         // the "Choose poses" button in the media settings, hidden while poses are off
+    var onCount = STATUES_POSES.length - STATUES_POSES.filter(function (pose) { return statuesPosesOff().indexOf(pose[0]) >= 0; }).length;
+    $('statpose_open').textContent = 'Choose poses (' + onCount + ' of ' + STATUES_POSES.length + ')';
+    $('statpose_row').style.display = S.layout.statuesPoses === false ? 'none' : '';
+  }
+  function statposeOpen() {
+    var grid = $('statpose_grid'), off = statuesPosesOff();
+    grid.innerHTML = '';
+    STATUES_POSES.forEach(function (pose) {
+      var button = el('button', off.indexOf(pose[0]) >= 0 ? 'off' : '', pose[0]);
+      button.title = pose[1]; button.setAttribute('aria-label', pose[1]);
+      button.addEventListener('click', function () { statposeToggle(pose[0], button); });
+      grid.appendChild(button);
+    });
+    $('statpose').style.display = 'block';
+  }
+  function statposeToggle(emoji, button) {
+    var off = statuesPosesOff().slice(), at = off.indexOf(emoji);
+    if (at >= 0) { off.splice(at, 1); } else { off.push(emoji); }
+    S.layout.statuesPosesOff = off;
+    button.className = at >= 0 ? '' : 'off';
+    saveAll(); statposeRowUpdate();
   }
   function statuesNote(text) {
     var n = $('statnote');
@@ -5752,7 +5818,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // The press must start and end on the dark area, so a drag that starts in the box (a slider, selecting text) never closes it.
   var TAP_OUTSIDE_CLOSE_BUTTONS = { calm: 'calm_close', cev: 'cev_close', grp: 'grp_close', sl: 'sl_close', vc: 'vc_close', td: 'td_close',
     mpl: 'mpl_close', ms: 'ms_close', mvq: 'mvq_close', timers: 'timers_close', timers_done: 'timers_done_ok', mq: 'mq_close', vm: 'vm_close',
-    mb: 'mb_close', det: 'det_close', live: 'live_close', wn: 'wn_close' };
+    mb: 'mb_close', det: 'det_close', live: 'live_close', wn: 'wn_close', statpose: 'statpose_close' };
   Object.keys(TAP_OUTSIDE_CLOSE_BUTTONS).forEach(function (modalId) {
     var modal = $(modalId), pressStartedOnBackdrop = false;
     function notePressStart(event) { pressStartedOnBackdrop = event.target === modal; }
@@ -5783,6 +5849,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('tok').addEventListener('input', updateCfgButton);
   [].forEach.call($('cfg_tabs').children, function (b) { b.addEventListener('click', function () { cfgTab(b.getAttribute('data-tab')); }); });
   $('cancel').addEventListener('click', closeCfg);
+  $('statpose_open').addEventListener('click', statposeOpen);
+  $('statpose_close').addEventListener('click', function () { $('statpose').style.display = 'none'; });
   $('tokreplace').addEventListener('click', replaceToken);
   var ly = loadJ('ha_layout', {}), lk;
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
@@ -5791,9 +5859,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('p_cancel').addEventListener('click', function () { $('ped').style.display = 'none'; });
   $('p_del').addEventListener('click', deletePageTap);
   $('p_icon').addEventListener('input', function () { iconSearch('p_icon', 'ic_res4'); });
-  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice', 'statuesFreeze', 'swipe'].forEach(function (k) {
+  ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice', 'statuesFreeze', 'statuesPoses', 'swipe'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
-      S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar' || k === 'timerBubble' || k === 'swipe') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake' || k === 'statuesFreeze') ? parseInt(this.value, 10) : this.value);
+      S.layout[k] = (k === 'clock' || k === 'icons' || k === 'cal' || k === 'camauto' || k === 'dim' || k === 'mbar' || k === 'timerBubble' || k === 'swipe' || k === 'statuesPoses') ? this.value === '1' : ((k === 'wk' || k === 'camrate' || k === 'camhold' || k === 'dimlvl' || k === 'dimwake' || k === 'statuesFreeze') ? parseInt(this.value, 10) : this.value);
       saveAll(); applyLayout(); render();
     });
   });
