@@ -12,7 +12,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 - **Pages**: a page bar at the bottom, swipe between pages; nothing shows until you add it in Edit mode.
 - **Editing on the dashboard itself**: × and ✎ on each card, a + Add tile, and ✎ on the calendar, corner buttons and media bar.
 - **Card styles**: Standard, Modern and Glance, set for the whole dashboard or per card. Choices show as dropdowns or buttons.
-- **Columns of groups** with drag and drop: each page has columns 1–4 cards wide, and groups can hide their header or hold a Tile group.
+- **Columns of groups** with drag and drop: each page has columns 1–4 cards wide or full width, and groups can hide their header or hold a Tile group.
 - **Badges**: small one-line pills under a group's header or above the cards.
 - **Calendar** with weather, a month pop-up and Add event.
 - **Cameras** with snapshots, live view with sound, and auto-open on doorbell or motion.

@@ -1077,7 +1077,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 <div id="coled" class="modal"><div class="box">
   <h2 id="col_t">Column</h2>
   <label for="col_w">Width</label>
-  <select id="col_w"><option value="1">1 card wide</option><option value="2">2 cards wide</option><option value="3">3 cards wide</option><option value="4">4 cards wide</option></select>
+  <select id="col_w"><option value="1">1 card wide</option><option value="2">2 cards wide</option><option value="3">3 cards wide</option><option value="4">4 cards wide</option><option value="0">Full screen width</option></select>
   <div class="row"><button class="btn" id="col_left">&#9664; Move left</button><button class="btn" id="col_right">Move right &#9654;</button></div>
   <div class="row"><button class="btn" id="col_cancel">Cancel</button><button class="btn go" id="col_save">Save</button></div>
 </div></div>
@@ -1181,12 +1181,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-16b';
+  var BUILD = '2026-12-16c';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
-    ['2026-12-16b', 'Pages are now columns of groups. In Edit, + Column adds one, \u270E sets its width, and groups drag by their header into any column. A group can hide its header, and a Tile group can sit inside another group. Stacks are gone: each became a column.'],
+    ['2026-12-16c', 'Pages are now columns of groups. In Edit, + Column adds one, \u270E sets its width (up to the full screen), and groups drag by their header into any column. A group can hide its header, and a Tile group can sit inside another group. Stacks are gone: each became a column.'],
     ['2026-12-15b', 'Musical statues shows a pose to copy when the music freezes, like an elephant or a ballerina. Pick the poses (or turn them off) in the media settings.'],
     ['2026-12-15a', 'Backyard has the Font setting too (Settings > Look): its own rounded font or the standard one.'],
     ['2026-12-14d', 'Settings has one button at the top: Done, which turns into Save (with Cancel) when you change the connection.'],
@@ -1646,7 +1646,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function columnHeader(colId) {                   // Edit only: the column's number and width, x (not on the only column) and pencil
     var h = el('div', 'colh'), label = el('span', 'cn', 'Column ' + (S.columns.indexOf(colId) + 1)), eb = el('button', '', '\u270E'), xb = el('button', '', '\u00D7');
-    label.appendChild(el('small', '', ' \u00B7 ' + colWidth(colId) + ' wide'));
+    label.appendChild(el('small', '', ' \u00B7 ' + (colWidth(colId) === 0 ? 'full width' : colWidth(colId) + ' wide')));
     h.appendChild(label);
     eb.setAttribute('aria-label', 'Column settings'); xb.setAttribute('aria-label', 'Remove the column');
     eb.addEventListener('click', function () { if (!S.noClick) { openColumnEd(colId); } });
@@ -1657,7 +1657,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   // one column: its groups fill rows in order, side by side when they fit; a column wider than the screen shrinks to fit
   function makeColumn(colId, units, inGroupUnits, byG) {
-    var span = Math.min(colWidth(colId), S.cols), column = el('div', 'gcol' + (S.edit ? ' ed' : '')), inner = el('div', 'gcin');
+    var span = colWidth(colId) === 0 ? S.cols : Math.min(colWidth(colId), S.cols), column = el('div', 'gcol' + (S.edit ? ' ed' : '')), inner = el('div', 'gcin');
     column.setAttribute('data-c', colId);
     column.style.gridColumn = span >= S.cols ? '1 / -1' : 'span ' + span;
     if (S.edit) { column.appendChild(columnHeader(colId)); }
@@ -1809,7 +1809,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     });
     return out;
   }
-  function columnWidthClamp(w) { w = parseInt(w, 10); return w >= 1 ? Math.min(4, w) : 2; }
+  function columnWidthClamp(w) { w = parseInt(w, 10); return w === 0 ? 0 : (w >= 1 ? Math.min(4, w) : 2); }   // card widths; 0 = the full screen width
   function colWidth(colId) { var c = S.ccfg[colId]; return columnWidthClamp(c && c.w); }
   // a nested Tile group's parent ('' if none): only a Tile group can sit inside a group, and only inside a Box group on this page
   function groupParent(name) {
@@ -1876,7 +1876,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var colId = columnAdd(column && column.w);
       ((column && column.items) || []).forEach(function (item, index) { addGroup(item, (index + 1) * 10, colId, ''); });
     });
-    if (!S.columns.length) { columnAdd(4); }
+    if (!S.columns.length) { columnAdd(0); }
     if (!S.groups.length) { headerlessGroup(S.columns[0], true); }     // a new or empty page starts with one header-less group
   }
   function pagePack() {                                 // the working records back into the page's badges and columns, in the order they show
@@ -1966,7 +1966,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       }
       else if (item && item.group !== undefined) { firstGroups.push(groupCopy(item)); }
       else if (item && item.stack) {
-        var w = item.w === undefined ? 1 : (item.w === 0 ? 4 : item.w), column = { w: columnWidthClamp(w), items: [] }, run = null;
+        var w = item.w === undefined ? 1 : item.w, column = { w: columnWidthClamp(w), items: [] }, run = null;
         (item.items || []).forEach(function (sub) {
           if (typeof sub === 'string') {
             if (isBadge(sub)) { badges.push(sub); return; }
@@ -1978,7 +1978,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       }
     });
     if (loose) { firstGroups.unshift(loose); }
-    if (firstGroups.length || !stackColumns.length) { page.columns.push({ w: 4, items: firstGroups }); }
+    if (firstGroups.length || !stackColumns.length) { page.columns.push({ w: 0, items: firstGroups }); }   // full width, like the old page
     page.columns = page.columns.concat(stackColumns);
     if (badges.length) { page.badges = badges; }
     return page;

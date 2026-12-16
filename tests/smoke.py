@@ -652,12 +652,14 @@ with sync_playwright() as p:
     b, pg, errs = page(p, ls); open_dashboard(pg)
     pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages2')") or 'null')
     want = [{'name': 'Home', 'icon': 'mdi:home', 'columns': [
-             {'w': 4, 'items': [{'group': 'Cards', 'nohead': True, 'w': 0, 'items': ['sensor.temp']}, {'group': 'Empty', 'w': 3, 'items': []}]},
+             {'w': 0, 'items': [{'group': 'Cards', 'nohead': True, 'w': 0, 'items': ['sensor.temp']}, {'group': 'Empty', 'w': 3, 'items': []}]},
              {'w': 1, 'items': [{'group': 'Lights', 'mode': 'tile', 'items': ['light.lounge_lamp']}, {'group': 'Cards 2', 'nohead': True, 'w': 0, 'items': ['light.kitchen']}]}]}]
     check('older records become page 1 in ha_pages2: loose cards in a header-less group, the stack a column', pages == want, pages)
     cards = json.loads(pg.evaluate("localStorage.getItem('ha_cards')"))
     check('card settings are stored without group or stack', cards == {'light.lounge_lamp': {'name': 'Lamp'}}, cards)
     check('the converted page shows the same cards', pg.locator('.gtile').count() == 1 and pg.locator('.gcol').count() == 2 and pg.locator('.tile[data-id], #grid .tile').count() >= 2)
+    c1, grid = pg.locator('.gcol[data-c="c1"]').bounding_box(), pg.locator('#grid').bounding_box()
+    check('the converted column 1 is full width, like the old page', abs(c1['width'] - grid['width']) < 2, (c1, grid))
     check('domain tabs are gone', pg.locator('#tabs').count() == 0)
     pg.reload(); open_dashboard(pg)
     check('a reload keeps the pages record as it was', json.loads(pg.evaluate("localStorage.getItem('ha_pages2')")) == want)
@@ -669,7 +671,7 @@ with sync_playwright() as p:
            'order': {'light.kitchen': 10, 'g:Heat': 20}, 'groups': ['Heat'], 'gcfg': {'Heat': {'mode': 'box', 'w': 1}}, 'stacks': [], 'scfg': {}}
     pg.locator('#bk_t').fill(json.dumps(old)); pg.locator('#bk_apply').click(); pg.wait_for_timeout(400)
     pages = json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))
-    check('an older backup becomes page 1', pages == [{'name': 'Home', 'icon': 'mdi:home', 'columns': [{'w': 4, 'items': [
+    check('an older backup becomes page 1', pages == [{'name': 'Home', 'icon': 'mdi:home', 'columns': [{'w': 0, 'items': [
         {'group': 'Cards', 'nohead': True, 'w': 0, 'items': ['light.kitchen']}, {'group': 'Heat', 'w': 1, 'items': ['climate.ac']}]}]}], pages)
     two = {'layout': {'style': 'std', 'cal': False}, 'cards': {'light.gone': {'name': 'Old'}},
            'pages': [{'name': 'Home', 'icon': 'mdi:home', 'items': ['light.kitchen']}, {'name': 'Two', 'icon': 'mdi:sofa', 'items': ['light.gone', {'group': 'G', 'items': ['light.gone', 'sensor.temp']}]}]}
