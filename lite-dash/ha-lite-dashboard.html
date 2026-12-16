@@ -338,7 +338,7 @@ html .gbox.nohead{background:transparent;border:0;border-radius:0;padding:0}
 html .gcol.ed .gbox.nohead{border:1px dashed var(--panel2);border-radius:12px;padding:6px}
 .gempty{grid-column:1 / -1;color:var(--muted);font-size:.85em;padding:14px 4px}
 .gh .gn{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gh button,.sh button{border:0;border-radius:8px;background:var(--panel2);color:var(--text);font-size:13px;padding:5px 9px;margin-left:6px;-webkit-appearance:none}
+.gh button,.colh button{border:0;border-radius:8px;background:var(--panel2);color:var(--text);font-size:13px;padding:5px 9px;margin-left:6px;-webkit-appearance:none}
 #upd{display:none;background:var(--on);color:var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
 #upd span{-webkit-box-flex:1;-webkit-flex:1;flex:1}
 #upd .btn{background:var(--ink);color:var(--on);font-weight:600}
@@ -1074,6 +1074,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="ipm_b"></div>
   <div class="lay" id="ipm_clock"></div>
 </div></div>
+<div id="coled" class="modal"><div class="box">
+  <h2 id="col_t">Column</h2>
+  <label for="col_w">Width</label>
+  <select id="col_w"><option value="1">1 card wide</option><option value="2">2 cards wide</option><option value="3">3 cards wide</option><option value="4">4 cards wide</option></select>
+  <div class="row"><button class="btn" id="col_left">&#9664; Move left</button><button class="btn" id="col_right">Move right &#9654;</button></div>
+  <div class="row"><button class="btn" id="col_cancel">Cancel</button><button class="btn go" id="col_save">Save</button></div>
+</div></div>
 <div id="xask" class="modal"><div class="box">
   <h2 id="xask_t"></h2>
   <p id="xask_p"></p>
@@ -1174,11 +1181,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-16a';
+  var BUILD = '2026-12-16b';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-16b', 'Pages are now columns of groups. In Edit, + Column adds one, \u270E sets its width, and groups drag by their header into any column. A group can hide its header, and a Tile group can sit inside another group. Stacks are gone: each became a column.'],
     ['2026-12-15b', 'Musical statues shows a pose to copy when the music freezes, like an elephant or a ballerina. Pick the poses (or turn them off) in the media settings.'],
     ['2026-12-15a', 'Backyard has the Font setting too (Settings > Look): its own rounded font or the standard one.'],
     ['2026-12-14d', 'Settings has one button at the top: Done, which turns into Save (with Cancel) when you change the connection.'],
@@ -1636,10 +1644,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.inGroup = wasInGroup;
     return box;
   }
-  function columnHeader(colId) {
-    var h = el('div', 'colh'), label = el('span', 'cn', 'Column ' + (S.columns.indexOf(colId) + 1));
-    label.appendChild(el('small', '', ' · ' + colWidth(colId) + ' wide'));
+  function columnHeader(colId) {                   // Edit only: the column's number and width, x (not on the only column) and pencil
+    var h = el('div', 'colh'), label = el('span', 'cn', 'Column ' + (S.columns.indexOf(colId) + 1)), eb = el('button', '', '\u270E'), xb = el('button', '', '\u00D7');
+    label.appendChild(el('small', '', ' \u00B7 ' + colWidth(colId) + ' wide'));
     h.appendChild(label);
+    eb.setAttribute('aria-label', 'Column settings'); xb.setAttribute('aria-label', 'Remove the column');
+    eb.addEventListener('click', function () { if (!S.noClick) { openColumnEd(colId); } });
+    xb.addEventListener('click', function () { if (!S.noClick) { columnRemoveAsk(colId); } });
+    if (S.columns.length > 1) { h.appendChild(xb); }
+    h.appendChild(eb);
     return h;
   }
   // one column: its groups fill rows in order, side by side when they fit; a column wider than the screen shrinks to fit
@@ -1713,7 +1726,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var units = inColumn[colId].filter(function (u) { return S.edit || inGroupUnits[u.g].length; }).sort(unitCmp);
       if (units.length || S.edit) { grid.appendChild(makeColumn(colId, units, inGroupUnits, byG)); }
     });
-    if (S.edit) { grid.appendChild(addTile()); }
+    if (S.edit) { grid.appendChild(addTile()); grid.appendChild(addColumnTile()); }
     var strip = $('bpstrip'); strip.innerHTML = '';
     if (stripBadges.length) { strip.appendChild(badgeRow(stripBadges, 'bprow')); }
     strip.style.display = stripBadges.length ? '' : 'none';
@@ -4980,6 +4993,50 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     t.addEventListener('click', function () { if (!S.noClick) { openAddPicker(); } });
     return t;
   }
+  function addColumnTile() {
+    var t = el('div', 'addtile addcol');
+    t.appendChild(el('span', 'addplus', '+')); t.appendChild(el('span', '', 'Column'));
+    t.addEventListener('click', function () { if (!S.noClick) { columnAdd(2); saveAll(); render(); } });
+    return t;
+  }
+
+  /* ---------- columns (Edit): the pencil sets the width and moves the column; x removes it ---------- */
+  function openColumnEd(colId) {
+    S.coledit = colId;
+    $('col_t').textContent = 'Column ' + (S.columns.indexOf(colId) + 1);
+    $('col_w').value = String(colWidth(colId));
+    $('col_left').disabled = S.columns.indexOf(colId) === 0; $('col_right').disabled = S.columns.indexOf(colId) === S.columns.length - 1;
+    $('coled').style.display = 'block';
+  }
+  function saveColumnEd() {
+    S.ccfg[S.coledit] = { w: columnWidthClamp($('col_w').value) };
+    $('coled').style.display = 'none';
+    saveAll(); render();
+  }
+  function moveColumn(step) {                      // swaps the column with its neighbour; the pop-up stays open
+    var colId = S.coledit, index = S.columns.indexOf(colId), other = index + step;
+    if (index < 0 || other < 0 || other >= S.columns.length) { return; }
+    S.columns[index] = S.columns[other]; S.columns[other] = colId;
+    saveAll(); render(); openColumnEd(colId);
+  }
+  function columnGroups(colId) { return S.groups.filter(function (g) { return !groupParent(g) && groupColumn(g) === colId; }); }
+  function columnRemove(colId, intoColId) {        // its groups go to the end of another column, in their order
+    var last = 0;
+    columnGroups(intoColId).forEach(function (g) { last = Math.max(last, S.order['g:' + g] || 0); });
+    columnGroups(colId).sort(function (a, b) { return (S.order['g:' + a] || 0) - (S.order['g:' + b] || 0); }).forEach(function (g) {
+      last += 10; S.gcfg[g].col = intoColId; S.order['g:' + g] = last;
+    });
+    S.columns.splice(S.columns.indexOf(colId), 1); delete S.ccfg[colId];
+    saveAll(); render();
+  }
+  function columnRemoveAsk(colId) {               // an empty column goes at once; otherwise choose where its groups go
+    var others = S.columns.filter(function (c) { return c !== colId; });
+    if (!others.length) { return; }
+    if (!columnGroups(colId).length) { columnRemove(colId, others[0]); return; }
+    removeAsk('Remove column ' + (S.columns.indexOf(colId) + 1) + '?', 'Its groups move to the end of the column you choose.', others.map(function (c) {
+      return { label: 'Move them to column ' + (S.columns.indexOf(c) + 1), run: function () { columnRemove(colId, c); } };
+    }));
+  }
   function openAddPicker() {
     S.addOpenTypes = {}; S.q = ''; $('q').value = ''; $('addp_msg').textContent = '';
     addPickerDraw();
@@ -5806,6 +5863,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('g_del').addEventListener('click', deleteGroupEd);
   $('g_icon').addEventListener('input', function () { iconSearch('g_icon', 'ic_res3'); });
   $('addgroup').addEventListener('click', addGroup);
+  $('col_save').addEventListener('click', saveColumnEd);
+  $('col_cancel').addEventListener('click', function () { $('coled').style.display = 'none'; });
+  $('col_left').addEventListener('click', function () { moveColumn(-1); });
+  $('col_right').addEventListener('click', function () { moveColumn(1); });
   $('c_acts').addEventListener('click', openActEd);
   $('a_add').addEventListener('click', function () { if ($('a_list').children.length < 8) { $('a_list').appendChild(actRow({})); } else { $('a_err').textContent = 'That is the maximum of 8.'; } });
   $('a_save').addEventListener('click', saveActEd);
