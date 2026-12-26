@@ -13,6 +13,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 - **Editing on the dashboard itself**: × and ✎ on each card, a + Add tile, and ✎ on the calendar, corner buttons and media bar.
 - **Card styles**: Standard, Modern and Glance, set for the whole dashboard or per card. Choices show as dropdowns or buttons.
 - **Columns of groups** with drag and drop: each page has columns 1–4 cards wide or full width, and groups can hide their header or hold a Tile group.
+- **Kids' routines page:** checklists like bedtime for each kid, with icons, set times and a surprise at the end.
 - **Badges**: small one-line pills under a group's header or above the cards.
 - **Calendar** with weather, a month pop-up and Add event.
 - **Cameras** with snapshots, live view with sound, and auto-open on doorbell or motion.

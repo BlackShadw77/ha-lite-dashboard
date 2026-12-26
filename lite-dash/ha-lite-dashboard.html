@@ -326,6 +326,47 @@ html.sf .gh{font-style:normal}
 .gh{-webkit-user-select:none;user-select:none;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 8px;font-weight:600;font-size:1.05em}
 .gh select{width:auto;margin-left:6px;font-size:13px;padding:5px 24px 5px 8px}
 .gin{display:grid;grid-gap:10px}
+/* kids' routines page (rboard): one column per kid (.rkid) with its tasks (.rtask); colours rkc0-5 */
+.rkc0{--rk:#c22f6c;--rkt:rgba(255,143,189,.28)}.rkc1{--rk:#2f7d3d;--rkt:rgba(143,220,127,.28)}.rkc2{--rk:#6a44b8;--rkt:rgba(201,173,247,.3)}
+.rkc3{--rk:#a87c00;--rkt:rgba(255,216,74,.3)}.rkc4{--rk:#1f6fb0;--rkt:rgba(140,200,245,.3)}.rkc5{--rk:#c96812;--rkt:rgba(255,165,58,.3)}
+.rboard{display:grid;grid-gap:14px;align-items:start}
+.rkid{min-width:0;border:3px solid var(--rk);border-radius:22px;background:var(--rkt);padding:12px}
+.rkh{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 4px}
+.rkh .ric{font-size:40px;width:52px;height:52px;line-height:52px;margin-right:10px}
+.rkn{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:1.5em;font-weight:700;color:var(--rk);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkp{font-size:1.1em;font-weight:700;color:var(--rk)}
+.rrn{font-size:1.05em;font-weight:600;color:var(--muted);margin:0 0 10px}
+.ric{text-align:center;-webkit-flex:none;flex:none}
+.ric img{width:100%;height:100%;object-fit:contain}
+.rtask{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;min-height:74px;margin:0 0 10px;padding:8px 12px;border-radius:18px;background:var(--panel);border:3px solid transparent;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rtask .ric{font-size:38px;width:50px;height:50px;line-height:50px;margin-right:12px}
+.rtl{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:1.35em;font-weight:600}
+.rtc{width:40px;height:40px;line-height:36px;border-radius:50%;border:3px solid var(--rk);text-align:center;font-size:24px;font-weight:700;color:#fff;-webkit-flex:none;flex:none}
+.rtask.next{border-color:var(--rk)}
+.rtask.done{opacity:.55}
+.rtask.done .rtl{text-decoration:line-through}
+.rtask.done .rtc{background:var(--rk)}
+.rnone{font-size:1.2em;padding:18px 4px;color:var(--muted)}
+#rsur .box{text-align:center}
+.rerr{color:#e5604d;font-size:14px;margin:8px 0 0}
+#rk_del.armed,#rr_del.armed{background:#e5604d;color:#fff}
+.rrtimes label{display:inline-block;margin-right:16px}
+.rrtimes input{display:block;margin-top:4px}
+.rrchecks label{display:inline-block;margin:4px 14px 4px 0;font-size:16px;color:var(--text)}
+.rrchecks input{display:inline-block;width:22px;height:22px;padding:0;margin:0 4px 0 0;border:0;vertical-align:-5px;-webkit-appearance:checkbox}
+.rrtask{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 8px}
+.rrtask input{margin:0}
+.rrtask .rri{width:150px;-webkit-flex:none;flex:none;margin-right:8px}
+.rrtask .rrl{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+.rrtask button{margin-left:6px;-webkit-flex:none;flex:none}
+.redit{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;grid-column:1 / -1;margin:0 0 4px}
+.redit .btn{margin:0 8px 8px 0}
+.rkh .rked{margin-left:8px}
+#rsur_pic{font-size:140px;line-height:1.1;height:170px;margin:8px 0 4px;-webkit-animation:rsurpop .9s ease-out 1;animation:rsurpop .9s ease-out 1}
+#rsur_pic img{height:100%;max-width:100%;object-fit:contain}
+#rsur_t{font-size:28px}
+@-webkit-keyframes rsurpop{0%{-webkit-transform:scale(.2) rotate(-30deg);opacity:0}70%{-webkit-transform:scale(1.15) rotate(8deg);opacity:1}100%{-webkit-transform:scale(1) rotate(0)}}
+@keyframes rsurpop{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.15) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0)}}
 /* columns of groups: #grid places the columns, each column places its groups in rows (.gcin) */
 .gcol{min-width:0}
 .gcin{display:grid;grid-gap:10px;align-items:start}
@@ -1053,6 +1094,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <input id="p_icon" type="text" maxlength="60" autocapitalize="off" autocorrect="off">
   <div id="ic_res4"></div>
   <label class="cs"><input type="checkbox" id="p_cal"> Show the calendar on this page</label>
+  <label for="p_kind">Page type</label>
+  <select id="p_kind"><option value="cards">Cards</option><option value="routines">Kids' routines (checklists)</option></select>
   <p>Drag the icons in the page bar to change the order.</p>
   <div class="row"><button class="btn" id="p_del">Delete page</button><button class="btn" id="p_cancel">Cancel</button><button class="btn go" id="p_save">Save</button></div>
 </div></div>
@@ -1081,6 +1124,43 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <select id="col_w"><option value="1">1 card wide</option><option value="2">2 cards wide</option><option value="3">3 cards wide</option><option value="4">4 cards wide</option><option value="0">Full screen width</option></select>
   <div class="row"><button class="btn" id="col_left">&#9664; Move left</button><button class="btn" id="col_right">Move right &#9654;</button></div>
   <div class="row"><button class="btn" id="col_cancel">Cancel</button><button class="btn go" id="col_save">Save</button></div>
+</div></div>
+<div id="rked" class="modal"><div class="box">
+  <h2>Kid</h2>
+  <label for="rk_name">Name</label>
+  <input id="rk_name" type="text" maxlength="30" autocorrect="off">
+  <label for="rk_icon">Picture: an emoji, an mdi: name, or pic: and a file in the extras folder (e.g. pic:mia.png)</label>
+  <input id="rk_icon" type="text" maxlength="60" autocapitalize="off" autocorrect="off">
+  <label for="rk_colour">Colour</label>
+  <select id="rk_colour"><option value="0">Pink</option><option value="1">Green</option><option value="2">Purple</option><option value="3">Yellow</option><option value="4">Blue</option><option value="5">Orange</option></select>
+  <p id="rk_err" class="rerr"></p>
+  <div class="row"><button class="btn" id="rk_del">Delete kid</button><button class="btn" id="rk_cancel">Cancel</button><button class="btn go" id="rk_save">Save</button></div>
+</div></div>
+<div id="rred" class="modal"><div class="box wide">
+  <h2>Routine</h2>
+  <label for="rr_name">Name</label>
+  <input id="rr_name" type="text" maxlength="40" autocorrect="off">
+  <div class="rrtimes"><label>Starts<input type="time" id="rr_from"></label><label>Ends<input type="time" id="rr_to"></label></div>
+  <label>Days</label>
+  <div id="rr_days" class="rrchecks"></div>
+  <label>Kids</label>
+  <div id="rr_kids" class="rrchecks"></div>
+  <label class="cs"><input type="checkbox" id="rr_jump"> Open this page when it starts</label>
+  <label>Tasks: an icon (emoji, mdi: name or pic:file) and the words</label>
+  <div id="rr_tasks"></div>
+  <button class="btn" id="rr_addtask">+ Task</button>
+  <label for="rr_prizes">Surprises at the end, one picked at random: emoji or pic:file, with spaces between</label>
+  <input id="rr_prizes" type="text" maxlength="200" autocapitalize="off" autocorrect="off">
+  <label for="rr_sound">Sound at the end: a file in the extras folder (e.g. tada.mp3), or blank</label>
+  <input id="rr_sound" type="text" maxlength="80" autocapitalize="off" autocorrect="off">
+  <p id="rr_err" class="rerr"></p>
+  <div class="row"><button class="btn" id="rr_del">Delete routine</button><button class="btn" id="rr_cancel">Cancel</button><button class="btn go" id="rr_save">Save</button></div>
+</div></div>
+<div id="rsur" class="modal tapclose"><div class="box">
+  <div id="rsur_pic"></div>
+  <h2 id="rsur_t"></h2>
+  <p id="rsur_p"></p>
+  <div class="row"><button class="btn go" id="rsur_close">Yay!</button></div>
 </div></div>
 <div id="xask" class="modal"><div class="box">
   <h2 id="xask_t"></h2>
@@ -1182,11 +1262,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-26a';
+  var BUILD = '2026-12-26d';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-26d', 'Kids\u2019 routines: make a page a routines page (page settings, Page type) for checklists like bedtime, with a column per kid, a surprise at the end, and set times when each routine shows.'],
     ['2026-12-26a', 'A group\u2019s Look can be Box only: the header hides and the box stays. Loose cards in the Backyard theme have their own colours again.'],
     ['2026-12-16c', 'Pages are now columns of groups. In Edit, + Column adds one, \u270E sets its width (up to the full screen), and groups drag by their header into any column. A group can hide its header, and a Tile group can sit inside another group. Stacks are gone: each became a column.'],
     ['2026-12-15b', 'Musical statues shows a pose to copy when the music freezes, like an elephant or a ballerina. Pick the poses (or turn them off) in the media settings.'],
@@ -1270,7 +1351,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (countdown) { $('date').appendChild(el('span', 'xmc', countdown)); }
     var mk = h + ':' + m;
     if (S.lastMin !== mk) {
-      S.lastMin = mk; xmasAsk(d);
+      S.lastMin = mk; xmasAsk(d); routineMinute(d);
       if (S.cals.length) { if (S.calDay && S.calDay !== dkey(startOfDay(d))) { refreshMain(); } else if (!S.dimOn) { renderCal(); } }
     }
   }
@@ -1709,6 +1790,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.cols = Math.max(1, Math.floor((gridW + 10) / (SIZES[S.layout.size] + 10)));
     S.shownIds = [];
     S.curCols = S.cols;
+    if (routinePageOnScreen()) {                    // a kids' routines page: one column per kid instead of cards
+      routineBoardDraw(grid);
+      $('bpstrip').style.display = 'none'; $('empty').style.display = 'none';
+      if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); }
+      return;
+    }
     adoptLooseCards();
     // byG: each group's cards (for a Tile group's status); inGroupUnits: what a Box group shows (cards and nested Tile groups)
     var byG = {}, inGroupUnits = {}, inColumn = {}, stripBadges = [];
@@ -2072,6 +2159,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var page = S.pages[S.pageIndex];
     $('p_name').value = page.name; $('p_icon').value = page.icon || ''; $('ic_res4').innerHTML = '';
     $('p_cal').checked = page.calendar !== false;
+    $('p_kind').value = page.kind === 'routines' ? 'routines' : 'cards';
     S.pageDelArm = false; clearTimeout(S.pageDelTimer); $('p_del').textContent = 'Delete page'; $('p_del').className = 'btn';
     $('p_del').style.display = S.pages.length > 1 ? '' : 'none';
     $('ped').style.display = 'block';
@@ -2081,8 +2169,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     page.name = name || 'Page ' + (S.pageIndex + 1);
     page.icon = icon || 'mdi:file-outline';
     if ($('p_cal').checked) { delete page.calendar; } else { page.calendar = false; }
+    if ($('p_kind').value === 'routines') { page.kind = 'routines'; routinePageSeed(page); } else { delete page.kind; }   // a card page keeps its columns either way
     $('ped').style.display = 'none';
-    saveAll(); pagesBarDraw(); renderCal();
+    saveAll(); pagesBarDraw(); renderCal(); render();
   }
   function deletePageTap() {                            // two taps
     var button = $('p_del');
@@ -5131,6 +5220,286 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       { label: 'Remove its cards from the page too', strong: true, run: function () { groupDelete(name, true); } }
     ]);
   }
+  /* ---------- kids' routines page ----------
+     A page with kind 'routines' shows one column per kid with the routine that is on now (a checklist of tasks).
+     page.kids = [{ id, name, icon, colour (0-5) }]; page.routines = [{ id, name, icon, from, to ('HH:MM', same day),
+     days (0 = Sunday ... 6), skip ({ kidId: true } for kids left out), jump (open this page when it starts),
+     tasks: [{ id, label, icon }], prizes (emoji or pic:file names), sound (a file in the extras folder) }].
+     Icons are mdi: names, emoji, or pic:<file> for a picture in the extras folder. The ticks stay on this device
+     (ha_routine_ticks: 'routineId|kidId' -> { day, done: { taskId: 1 }, prized }) and start empty each day the routine runs.
+     A tap ticks a task; press and hold unticks it. When a kid's last task is ticked, a surprise pops up. */
+  function routinePageOnScreen() { var page = S.pages[S.pageIndex]; return !!page && page.kind === 'routines'; }
+  function routineId(prefix) { return prefix + new Date().getTime().toString(36) + Math.floor(Math.random() * 1000).toString(36); }
+  function routinePageSeed(page) {                // a new routines page starts with one kid and an example bedtime routine
+    if (!page.kids || !page.kids.length) { page.kids = [{ id: routineId('k'), name: 'Kid 1', icon: '\uD83E\uDD8A', colour: 0 }]; }
+    if (!page.routines) {
+      page.routines = [{ id: routineId('r'), name: 'Bedtime', icon: 'mdi:weather-night', from: '18:00', to: '20:30', days: [0, 1, 2, 3, 4, 5, 6], skip: {}, jump: true,
+        tasks: [['Eat dinner', 'mdi:silverware-fork-knife'], ['Bath', 'mdi:bathtub'], ['PJs on', 'mdi:tshirt-crew'], ['Brush teeth', 'mdi:toothbrush'], ['Toilet', 'mdi:toilet'], ['Story', 'mdi:book-open-variant']]
+          .map(function (x, index) { return { id: 't' + (index + 1), label: x[0], icon: x[1] }; }),
+        prizes: ['\uD83C\uDF89', '\uD83E\uDD84', '\uD83C\uDF1F', '\uD83C\uDFC6', '\uD83D\uDC36'], sound: '' }];
+    }
+  }
+  function routineIconNode(icon, className) {
+    var node = el('div', 'ric' + (className ? ' ' + className : '')), image;
+    icon = icon || '';
+    if (icon.indexOf('pic:') === 0 && CONFIG.extrasPath) { image = document.createElement('img'); image.src = CONFIG.extrasPath + encodeURIComponent(icon.slice(4)); image.alt = ''; node.appendChild(image); }
+    else if (icon.indexOf('mdi:') === 0 && useMdi()) { node.appendChild(el('i', 'mdi mdi-' + icon.slice(4).replace(/[^a-z0-9-]/gi, ''))); }
+    else if (icon.indexOf('mdi:') !== 0) { node.textContent = icon; }
+    return node;
+  }
+  function routineMinutes(text) { var parts = /^(\d{1,2}):(\d{2})$/.exec(text || ''); return parts ? parseInt(parts[1], 10) * 60 + parseInt(parts[2], 10) : -1; }
+  function routineOnNow(routine, now) {
+    var minutes = now.getHours() * 60 + now.getMinutes();
+    return (routine.days || []).indexOf(now.getDay()) > -1 && minutes >= routineMinutes(routine.from) && minutes < routineMinutes(routine.to);
+  }
+  function routineForKid(page, kid, now) {        // the first routine on now that includes this kid, or null
+    var list = page.routines || [], i;
+    for (i = 0; i < list.length; i++) { if (!(list[i].skip || {})[kid.id] && routineOnNow(list[i], now)) { return list[i]; } }
+    return null;
+  }
+  function routineNextText(page, kid, now) {      // "Next: Bedtime at 18:00" for later today, or ''
+    var minutes = now.getHours() * 60 + now.getMinutes(), best = null;
+    (page.routines || []).forEach(function (routine) {
+      var start = routineMinutes(routine.from);
+      if ((routine.skip || {})[kid.id] || (routine.days || []).indexOf(now.getDay()) < 0 || start <= minutes) { return; }
+      if (!best || start < routineMinutes(best.from)) { best = routine; }
+    });
+    return best ? 'Next: ' + best.name + ' at ' + best.from : '';
+  }
+  function routineTicks(routine, kid) {           // this kid's ticks for today's run of the routine (a new day starts empty)
+    var all = loadJ('ha_routine_ticks', {}), key = routine.id + '|' + kid.id, today = dkey(startOfDay(new Date())), entry = all[key];
+    if (!entry || entry.day !== today) { entry = { day: today, done: {} }; }
+    return entry;
+  }
+  function routineTicksSave(routine, kid, entry) {
+    var all = loadJ('ha_routine_ticks', {});
+    all[routine.id + '|' + kid.id] = entry;
+    store('ha_routine_ticks', JSON.stringify(all));
+  }
+  function routineBoardDraw(grid) {
+    var page = S.pages[S.pageIndex], kids = page.kids || [], now = new Date(), board = el('div', 'rboard');
+    board.style.gridColumn = '1 / -1';
+    board.style.gridTemplateColumns = 'repeat(' + Math.max(1, Math.min(kids.length, Math.floor(S.cols / 2) || 1)) + ',minmax(0,1fr))';
+    if (S.edit) { grid.appendChild(routineEditBar(page)); }
+    kids.forEach(function (kid) { board.appendChild(routineKidColumn(page, kid, now)); });
+    if (!kids.length) { board.appendChild(el('div', 'rnone', S.edit ? 'No kids yet. Tap + Kid.' : 'No kids yet. Tap Edit to add them.')); }
+    grid.appendChild(board);
+    S.routineShown = routineSignature(page, now);
+  }
+  function routineKidColumn(page, kid, now) {
+    var column = el('div', 'rkid rkc' + ((kid.colour || 0) % 6)), head = el('div', 'rkh'), routine = routineForKid(page, kid, now), ticks, doneCount = 0, nextMarked = false, next;
+    column.setAttribute('data-kid', kid.id);
+    head.appendChild(routineIconNode(kid.icon));
+    head.appendChild(el('div', 'rkn', kid.name));
+    if (S.edit) {
+      var pen = el('button', 'btn rked', '\u270E'); pen.setAttribute('aria-label', 'Edit ' + kid.name);
+      pen.addEventListener('click', function () { openKidEd(kid.id); });
+      head.appendChild(pen);
+    }
+    column.appendChild(head);
+    if (!routine) {
+      next = routineNextText(page, kid, now);
+      column.appendChild(el('div', 'rnone', 'Nothing to do right now.' + (next ? ' ' + next + '.' : '')));
+      return column;
+    }
+    ticks = routineTicks(routine, kid);
+    column.appendChild(el('div', 'rrn', routine.name));
+    (routine.tasks || []).forEach(function (task) {
+      var done = !!ticks.done[task.id], row = el('div', 'rtask' + (done ? ' done' : ''));
+      if (done) { doneCount++; } else if (!nextMarked) { row.className += ' next'; nextMarked = true; }
+      row.setAttribute('data-task', task.id);
+      row.appendChild(routineIconNode(task.icon));
+      row.appendChild(el('div', 'rtl', task.label));
+      row.appendChild(el('div', 'rtc', done ? '\u2713' : ''));
+      routineTaskWire(row, page, routine, kid, task);
+      column.appendChild(row);
+    });
+    head.appendChild(el('div', 'rkp', doneCount + ' of ' + (routine.tasks || []).length));
+    return column;
+  }
+  // a tap ticks the task; press and hold (0.6 s) unticks it, so a quick tap can't undo one by accident
+  function routineTaskWire(row, page, routine, kid, task) {
+    var holdTimer = 0, held = false, startX = 0, startY = 0;
+    function start(x, y) { held = false; startX = x; startY = y; clearTimeout(holdTimer); holdTimer = setTimeout(function () { held = true; routineTick(page, routine, kid, task, false); }, 600); }
+    function move(x, y) { if (Math.abs(x - startX) > 10 || Math.abs(y - startY) > 10) { clearTimeout(holdTimer); } }
+    row.addEventListener('touchstart', function (e) { S.lastTouch = new Date().getTime(); if (e.touches.length === 1) { start(e.touches[0].clientX, e.touches[0].clientY); } }, false);
+    row.addEventListener('touchmove', function (e) { if (e.touches[0]) { move(e.touches[0].clientX, e.touches[0].clientY); } }, false);
+    row.addEventListener('touchend', function () { clearTimeout(holdTimer); }, false);
+    row.addEventListener('mousedown', function (e) { if (new Date().getTime() - (S.lastTouch || 0) > 800) { start(e.clientX, e.clientY); } }, false);
+    row.addEventListener('mouseup', function () { clearTimeout(holdTimer); }, false);
+    row.addEventListener('mouseleave', function () { clearTimeout(holdTimer); }, false);
+    row.addEventListener('click', function () { if (held) { held = false; return; } if (!S.edit) { routineTick(page, routine, kid, task, true); } });
+  }
+  function routineTick(page, routine, kid, task, on) {
+    var ticks = routineTicks(routine, kid), allDone;
+    if (S.edit || !!ticks.done[task.id] === on) { return; }
+    if (on) { ticks.done[task.id] = 1; } else { delete ticks.done[task.id]; delete ticks.prized; }
+    allDone = (routine.tasks || []).every(function (t) { return ticks.done[t.id]; });
+    if (allDone && !ticks.prized) { ticks.prized = 1; routineSurprise(routine, kid); }
+    routineTicksSave(routine, kid, ticks);
+    render();
+  }
+  function routineSurprise(routine, kid) {        // a random prize, a one-off animation and the routine's sound (played inside the tap, so iOS allows it)
+    var prizes = (routine.prizes && routine.prizes.length) ? routine.prizes : ['\uD83C\uDF89'], prize = prizes[Math.floor(Math.random() * prizes.length)], pic = $('rsur_pic'), sound;
+    pic.innerHTML = ''; pic.appendChild(routineIconNode(prize)); pic.style.animation = 'none'; pic.style.webkitAnimation = 'none';
+    pic.offsetHeight;                              // restart the animation
+    pic.style.animation = ''; pic.style.webkitAnimation = '';
+    $('rsur_t').textContent = 'Well done, ' + kid.name + '!';
+    $('rsur_p').textContent = routine.name + ' is all done.';
+    $('rsur').style.display = 'block';
+    if (routine.sound && CONFIG.extrasPath) { try { sound = new Audio(CONFIG.extrasPath + encodeURIComponent(routine.sound)); sound.play(); } catch (e) {} }
+  }
+  /* ---------- editing kids and routines (Edit on a routines page) ----------
+     A bar above the kids: a button per routine (opens its editor), + Routine and + Kid. Each kid's heading has a pencil. */
+  var ROUTINE_DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function routineEditBar(page) {
+    var bar = el('div', 'redit'), addRoutine = el('button', 'btn', '+ Routine'), addKid = el('button', 'btn', '+ Kid');
+    (page.routines || []).forEach(function (routine) {
+      var button = el('button', 'btn', '\u270E ' + routine.name + ' \u00B7 ' + routine.from + '\u2013' + routine.to);
+      button.setAttribute('data-routine', routine.id);
+      button.addEventListener('click', function () { openRoutineEd(routine.id); });
+      bar.appendChild(button);
+    });
+    addRoutine.id = 'rr_new'; addKid.id = 'rk_new';
+    addRoutine.addEventListener('click', function () { openRoutineEd(''); });
+    addKid.addEventListener('click', function () { openKidEd(''); });
+    bar.appendChild(addRoutine); bar.appendChild(addKid);
+    return bar;
+  }
+  function routineDeleteArm(button, label, armedKey) {     // two taps: the first arms the button for 3.5 s, the second returns true
+    if (S[armedKey]) { S[armedKey] = false; return true; }
+    S[armedKey] = true; button.textContent = 'Tap again to delete'; button.className = 'btn armed';
+    setTimeout(function () { S[armedKey] = false; button.textContent = label; button.className = 'btn'; }, 3500);
+    return false;
+  }
+  function openKidEd(kidId) {
+    var page = S.pages[S.pageIndex], kid = (page.kids || []).filter(function (k) { return k.id === kidId; })[0];
+    S.kidEdit = kidId; S.kidDelArm = false;
+    $('rk_name').value = kid ? kid.name : ''; $('rk_icon').value = kid ? (kid.icon || '') : '';
+    $('rk_colour').value = String(kid ? (kid.colour || 0) % 6 : (page.kids || []).length % 6);
+    $('rk_err').textContent = ''; $('rk_del').textContent = 'Delete kid'; $('rk_del').className = 'btn';
+    $('rk_del').style.display = kid ? '' : 'none';
+    $('rked').style.display = 'block';
+  }
+  function saveKidEd() {
+    var page = S.pages[S.pageIndex], name = $('rk_name').value.replace(/^\s+|\s+$/g, ''), kid;
+    if (!name) { $('rk_err').textContent = 'Give the kid a name.'; return; }
+    if (!page.kids) { page.kids = []; }
+    kid = page.kids.filter(function (k) { return k.id === S.kidEdit; })[0];
+    if (!kid) { kid = { id: routineId('k') }; page.kids.push(kid); }
+    kid.name = name; kid.icon = $('rk_icon').value.replace(/^\s+|\s+$/g, ''); kid.colour = parseInt($('rk_colour').value, 10) || 0;
+    $('rked').style.display = 'none';
+    saveAll(); render();
+  }
+  function deleteKidTap() {
+    var page = S.pages[S.pageIndex];
+    if (!routineDeleteArm($('rk_del'), 'Delete kid', 'kidDelArm')) { return; }
+    page.kids = (page.kids || []).filter(function (k) { return k.id !== S.kidEdit; });
+    (page.routines || []).forEach(function (routine) { if (routine.skip) { delete routine.skip[S.kidEdit]; } });
+    $('rked').style.display = 'none';
+    saveAll(); render();
+  }
+  // the routine editor works on a copy (S.routineDraft), kept up to date as you type; Save puts it on the page
+  function openRoutineEd(wantedId) {
+    var page = S.pages[S.pageIndex], routine = (page.routines || []).filter(function (r) { return r.id === wantedId; })[0];
+    S.routineDraft = routine ? JSON.parse(JSON.stringify(routine)) : { id: routineId('r'), name: '', icon: '', from: '07:00', to: '08:30', days: [1, 2, 3, 4, 5], skip: {}, jump: true,
+      tasks: [{ id: 't1', label: '', icon: '' }], prizes: ['\uD83C\uDF89', '\uD83C\uDF1F'], sound: '' };
+    S.routineDraftIsNew = !routine; S.routineDelArm = false;
+    var draft = S.routineDraft, days = $('rr_days'), kids = $('rr_kids');
+    $('rr_name').value = draft.name; $('rr_from').value = draft.from; $('rr_to').value = draft.to; $('rr_jump').checked = !!draft.jump;
+    $('rr_prizes').value = (draft.prizes || []).join(' '); $('rr_sound').value = draft.sound || '';
+    days.innerHTML = ''; kids.innerHTML = '';
+    ROUTINE_DAY_NAMES.forEach(function (dayName, day) { days.appendChild(routineCheckbox(dayName, (draft.days || []).indexOf(day) > -1, 'data-day', day)); });
+    (page.kids || []).forEach(function (kid) { kids.appendChild(routineCheckbox(kid.name, !(draft.skip || {})[kid.id], 'data-kid', kid.id)); });
+    $('rr_err').textContent = ''; $('rr_del').textContent = 'Delete routine'; $('rr_del').className = 'btn';
+    $('rr_del').style.display = routine ? '' : 'none';
+    routineTasksDraw();
+    $('rred').style.display = 'block';
+  }
+  function routineCheckbox(text, checked, attribute, value) {
+    var label = el('label'), box = document.createElement('input');
+    box.type = 'checkbox'; box.checked = checked; box.setAttribute(attribute, String(value));
+    label.appendChild(box); label.appendChild(document.createTextNode(' ' + text));
+    return label;
+  }
+  function routineTasksDraw() {
+    var list = $('rr_tasks'), tasks = S.routineDraft.tasks;
+    list.innerHTML = '';
+    tasks.forEach(function (task, index) {
+      var row = el('div', 'rrtask'), icon = document.createElement('input'), label = document.createElement('input'), up = el('button', 'btn', '\u25B2'), down = el('button', 'btn', '\u25BC'), remove = el('button', 'btn', '\u00D7');
+      icon.type = 'text'; icon.className = 'rri'; icon.value = task.icon || ''; icon.placeholder = 'Icon'; icon.setAttribute('autocapitalize', 'off'); icon.setAttribute('autocorrect', 'off');
+      label.type = 'text'; label.className = 'rrl'; label.value = task.label || ''; label.placeholder = 'e.g. Brush teeth'; label.maxLength = 40;
+      icon.addEventListener('input', function () { task.icon = icon.value.replace(/^\s+|\s+$/g, ''); });
+      label.addEventListener('input', function () { task.label = label.value.replace(/^\s+|\s+$/g, ''); });
+      up.setAttribute('aria-label', 'Move up'); down.setAttribute('aria-label', 'Move down'); remove.setAttribute('aria-label', 'Remove the task');
+      up.disabled = index === 0; down.disabled = index === tasks.length - 1;
+      up.addEventListener('click', function () { tasks.splice(index - 1, 0, tasks.splice(index, 1)[0]); routineTasksDraw(); });
+      down.addEventListener('click', function () { tasks.splice(index + 1, 0, tasks.splice(index, 1)[0]); routineTasksDraw(); });
+      remove.addEventListener('click', function () { tasks.splice(index, 1); routineTasksDraw(); });
+      row.appendChild(icon); row.appendChild(label); row.appendChild(up); row.appendChild(down); row.appendChild(remove);
+      list.appendChild(row);
+    });
+  }
+  function routineTaskAdd() {
+    var tasks = S.routineDraft.tasks, n = tasks.length + 1;
+    while (tasks.some(function (t) { return t.id === 't' + n; })) { n++; }
+    tasks.push({ id: 't' + n, label: '', icon: '' });
+    routineTasksDraw();
+    var labels = $('rr_tasks').querySelectorAll('.rrl'); if (labels.length) { labels[labels.length - 1].focus(); }
+  }
+  function saveRoutineEd() {
+    var page = S.pages[S.pageIndex], draft = S.routineDraft, index, boxes, i, filledTasks;
+    draft.name = $('rr_name').value.replace(/^\s+|\s+$/g, '');
+    draft.from = $('rr_from').value; draft.to = $('rr_to').value; draft.jump = $('rr_jump').checked;
+    draft.prizes = $('rr_prizes').value.split(/\s+/).filter(function (x) { return x; });
+    draft.sound = $('rr_sound').value.replace(/^\s+|\s+$/g, '');
+    draft.days = []; boxes = $('rr_days').querySelectorAll('input');
+    for (i = 0; i < boxes.length; i++) { if (boxes[i].checked) { draft.days.push(parseInt(boxes[i].getAttribute('data-day'), 10)); } }
+    draft.skip = {}; boxes = $('rr_kids').querySelectorAll('input');
+    for (i = 0; i < boxes.length; i++) { if (!boxes[i].checked) { draft.skip[boxes[i].getAttribute('data-kid')] = true; } }
+    filledTasks = draft.tasks.filter(function (t) { return t.label; });   // the rows keep editing draft.tasks, so it is only replaced once saved
+    if (!draft.name) { $('rr_err').textContent = 'Give the routine a name.'; return; }
+    if (routineMinutes(draft.from) < 0 || routineMinutes(draft.to) <= routineMinutes(draft.from)) { $('rr_err').textContent = 'The end time must be after the start time, on the same day.'; return; }
+    if (!draft.days.length) { $('rr_err').textContent = 'Pick at least one day.'; return; }
+    if (!filledTasks.length) { $('rr_err').textContent = 'Add at least one task.'; return; }
+    draft.tasks = filledTasks;
+    if (!page.routines) { page.routines = []; }
+    index = -1; page.routines.forEach(function (r, i2) { if (r.id === draft.id) { index = i2; } });
+    if (index > -1) { page.routines[index] = draft; } else { page.routines.push(draft); }
+    $('rred').style.display = 'none';
+    saveAll(); render();
+  }
+  function deleteRoutineTap() {
+    var page = S.pages[S.pageIndex];
+    if (!routineDeleteArm($('rr_del'), 'Delete routine', 'routineDelArm')) { return; }
+    page.routines = (page.routines || []).filter(function (r) { return r.id !== S.routineDraft.id; });
+    $('rred').style.display = 'none';
+    saveAll(); render();
+  }
+  function routineSignature(page, now) {          // which routine each kid sees: the board is redrawn only when this changes
+    return (page.kids || []).map(function (kid) { var routine = routineForKid(page, kid, now); return routine ? routine.id : ''; }).join(',') + '|' + dkey(startOfDay(now));
+  }
+  function routineModalOpen() {
+    var modals = document.querySelectorAll('.modal'), i;
+    for (i = 0; i < modals.length; i++) { if (modals[i].style.display === 'block') { return true; } }
+    return false;
+  }
+  // every minute: redraw the routines page when a routine starts or ends; open a routines page when a routine with
+  // jump starts (not while editing, dragging or with a pop-up open)
+  function routineMinute(now) {
+    var current = S.pages[S.pageIndex], hhmm = (now.getHours() < 10 ? '0' : '') + now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+    if (!S.edit && !S.drag && !routineModalOpen()) {
+      S.pages.forEach(function (page, index) {
+        if (page.kind !== 'routines' || index === S.pageIndex) { return; }
+        (page.routines || []).forEach(function (routine) {
+          if (routine.jump && routine.from === hhmm && (routine.days || []).indexOf(now.getDay()) > -1 && S.pageIndex !== index) { pageSwitch(index); }
+        });
+      });
+    }
+    current = S.pages[S.pageIndex];
+    if (current && current.kind === 'routines' && !S.edit && !S.drag && routineSignature(current, now) !== S.routineShown) { render(); }
+  }
+
   /* ---------- Home Assistant (Material Design) icons ---------- */
   var MDI = { light: 'lightbulb', switch: 'toggle-switch', input_boolean: 'toggle-switch', fan: 'fan', cover: 'window-shutter',
     lock: 'lock', climate: 'thermostat', input_select: 'format-list-bulleted', select: 'format-list-bulleted', scene: 'palette',
@@ -5962,6 +6331,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   for (lk in ly) { if (ly.hasOwnProperty(lk)) { S.layout[lk] = ly[lk]; } }
   pagesLoad(); pagesBarDraw(); pageDragWire(); swipeWire();
   $('p_save').addEventListener('click', savePageEd);
+  $('rsur_close').addEventListener('click', function () { $('rsur').style.display = 'none'; });
+  $('rk_save').addEventListener('click', saveKidEd);
+  $('rk_cancel').addEventListener('click', function () { $('rked').style.display = 'none'; });
+  $('rk_del').addEventListener('click', deleteKidTap);
+  $('rr_save').addEventListener('click', saveRoutineEd);
+  $('rr_cancel').addEventListener('click', function () { $('rred').style.display = 'none'; });
+  $('rr_del').addEventListener('click', deleteRoutineTap);
+  $('rr_addtask').addEventListener('click', routineTaskAdd);
+  $('rsur').addEventListener('click', function (e) { if (e.target === $('rsur')) { $('rsur').style.display = 'none'; } });
+  $('rsur').addEventListener('touchstart', function (e) { if (e.target === $('rsur')) { $('rsur').style.display = 'none'; } }, false);
   $('p_cancel').addEventListener('click', function () { $('ped').style.display = 'none'; });
   $('p_del').addEventListener('click', deletePageTap);
   $('p_icon').addEventListener('input', function () { iconSearch('p_icon', 'ic_res4'); });

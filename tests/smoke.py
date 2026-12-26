@@ -522,6 +522,80 @@ with sync_playwright() as p:
     check('Backyard: loose cards have their own colours', len(colours) == 2 and all(colours) and colours[0] != colours[1], colours)
     check('no script errors in Backyard with a loose group', not errs, errs)
     b.close()
+    # kids' routines page (2026-12-26b): a column per kid, tap ticks, press and hold unticks, a surprise at the end, a kid left out sees nothing
+    allday = [0, 1, 2, 3, 4, 5, 6]
+    rpages = [{'name': 'Home', 'icon': 'mdi:home', 'columns': [{'w': 0, 'items': [{'group': 'Cards', 'nohead': True, 'w': 0, 'items': ['light.kitchen']}]}]},
+              {'name': 'Kids', 'icon': 'mdi:human-child', 'kind': 'routines', 'columns': [],
+               'kids': [{'id': 'k1', 'name': 'Mia', 'icon': '\U0001F98A', 'colour': 0}, {'id': 'k2', 'name': 'Leo', 'icon': 'mdi:dog', 'colour': 4}],
+               'routines': [{'id': 'r1', 'name': 'Bedtime', 'icon': 'mdi:weather-night', 'from': '00:00', 'to': '23:59', 'days': allday, 'skip': {'k2': True}, 'jump': False,
+                             'tasks': [{'id': 't1', 'label': 'PJs on', 'icon': 'mdi:tshirt-crew'}, {'id': 't2', 'label': 'Brush teeth', 'icon': 'mdi:toothbrush'}],
+                             'prizes': ['\U0001F984'], 'sound': ''}]}]
+    b, pg, errs = page(p, {'ha_pages2': rpages, 'ha_page': '1', 'ha_layout': {'style': 'std', 'cal': False}}); open_dashboard(pg)
+    check('a routines page shows a column per kid', pg.locator('.rboard .rkid').count() == 2 and 'Mia' in pg.locator('.rkid[data-kid="k1"]').inner_text())
+    check('the kid in the routine sees its tasks, the next one marked', pg.locator('.rkid[data-kid="k1"] .rtask').count() == 2 and pg.locator('.rkid[data-kid="k1"] .rtask.next[data-task="t1"]').count() == 1)
+    check('a kid left out of the routine sees nothing to do', pg.locator('.rkid[data-kid="k2"] .rtask').count() == 0 and 'Nothing to do' in pg.locator('.rkid[data-kid="k2"]').inner_text())
+    pg.locator('.rkid[data-kid="k1"] .rtask[data-task="t1"]').click(); pg.wait_for_timeout(300)
+    ticks = json.loads(pg.evaluate("localStorage.getItem('ha_routine_ticks')"))
+    check('a tap ticks a task and saves it on this device', pg.locator('.rkid[data-kid="k1"] .rtask.done[data-task="t1"]').count() == 1 and ticks['r1|k1']['done'] == {'t1': 1}
+          and '1 of 2' in pg.locator('.rkid[data-kid="k1"] .rkp').inner_text(), ticks)
+    pg.locator('.rkid[data-kid="k1"] .rtask[data-task="t1"]').click(); pg.wait_for_timeout(300)
+    check('a second tap does not untick it', pg.locator('.rkid[data-kid="k1"] .rtask.done[data-task="t1"]').count() == 1)
+    box = pg.locator('.rkid[data-kid="k1"] .rtask[data-task="t1"]').bounding_box()
+    pg.mouse.move(box['x'] + 30, box['y'] + 20); pg.mouse.down(); pg.wait_for_timeout(800); pg.mouse.up(); pg.wait_for_timeout(300)
+    check('press and hold unticks it', pg.locator('.rkid[data-kid="k1"] .rtask.done').count() == 0)
+    for t in ['t1', 't2']:
+        pg.locator('.rkid[data-kid="k1"] .rtask[data-task="%s"]' % t).click(); pg.wait_for_timeout(300)
+    check('the last tick shows the surprise', pg.locator('#rsur').is_visible() and 'Well done, Mia!' in pg.locator('#rsur_t').text_content() and '\U0001F984' in pg.locator('#rsur_pic').text_content())
+    pg.locator('#rsur_close').click(); pg.wait_for_timeout(200)
+    pg.reload(); open_dashboard(pg)
+    check('ticks are kept after a reload, without a second surprise', pg.locator('.rkid[data-kid="k1"] .rtask.done').count() == 2 and not pg.locator('#rsur').is_visible())
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(300)
+    pg.locator('#pagebar .pb[aria-label="Home"]').click(); pg.wait_for_timeout(300)
+    check('the page settings offer the page type', pg.locator('#p_kind').input_value() == 'cards')
+    pg.locator('#p_kind').select_option('routines'); pg.locator('#p_save').click(); pg.wait_for_timeout(300)
+    home = json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))[0]
+    check('a page switched to routines gets one kid and an example routine', home.get('kind') == 'routines' and len(home['kids']) == 1 and home['routines'][0]['name'] == 'Bedtime'
+          and len(home['routines'][0]['tasks']) == 6 and pg.locator('.rboard .rkid').count() == 1, home.get('kids'))
+    # editing (2026-12-26c): + Kid, + Routine with tasks, checks on the times, kid pencil, two-tap delete
+    pg.locator('#pagebar .pb[aria-label="Kids"]').click(); pg.wait_for_timeout(300); pg.locator('#p_cancel').click()
+    check('Edit on a routines page shows its routines, + Routine and + Kid', pg.locator('.redit [data-routine="r1"]').count() == 1 and pg.locator('#rr_new').count() == 1 and pg.locator('#rk_new').count() == 1)
+    pg.locator('#rk_new').click(); pg.locator('#rk_name').fill('Ava'); pg.locator('#rk_icon').fill('pic:ava.png'); pg.locator('#rk_save').click(); pg.wait_for_timeout(300)
+    def kidspage(): return json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))[1]
+    check('+ Kid adds a kid', pg.locator('.rboard .rkid').count() == 3 and kidspage()['kids'][2]['name'] == 'Ava' and pg.locator('.rkid img').count() == 1)
+    pg.locator('#rr_new').click(); pg.wait_for_timeout(200)
+    pg.locator('#rr_name').fill('Morning'); pg.locator('#rr_from').fill('08:00'); pg.locator('#rr_to').fill('07:00')
+    pg.locator('#rr_tasks .rrl').fill('Breakfast'); pg.locator('#rr_tasks .rri').fill('mdi:food-apple')
+    pg.locator('#rr_addtask').click(); pg.locator('#rr_tasks .rrl').nth(1).fill('Shoes on')
+    pg.locator('#rr_save').click(); pg.wait_for_timeout(200)
+    check('a routine that ends before it starts is refused', pg.locator('#rred').is_visible() and 'after the start' in pg.locator('#rr_err').text_content())
+    pg.locator('#rr_to').fill('09:00'); pg.locator('#rr_kids input[data-kid="k1"]').uncheck()
+    pg.locator('#rr_tasks button[aria-label="Move up"]').nth(1).click()
+    pg.locator('#rr_save').click(); pg.wait_for_timeout(300)
+    morning = [r for r in kidspage()['routines'] if r['name'] == 'Morning']
+    check('+ Routine saves its times, days, kids and tasks in order', morning and morning[0]['from'] == '08:00' and morning[0]['to'] == '09:00' and morning[0]['days'] == [1, 2, 3, 4, 5]
+          and morning[0]['skip'] == {'k1': True} and [t['label'] for t in morning[0]['tasks']] == ['Shoes on', 'Breakfast'] and morning[0]['tasks'][1]['icon'] == 'mdi:food-apple', morning)
+    pg.locator('.redit [data-routine="r1"]').click(); pg.wait_for_timeout(200)
+    pg.locator('#rr_del').click()
+    check('Delete routine asks first', pg.locator('#rr_del').text_content() == 'Tap again to delete' and len(kidspage()['routines']) == 2)
+    pg.locator('#rr_del').click(); pg.wait_for_timeout(300)
+    check('the second tap deletes the routine', [r['name'] for r in kidspage()['routines']] == ['Morning'] and pg.locator('.redit [data-routine="r1"]').count() == 0)
+    pg.locator('.rkid[data-kid="k2"] .rked').click(); pg.wait_for_timeout(200)
+    pg.locator('#rk_colour').select_option('2'); pg.locator('#rk_save').click(); pg.wait_for_timeout(300)
+    check('the kid pencil changes the colour', kidspage()['kids'][1]['colour'] == 2 and pg.locator('.rkid.rkc2[data-kid="k2"]').count() == 1)
+    check('no script errors on the routines page', not errs, errs)
+    b.close()
+    # routines on a timer (2026-12-26d): a routine with jump opens its page when it starts; the board changes when it ends
+    timed = [{'name': 'Home', 'icon': 'mdi:home', 'columns': [{'w': 0, 'items': [{'group': 'Cards', 'nohead': True, 'w': 0, 'items': ['light.kitchen']}]}]},
+             {'name': 'Kids', 'icon': 'mdi:human-child', 'kind': 'routines', 'columns': [], 'kids': [{'id': 'k1', 'name': 'Mia', 'icon': 'x', 'colour': 1}],
+              'routines': [{'id': 'r1', 'name': 'Bedtime', 'from': '18:00', 'to': '18:30', 'days': allday, 'skip': {}, 'jump': True, 'tasks': [{'id': 't1', 'label': 'Teeth', 'icon': ''}], 'prizes': []}]}]
+    b, pg, errs = page(p, {'ha_pages2': timed, 'ha_page': '0', 'ha_layout': {'style': 'std', 'cal': False}}); pg.clock.install(time='2026-12-28T17:58:30'); open_dashboard(pg)
+    check('before a routine starts its page is not shown', pg.locator('#pagebar .pb.sel').get_attribute('aria-label') == 'Home')
+    pg.clock.run_for(120000); pg.wait_for_timeout(300)
+    check('when a routine with jump starts, its page opens with the tasks', pg.locator('#pagebar .pb.sel').get_attribute('aria-label') == 'Kids' and pg.locator('.rtask').count() == 1)
+    pg.clock.run_for(31 * 60000); pg.wait_for_timeout(300)
+    check('when it ends, the board says there is nothing to do', pg.locator('.rtask').count() == 0 and 'Nothing to do' in pg.locator('.rkid').inner_text())
+    check('no script errors with timed routines', not errs, errs)
+    b.close()
     # settings in place while editing (2026-12-11k): pencils on the calendar, the corner buttons and a placeholder media bar
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': True, 'mbPlayers': ['media_player.lounge']}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
