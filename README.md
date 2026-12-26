@@ -12,7 +12,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 - **Pages**: a page bar at the bottom, swipe between pages; nothing shows until you add it in Edit mode.
 - **Editing on the dashboard itself**: × and ✎ on each card, a + Add tile, and ✎ on the calendar, corner buttons and media bar.
 - **Card styles**: Standard, Modern and Glance, set for the whole dashboard or per card. Choices show as dropdowns or buttons.
-- **Groups and stacks** with drag and drop.
+- **Columns of groups** with drag and drop: each page has columns 1–4 cards wide or full width, and groups can hide their header or hold a Tile group.
 - **Badges**: small one-line pills under a group's header or above the cards.
 - **Calendar** with weather, a month pop-up and Add event.
 - **Cameras** with snapshots, live view with sound, and auto-open on doorbell or motion.
@@ -48,7 +48,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 
 ## Using it
 
-Open the menu (top right) and choose **Edit**. Tap **+ Add** to put cards, groups or stacks on the page, **×** to take one off, and **✎** (or the card itself) to change its name, icon, size and style. Press and hold a card to move it. The ✎ on the calendar, the corner buttons and the media bar open their settings. **Settings** (the cog beside Done while editing, or in the menu) holds Connection, Look, Cameras, Night dimming and Backup.
+Open the menu (top right) and choose **Edit**. Tap **+ Add** to put cards or groups on the page, **+ Column** for another column, **×** to take one off, and **✎** (or the card itself) to change its name, icon, size and style. Press and hold a card to move it. The ✎ on the calendar, the corner buttons and the media bar open their settings. **Settings** (the cog beside Done while editing, or in the menu) holds Connection, Look, Cameras, Night dimming and Backup.
 
 ![Edit mode](docs/img/edit-mode.png)
 
