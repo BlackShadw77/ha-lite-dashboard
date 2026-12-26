@@ -584,6 +584,18 @@ with sync_playwright() as p:
     check('the kid pencil changes the colour', kidspage()['kids'][1]['colour'] == 2 and pg.locator('.rkid.rkc2[data-kid="k2"]').count() == 1)
     check('no script errors on the routines page', not errs, errs)
     b.close()
+    # routines on a timer (2026-12-26d): a routine with jump opens its page when it starts; the board changes when it ends
+    timed = [{'name': 'Home', 'icon': 'mdi:home', 'columns': [{'w': 0, 'items': [{'group': 'Cards', 'nohead': True, 'w': 0, 'items': ['light.kitchen']}]}]},
+             {'name': 'Kids', 'icon': 'mdi:human-child', 'kind': 'routines', 'columns': [], 'kids': [{'id': 'k1', 'name': 'Mia', 'icon': 'x', 'colour': 1}],
+              'routines': [{'id': 'r1', 'name': 'Bedtime', 'from': '18:00', 'to': '18:30', 'days': allday, 'skip': {}, 'jump': True, 'tasks': [{'id': 't1', 'label': 'Teeth', 'icon': ''}], 'prizes': []}]}]
+    b, pg, errs = page(p, {'ha_pages2': timed, 'ha_page': '0', 'ha_layout': {'style': 'std', 'cal': False}}); pg.clock.install(time='2026-12-28T17:58:30'); open_dashboard(pg)
+    check('before a routine starts its page is not shown', pg.locator('#pagebar .pb.sel').get_attribute('aria-label') == 'Home')
+    pg.clock.run_for(120000); pg.wait_for_timeout(300)
+    check('when a routine with jump starts, its page opens with the tasks', pg.locator('#pagebar .pb.sel').get_attribute('aria-label') == 'Kids' and pg.locator('.rtask').count() == 1)
+    pg.clock.run_for(31 * 60000); pg.wait_for_timeout(300)
+    check('when it ends, the board says there is nothing to do', pg.locator('.rtask').count() == 0 and 'Nothing to do' in pg.locator('.rkid').inner_text())
+    check('no script errors with timed routines', not errs, errs)
+    b.close()
     # settings in place while editing (2026-12-11k): pencils on the calendar, the corner buttons and a placeholder media bar
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': True, 'mbPlayers': ['media_player.lounge']}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
