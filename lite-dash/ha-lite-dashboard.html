@@ -333,9 +333,9 @@ html.sf .gh{font-style:normal}
 .colh{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 8px;font-size:.9em;font-weight:600;color:var(--muted)}
 .colh .cn{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .colh .cn small{font-weight:400}
-html .gbox.nohead{background:transparent;border:0;border-radius:0;padding:0}
-.gbox.nohead .gin{align-items:start}     /* like the loose cards of older builds: each card keeps its own height */
-html .gcol.ed .gbox.nohead{border:1px dashed var(--panel2);border-radius:12px;padding:6px}
+html .gbox.loose{background:transparent;border:0;border-radius:0;padding:0}     /* Look "Loose cards": no header, no box (it never gets a Backyard colour) */
+.gbox.loose .gin{align-items:start}     /* like the loose cards of older builds: each card keeps its own height */
+html .gcol.ed .gbox.loose{border:1px dashed var(--panel2);border-radius:12px;padding:6px}
 .gempty{grid-column:1 / -1;color:var(--muted);font-size:.85em;padding:14px 4px}
 .gh .gn{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gh button,.colh button{border:0;border-radius:8px;background:var(--panel2);color:var(--text);font-size:13px;padding:5px 9px;margin-left:6px;-webkit-appearance:none}
@@ -1028,7 +1028,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="g_wrap">
     <label for="g_w">Width</label>
     <select id="g_w"><option value="1">1 card wide</option><option value="2">2 cards wide</option><option value="3">3 cards wide</option><option value="4">4 cards wide</option><option value="0">The whole column</option></select>
-    <label class="cs"><input type="checkbox" id="g_nohead"> Hide the header (the cards look loose on the page)</label>
+    <label for="g_look">Look</label>
+    <select id="g_look"><option value="normal">Header and box</option><option value="boxonly">Box only (no header)</option><option value="loose">Loose cards (no header, no box)</option></select>
   </div>
   <div id="g_iwrap">
     <label for="g_icon">Icon: search by name (e.g. blinds), or type an mdi: name or an emoji. Blank chooses one automatically.</label>
@@ -1181,11 +1182,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-16c';
+  var BUILD = '2026-12-26a';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-26a', 'A group\u2019s Look can be Box only: the header hides and the box stays. Loose cards in the Backyard theme have their own colours again.'],
     ['2026-12-16c', 'Pages are now columns of groups. In Edit, + Column adds one, \u270E sets its width (up to the full screen), and groups drag by their header into any column. A group can hide its header, and a Tile group can sit inside another group. Stacks are gone: each became a column.'],
     ['2026-12-15b', 'Musical statues shows a pose to copy when the music freezes, like an elephant or a ballerina. Pick the poses (or turn them off) in the media settings.'],
     ['2026-12-15a', 'Backyard has the Font setting too (Settings > Look): its own rounded font or the standard one.'],
@@ -1619,12 +1621,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // a Box group: its header (hidden outside Edit when "Hide the header" is on), badges, then its cards and nested Tile groups.
   // units: { k, o, card } or { k, o, g } sorted; colSpan: the width of its column, in card widths
   function makeGroupBox(name, units, colSpan, byG) {
-    var w = gwidth(name), span = w === 0 ? colSpan : Math.min(w, colSpan), noHead = groupNoHead(name);
-    var box = el('div', 'gbox' + (noHead ? ' nohead' : '') + toyColourClass(name)), wasInGroup = S.inGroup;
-    S.inGroup = true;                                                    // its cards and badges take the group's colour
+    var w = gwidth(name), span = w === 0 ? colSpan : Math.min(w, colSpan), loose = groupLoose(name), headerHidden = loose || groupHeaderHidden(name);
+    var box = el('div', 'gbox' + (loose ? ' loose' : (headerHidden ? ' hidehead' : '') + toyColourClass(name))), wasInGroup = S.inGroup;
+    S.inGroup = !loose;                                                  // its cards and badges take the group's colour; loose cards keep their own
     box.setAttribute('data-g', name);
     box.style.gridColumn = span >= colSpan ? '1 / -1' : 'span ' + span;
-    if (!noHead || S.edit) { box.appendChild(groupHeader(name)); }
+    if (!headerHidden || S.edit) { box.appendChild(groupHeader(name)); }   // Edit always shows it, to drag the group
     var badges = units.filter(function (u) { return u.card && isBadge(u.k); });
     if (badges.length) {
       box.appendChild(badgeRow(badges.map(function (u) { return u.card; }), 'bprow'));
@@ -1793,9 +1795,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   /* ---------- pages ----------
      S.pages = [{ name, icon, calendar, badges, columns }], stored as ha_pages2. badges: the page's badges that are not in a
      group (the strip above the cards). columns: [{ w, items }], w = 1 to 4 card widths; items are groups
-     { group: name, items, mode, w, icon, tap, nohead }. A group's items are cards (entity ids) and, in a Box group only,
+     { group: name, items, mode, w, icon, tap, nohead, hidehead } (nohead: Look "Loose cards"; hidehead: Look "Box only"). A group's items are cards (entity ids) and, in a Box group only,
      Tile groups (one level). Group w: card widths, 0 = the whole column, capped to the column. Only values that differ
-     from the defaults are kept (group mode 'box', w 2, no nohead; calendar unless false).
+     from the defaults are kept (group mode 'box', w 2, no nohead or hidehead; calendar unless false).
      The page on screen is unpacked into the working records the rest of the script uses: S.local (cards on the page),
      S.order (10, 20, ... among siblings), S.groups, S.gcfg (each group's settings plus col, or parent for a nested Tile
      group), S.columns (column ids c1, c2, ... in order), S.ccfg (id -> { w }) and each card's group. saveAll() packs them back. */
@@ -1821,7 +1823,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var parent = groupParent(name), c = S.gcfg[parent || name] || {};
     return c.col && S.columns.indexOf(c.col) > -1 ? c.col : S.columns[0];
   }
-  function groupNoHead(name) { var c = S.gcfg[name] || {}; return !!c.nohead && c.mode !== 'tile'; }
+  // a Box group's Look: Loose cards (stored nohead: no header, no box) or Box only (stored hidehead: no header)
+  function groupLoose(name) { var c = S.gcfg[name] || {}; return !!c.nohead && c.mode !== 'tile'; }
+  function groupHeaderHidden(name) { var c = S.gcfg[name] || {}; return !!c.hidehead && c.mode !== 'tile'; }
   function groupNameFree(base) { var name = base, n = 2; while (S.groups.indexOf(name) > -1) { name = base + ' ' + n; n++; } return name; }
   function columnAdd(w) { var n = 1; while (S.columns.indexOf('c' + n) > -1) { n++; } S.columns.push('c' + n); S.ccfg['c' + n] = { w: columnWidthClamp(w) }; return 'c' + n; }
   // the header-less group at the top of a column; with create, a new one is made there if the column has none
@@ -1831,7 +1835,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var place = S.order['g:' + g] || 0;
       if (!groupParent(g) && groupColumn(g) === colId) {
         if (place < lowest || lowest === 0) { lowest = place; }
-        if (groupNoHead(g) && (!found || place < (S.order['g:' + found] || 0))) { found = g; }
+        if (groupLoose(g) && (!found || place < (S.order['g:' + found] || 0))) { found = g; }
       }
     });
     if (found || !create) { return found; }
@@ -1897,7 +1901,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       var cfg = S.gcfg[g] || {}, item = { group: g }, key;
       for (key in cfg) {
         if (!cfg.hasOwnProperty(key) || key === 'col' || key === 'parent' || key === 'stack' || cfg[key] === '' || cfg[key] === undefined) { continue; }
-        if ((key === 'mode' && cfg[key] === 'box') || (key === 'w' && cfg[key] === 2) || (key === 'nohead' && !cfg[key])) { continue; }
+        if ((key === 'mode' && cfg[key] === 'box') || (key === 'w' && cfg[key] === 2) || ((key === 'nohead' || key === 'hidehead') && !cfg[key])) { continue; }
         item[key] = cfg[key];
       }
       item.items = inGroup[g].sort(unitCmp).map(function (u) { return u.card ? u.k : groupItem(u.g); });
@@ -4878,7 +4882,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     S.gedit = name; S.gdelArm = false; clearTimeout(S.gdelT);
     $('g_name').value = name; $('g_mode').value = c.mode === 'tile' ? 'tile' : 'box';
     $('g_w').value = String(gwidth(name)); $('g_icon').value = c.icon || ''; $('g_tap').value = c.tap === 'toggle' ? 'toggle' : 'open';
-    $('g_hide').checked = false; $('g_nohead').checked = !!c.nohead;
+    $('g_hide').checked = false; $('g_look').value = c.nohead ? 'loose' : (c.hidehead ? 'boxonly' : 'normal');
     $('ic_res3').innerHTML = ''; $('g_err').textContent = ''; $('g_del').textContent = 'Delete group'; $('g_del').className = 'btn';
     groupEdToggle();
     $('ged').style.display = 'block';
@@ -4897,7 +4901,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     c = S.gcfg[n] || {};
     c.mode = $('g_mode').value; c.w = parseInt($('g_w').value, 10);
-    if ($('g_nohead').checked && c.mode !== 'tile') { c.nohead = true; } else { delete c.nohead; }
+    delete c.nohead; delete c.hidehead;
+    if (c.mode !== 'tile' && $('g_look').value === 'loose') { c.nohead = true; }
+    if (c.mode !== 'tile' && $('g_look').value === 'boxonly') { c.hidehead = true; }
     if (c.parent && c.mode !== 'tile') {           // a nested group switched to Box moves out, just after the group it was in
       c.col = groupColumn(c.parent); S.order['g:' + n] = (S.order['g:' + c.parent] || 0) + 5; delete c.parent;
     }
@@ -4930,7 +4936,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function groupDeleteQuiet(name, removeCards) {
     var parent = groupParent(name), c = S.gcfg[name] || {}, place = S.order['g:' + name] || 0, members = grpItems(name), step = 10 / (members.length + 1);
-    if (!removeCards && !parent) { c.mode = 'box'; c.nohead = true; delete c.tap; S.gcfg[name] = c; return; }
+    if (!removeCards && !parent) { c.mode = 'box'; c.nohead = true; delete c.hidehead; delete c.tap; S.gcfg[name] = c; return; }
     S.groups.filter(function (g) { return groupParent(g) === name; }).forEach(function (g) { groupDeleteQuiet(g, true); });
     members.forEach(function (s, index) {
       var id = s.entity_id, card = S.cards[id];
@@ -5113,7 +5119,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function cardRemoveAsk(id) {
     var name = groupOf(id), s = S.states[id];
-    if (!name || (groupNoHead(name) && !isBadge(id))) { cardOffPage(id); return; }   // loose-looking cards leave at once (they can be added again)
+    if (!name || (groupLoose(name) && !isBadge(id))) { cardOffPage(id); return; }   // loose-looking cards leave at once (they can be added again)
     removeAsk(s ? nameOf(s) : id, 'This card is in the group \u201C' + name + '\u201D.', [
       { label: 'Out of the group', run: function () { cardOutOfGroup(id); } },
       { label: 'Off this page', strong: true, run: function () { cardOffPage(id); } }
