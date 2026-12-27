@@ -596,6 +596,36 @@ with sync_playwright() as p:
     check('when it ends, the board says there is nothing to do', pg.locator('.rtask').count() == 0 and 'Nothing to do' in pg.locator('.rkid').inner_text())
     check('no script errors with timed routines', not errs, errs)
     b.close()
+    # the board fits the screen (2026-12-27a): tasks shrink, long lists go into two columns, Edit stays full size, short lists keep their size
+    def fitpage(taskCount, w=1024, h=768):
+        fitpages = [{'name': 'Home', 'icon': 'mdi:home', 'columns': []},
+                    {'name': 'Kids', 'icon': 'mdi:human-child', 'kind': 'routines', 'columns': [],
+                     'kids': [{'id': 'k1', 'name': 'Mia', 'icon': '\U0001F98A', 'colour': 0}, {'id': 'k2', 'name': 'Leo', 'icon': 'mdi:dog', 'colour': 4}],
+                     'routines': [{'id': 'r1', 'name': 'Bedtime', 'from': '00:00', 'to': '23:59', 'days': allday, 'skip': {}, 'jump': False, 'prizes': [],
+                                   'tasks': [{'id': 't%d' % i, 'label': 'Brush teeth', 'icon': 'mdi:toothbrush'} for i in range(taskCount)]}]}]
+        b, pg, errs = page(p, {'ha_pages2': fitpages, 'ha_page': '1', 'ha_layout': {'style': 'std', 'cal': False}}, w=w, h=h); pg.clock.install(time='2026-12-28T10:00:00'); open_dashboard(pg)
+        return b, pg, errs
+    TASK_HEIGHT = "document.querySelector('.rtask').offsetHeight"; SCROLLS = "document.documentElement.scrollHeight > window.innerHeight"
+    b, pg, errs = fitpage(3)
+    check('a short list keeps its full size', pg.evaluate(TASK_HEIGHT) == 74)
+    b.close()
+    b, pg, errs = fitpage(7)
+    gap = pg.evaluate("document.querySelector('#bub').getBoundingClientRect().left - document.querySelector('.rboard').getBoundingClientRect().right")
+    check('the bubbles do not cover the board', gap >= 0, gap)
+    check('a longer list shrinks to fit without scrolling', 48 <= pg.evaluate(TASK_HEIGHT) < 74 and not pg.evaluate(SCROLLS) and pg.locator('.rtasks.two').count() == 0, pg.evaluate(TASK_HEIGHT))
+    pg.set_viewport_size({'width': 768, 'height': 1024}); pg.wait_for_timeout(500)
+    check('turning the screen fits it again', pg.evaluate(TASK_HEIGHT) == 74 and not pg.evaluate(SCROLLS), pg.evaluate(TASK_HEIGHT))
+    pg.set_viewport_size({'width': 1024, 'height': 768}); pg.wait_for_timeout(500)
+    before = pg.evaluate(TASK_HEIGHT); pg.evaluate("document.body.style.paddingBottom = '40px'"); pg.clock.run_for(11000)
+    check('the clock tick fits it again when the space changes', pg.evaluate(TASK_HEIGHT) > before, (before, pg.evaluate(TASK_HEIGHT)))
+    pg.evaluate("document.body.style.paddingBottom = ''")
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(400)
+    check('Edit shows the tasks at full size', pg.evaluate(TASK_HEIGHT) == 74)
+    check('no script errors while fitting', not errs, errs)
+    b.close()
+    b, pg, errs = fitpage(14)
+    check('a very long list goes into two columns and fits', pg.locator('.rtasks.two').count() == 2 and pg.evaluate(TASK_HEIGHT) >= 48 and not pg.evaluate(SCROLLS), pg.evaluate(TASK_HEIGHT))
+    b.close()
     # settings in place while editing (2026-12-11k): pencils on the calendar, the corner buttons and a placeholder media bar
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': True, 'mbPlayers': ['media_player.lounge']}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
