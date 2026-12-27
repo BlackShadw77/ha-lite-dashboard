@@ -397,6 +397,24 @@ html.yard .rtask{border-radius:18px}
 #rsur_t{font-size:28px}
 @-webkit-keyframes rsurpop{0%{-webkit-transform:scale(.2) rotate(-30deg);opacity:0}70%{-webkit-transform:scale(1.15) rotate(8deg);opacity:1}100%{-webkit-transform:scale(1) rotate(0)}}
 @keyframes rsurpop{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.15) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+/* media page: now playing (.mnow) beside the pins (.mwall); on a narrow screen it goes on top in a shorter form */
+.mpage{grid-column:1 / -1;display:grid;grid-template-columns:330px minmax(0,1fr);grid-gap:14px;align-items:start}
+.mnow{position:-webkit-sticky;position:sticky;top:12px;align-self:start}
+.mnow .mpx{display:block;text-align:center}
+.mnow .mpx-art{width:190px;height:190px;line-height:190px;margin:0 auto}
+.mnow .mpx-info{margin:12px 0 0}
+.mnow .mpx-title{font-size:20px;max-height:2.4em;overflow:hidden}
+.mnow .mpx-more{-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
+.mnow .mpx-ctl .rb{width:44px;height:44px;margin:0 3px}
+.mnow .mpx-ctl .rb.pri{width:60px;height:60px;border-radius:30px}
+@media (max-width:900px){
+  .mpage{grid-template-columns:minmax(0,1fr)}
+  .mnow{position:static}
+  .mnow .mpx{display:-webkit-box;display:-webkit-flex;display:flex;text-align:left}
+  .mnow .mpx-info{margin:0 0 0 18px}
+  .mnow .mpx-more{-webkit-box-pack:start;-webkit-justify-content:flex-start;justify-content:flex-start}
+}
+@media (max-width:600px){.mnow .mpx-art{width:110px;height:110px;line-height:110px}}
 /* columns of groups: #grid places the columns, each column places its groups in rows (.gcin) */
 .gcol{min-width:0}
 .gcin{display:grid;grid-gap:10px;align-items:start}
@@ -1128,7 +1146,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="ic_res4"></div>
   <label class="cs"><input type="checkbox" id="p_cal"> Show the calendar on this page</label>
   <label for="p_kind">Page type</label>
-  <select id="p_kind"><option value="cards">Cards</option><option value="routines">Kids' routines (checklists)</option></select>
+  <select id="p_kind"><option value="cards">Cards</option><option value="routines">Kids' routines (checklists)</option><option value="media">Media (now playing and pins)</option></select>
   <p>Drag the icons in the page bar to change the order.</p>
   <div class="row"><button class="btn" id="p_del">Delete page</button><button class="btn" id="p_cancel">Cancel</button><button class="btn go" id="p_save">Save</button></div>
 </div></div>
@@ -1303,11 +1321,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-27d';
+  var BUILD = '2026-12-28a';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-28a', 'New Page type: Media. Now playing stays on screen with its controls, and buttons pick the Music Assistant speaker.'],
     ['2026-12-27d', 'Kids\u2019 routines: in Edit, the eye beside a routine (or Preview in its editor) shows it at any time and lets you try it. A ? marks an icon that can\u2019t be found.'],
     ['2026-12-27c', 'Kids\u2019 routines now match each theme: plain cards in Dark and Light, sticky notes on the Whiteboard, old paper in Parchment.'],
     ['2026-12-27b', 'Kids\u2019 routines: search for icons by name in the kid and task icon boxes, and Duplicate a routine from its editor.'],
@@ -1487,10 +1506,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       camPoll(prevSt, m);
       S.busy = false;
       setStatus('live');
-      if (!S.dimOn && !S.edit && shownChanged(prevSt, m)) { render(); }
+      if ((mediaPageOnScreen() || routinePageOnScreen()) && !$('grid').firstChild) { render(); }        // these pages have no cards to set off the first draw
+      else if (!S.dimOn && !S.edit && shownChanged(prevSt, m)) { render(); }
       if (S.live) { renderLiveActs(); }
       if (S.sl) { slSync(); }
-      timersRefresh(); statuesCheck(); dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); }
+      timersRefresh(); statuesCheck(); dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); } mediaPageUpdate();
       if (!S.calInit) { S.calInit = true; loadCals(); loadForecast(); whatsNewCheck(); }
     }).catch(function (e) {
       S.busy = false;
@@ -1842,6 +1862,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); }
       return;
     }
+    if (mediaPageOnScreen()) {                      // a media page: now playing and pins instead of cards
+      mediaPageDraw(grid);
+      $('bpstrip').style.display = 'none'; $('empty').style.display = 'none';
+      if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); }
+      return;
+    }
     adoptLooseCards();
     // byG: each group's cards (for a Tile group's status); inGroupUnits: what a Box group shows (cards and nested Tile groups)
     var byG = {}, inGroupUnits = {}, inColumn = {}, stripBadges = [];
@@ -2188,9 +2214,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     clearTimeout(S.pageNameTimer); S.pageNameTimer = setTimeout(function () { box.style.display = 'none'; }, 1500);
   }
   function pageShow(index) {                            // unpack another page without saving the one on screen first
-    S.pageIndex = index; store('ha_page', String(index));
+    S.pageIndex = index; store('ha_page', String(index)); S.mediaSpeaker = '';
     pageUnpack(S.pages[index]);
-    render(); renderCal(); pagesBarDraw(); window.scrollTo(0, 0);
+    render(); renderCal(); pagesBarDraw(); barUpdate(); window.scrollTo(0, 0);
   }
   function pageSwitch(index) {
     if (index === S.pageIndex || !S.pages[index]) { return; }
@@ -2205,7 +2231,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var page = S.pages[S.pageIndex];
     $('p_name').value = page.name; $('p_icon').value = page.icon || ''; $('ic_res4').innerHTML = '';
     $('p_cal').checked = page.calendar !== false;
-    $('p_kind').value = page.kind === 'routines' ? 'routines' : 'cards';
+    $('p_kind').value = page.kind === 'routines' || page.kind === 'media' ? page.kind : 'cards';
     S.pageDelArm = false; clearTimeout(S.pageDelTimer); $('p_del').textContent = 'Delete page'; $('p_del').className = 'btn';
     $('p_del').style.display = S.pages.length > 1 ? '' : 'none';
     $('ped').style.display = 'block';
@@ -2215,9 +2241,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     page.name = name || 'Page ' + (S.pageIndex + 1);
     page.icon = icon || 'mdi:file-outline';
     if ($('p_cal').checked) { delete page.calendar; } else { page.calendar = false; }
-    if ($('p_kind').value === 'routines') { page.kind = 'routines'; routinePageSeed(page); } else { delete page.kind; }   // a card page keeps its columns either way
+    if ($('p_kind').value === 'routines') { page.kind = 'routines'; routinePageSeed(page); } else if ($('p_kind').value === 'media') { page.kind = 'media'; } else { delete page.kind; }   // a card page keeps its columns either way
     $('ped').style.display = 'none';
-    saveAll(); pagesBarDraw(); renderCal(); render();
+    saveAll(); pagesBarDraw(); renderCal(); render(); barUpdate();
   }
   function deletePageTap() {                            // two taps
     var button = $('p_del');
@@ -3432,6 +3458,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (S.layout.mbar !== false) {
       for (i = 0; i < ids.length; i++) { if ((S.states[ids[i]].state === 'playing' || statuesOn(ids[i])) && !S.barDis[ids[i]]) { vis.push(ids[i]); } }
     }
+    if (mediaPageOnScreen()) { vis = []; }             // the media page has now playing on it already
     if (!vis.length) { bar.style.display = 'none'; document.body.classList.remove('hasbar'); S.barCur = null; return; }
     cur = vis.indexOf(S.barCur) > -1 ? S.barCur : vis[0]; S.barCur = cur;
     s = S.states[cur]; a = s.attributes || {};
@@ -3513,7 +3540,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   S.statues = null;                          // { id, phase: 'play' | 'freeze', timer, graceUntil }
   var STATUES_GRACE_MS = 6000;
   function statuesOn(id) { return !!S.statues && S.statues.id === id; }
-  function statuesRedraw() { barUpdate(); if (S.mpl) { mplDraw(true); } }
+  function statuesRedraw() { barUpdate(); if (S.mpl) { mplDraw(true); } mediaPageUpdate(); }
   function statuesPlayFor() { return 10000 + Math.floor(Math.random() * 15001); }       // 10 to 25 seconds of music
   function statuesStart(id) {
     if (S.statues) { statuesStop(false); }
@@ -3618,10 +3645,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (S.mplExtra && S.states[S.mplExtra] && ids.indexOf(S.mplExtra) < 0) { ids.push(S.mplExtra); }   // a card's player that is not in the media bar
     return ids.sort(function (x, y) { return (S.states[x].state === 'playing' ? 0 : 1) - (S.states[y].state === 'playing' ? 0 : 1) || byName(x, y); });
   }
-  function mplSig() {
-    var cur = S.mplCur && S.states[S.mplCur], a = cur ? cur.attributes || {} : {};
-    return mplOrder().join(',') + '|' + S.mplCur + '|' + (cur ? cur.state : '') + '|' + [a.media_title, a.media_artist, a.media_album_name, a.app_name, a.entity_picture, a.volume_level, a.is_volume_muted,
-      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.maEntry[S.mplCur] || '') + '|' + (useMdi() ? 1 : 0) + '|' + statuesOn(S.mplCur);
+  function mplSig() { return mplOrder().join(',') + '|' + mediaPlayerSig(S.mplCur); }
+  function mediaPlayerSig(id) {                   // everything mediaPlayerNode shows, so it is redrawn only when that changes
+    var cur = id && S.states[id], a = cur ? cur.attributes || {} : {};
+    return id + '|' + (cur ? cur.state : '') + '|' + [a.media_title, a.media_artist, a.media_album_name, a.app_name, a.entity_picture, a.volume_level, a.is_volume_muted,
+      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.maEntry[id] || '') + '|' + (useMdi() ? 1 : 0) + '|' + statuesOn(id);
   }
   function openMpl(id) {
     S.mplExtra = id || '';
@@ -3642,20 +3670,21 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return a.media_duration ? Math.min(pos, a.media_duration) : pos;
   }
   function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + twoDigits(t % 60); }
-  function mplProgress() {
-    var s = S.mplCur && S.states[S.mplCur], fill = $('mpx_fill'), dur, pos;
+  function mplProgress() { mediaProgress($('mpl_b'), S.mplCur); }
+  function mediaProgress(box, id) {               // moves the progress bar and the times inside box
+    var s = id && S.states[id], fill = box.querySelector('.mpx-fill'), times = box.querySelectorAll('.mpx-times span'), dur, pos;
     if (!s || !fill || document.hidden) { return; }
     dur = (s.attributes || {}).media_duration; pos = mplPosition(s);
     if (pos === null || !dur) { return; }
     fill.style.width = Math.round(pos / dur * 1000) / 10 + '%';
-    $('mpx_pos').textContent = mmss(pos); $('mpx_dur').textContent = mmss(dur);
+    times[0].textContent = mmss(pos); times[1].textContent = mmss(dur);
   }
   function mplPicUrl(a) { return a.entity_picture ? (a.entity_picture.charAt(0) === '/' ? S.url : '') + a.entity_picture : ''; }
   function mplDraw(force) {
-    var b = $('mpl_b'), ids = mplOrder(), tabs = $('mpl_tabs'), sig, s, a, f, st, k;
+    var b = $('mpl_b'), ids = mplOrder(), tabs = $('mpl_tabs'), sig, s;
     if (S.drag) { return; }                                                  // never redraw under a finger on the volume slider
     if (ids.indexOf(S.mplCur) < 0) { S.mplCur = ids[0]; }
-    s = S.mplCur && S.states[S.mplCur]; a = s ? s.attributes || {} : {};
+    s = S.mplCur && S.states[S.mplCur];
     sig = mplSig();
     if (!force && sig === S.mplSig) { return; }
     S.mplSig = sig; b.innerHTML = ''; tabs.innerHTML = '';
@@ -3667,7 +3696,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         tabs.appendChild(t);
       });
     } else { tabs.appendChild(el('b', '', nameOf(s))); }
-    f = a.supported_features; st = s.state;
+    b.appendChild(mediaPlayerNode(s));
+    mplProgress();
+  }
+  // one player with its cover, song, progress, controls, volume and buttons: used by the media pop-up and the media page
+  function mediaPlayerNode(s) {
+    var a = s.attributes || {}, f = a.supported_features, st = s.state, k;
     function has(bit) { return featHas(f, bit); }
     function svc(name, data) { var d = { entity_id: s.entity_id }; for (k in (data || {})) { d[k] = data[k]; } call('media_player/' + name, d); }
     var active = st === 'playing' || st === 'paused' || st === 'buffering' || mediaStoppedWithSong(s), off = st === 'off' || st === 'standby' || st === 'unavailable';
@@ -3680,8 +3714,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (sub.length) { info.appendChild(el('div', 'mpx-sub', sub.join(' · '))); }
     if (active && a.media_duration) {
       var prog = el('div', 'mpx-prog'), track = el('div', 'mpx-track'), fill = el('div', 'mpx-fill'), times = el('div', 'mpx-times');
-      fill.id = 'mpx_fill'; track.appendChild(fill); prog.appendChild(track);
-      var t1 = el('span', '', ''), t2 = el('span', '', ''); t1.id = 'mpx_pos'; t2.id = 'mpx_dur'; times.appendChild(t1); times.appendChild(t2); prog.appendChild(times);
+      track.appendChild(fill); prog.appendChild(track);
+      var t1 = el('span', '', ''), t2 = el('span', '', ''); times.appendChild(t1); times.appendChild(t2); prog.appendChild(times);
       info.appendChild(prog);
     }
     if (active) {
@@ -3743,8 +3777,55 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!off && (active || a.app_name) && has(MP.off)) { var tf = el('button', 'btn', a.app_name !== undefined ? 'Stop casting' : 'Turn off'); tf.addEventListener('click', function () { svc('turn_off'); }); more.appendChild(tf); }
     if (more.childNodes.length) { info.appendChild(more); }
     if (!off) { info.appendChild(mqNode(s.entity_id)); }
-    wrap.appendChild(info); b.appendChild(wrap);
-    mplProgress();
+    wrap.appendChild(info);
+    return wrap;
+  }
+
+  /* ---------- media page ----------
+     A page with kind 'media': now playing (.mnow) for one Music Assistant speaker, and the page's pins (.mwall).
+     The speakers offered are the media bar's players that belong to Music Assistant. The page opens on the one that is
+     playing, else the one last picked on this device (ha_media_speaker). S.mediaSpeaker is the one in use until the page changes.
+     While the page is on screen the media bar stays hidden. A poll redraws only now playing, and only when it changed. */
+  function mediaPageOnScreen() { var page = S.pages[S.pageIndex]; return !!page && page.kind === 'media'; }
+  function mediaSpeakers() { return mbIds().filter(function (id) { return !!maEntryFor(id); }); }
+  function mediaSpeakerNow(speakers) {
+    var i, last = store('ha_media_speaker');
+    if (speakers.indexOf(S.mediaSpeaker) > -1) { return S.mediaSpeaker; }
+    for (i = 0; i < speakers.length; i++) { if (S.states[speakers[i]].state === 'playing') { S.mediaSpeaker = speakers[i]; return speakers[i]; } }
+    return speakers.indexOf(last) > -1 ? last : speakers[0] || '';
+  }
+  function mediaSpeakerPick(id) { S.mediaSpeaker = id; store('ha_media_speaker', id); mediaPageUpdate(); }
+  function mediaPageDraw(grid) {
+    var board = el('div', 'mpage'), now = el('div', 'mnow gbox');
+    now.id = 'mnow';
+    board.appendChild(now); grid.appendChild(board);
+    S.mediaSig = ''; mediaPageUpdate();
+    if (!S.mediaTimer) { S.mediaTimer = setInterval(mediaPageTick, 1000); }
+  }
+  function mediaPageTick() {                      // moves the progress bar; stops by itself once another page is on screen
+    if (!mediaPageOnScreen()) { clearInterval(S.mediaTimer); S.mediaTimer = 0; return; }
+    if ($('mnow') && !S.dimOn && S.mediaShown && S.states[S.mediaShown] && S.states[S.mediaShown].state === 'playing') { mediaProgress($('mnow'), S.mediaShown); }
+  }
+  function mediaPageUpdate() {
+    var box = $('mnow'), speakers, speaker, sig, tabs;
+    if (!box || !mediaPageOnScreen() || S.drag) { return; }
+    speakers = mediaSpeakers(); speaker = mediaSpeakerNow(speakers);
+    sig = speakers.map(function (id) { return id + (S.states[id].state === 'playing' ? '*' : ''); }).join(',') + '|' + mediaPlayerSig(speaker);
+    if (sig === S.mediaSig) { return; }
+    S.mediaSig = sig; S.mediaShown = speaker; box.innerHTML = '';
+    if (!speaker) {
+      box.appendChild(el('p', 'evl', 'No Music Assistant speakers to show. In Edit, tap the media bar at the bottom and pick them there.'));
+      return;
+    }
+    tabs = el('div', 'mpx-tabs');
+    speakers.forEach(function (id) {
+      var tab = el('button', 'tab' + (id === speaker ? ' sel' : ''), nameOf(S.states[id]) + (S.states[id].state === 'playing' ? ' \u266A' : ''));
+      tab.addEventListener('click', function () { mediaSpeakerPick(id); });
+      tabs.appendChild(tab);
+    });
+    box.appendChild(tabs);
+    box.appendChild(mediaPlayerNode(S.states[speaker]));
+    mediaProgress(box, speaker);
   }
 
   /* ---------- Music Assistant search: music_assistant.search with library_only off, so it looks through Spotify and the
@@ -3758,6 +3839,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     integRender(function (txt) {
       S.maEntry[id] = txt ? String(txt).replace(/\s+/g, '') : '';
       if (S.maEntry[id] && S.mpl) { mplDraw(false); }
+      if (S.maEntry[id]) { mediaPageUpdate(); }
       if (S.maEntry[id] && S.shownIds.indexOf(id) > -1) { render(); }   // the card's search button
     }, tpl);
     return '';
@@ -3804,6 +3886,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (S.moveQueue !== job) { return; }
       closeMoveQueue();
       if (S.mpl) { S.mplCur = job.to; S.mplSig = ''; mplDraw(true); }
+      if (mediaPageOnScreen()) { mediaSpeakerPick(job.to); }
       setTimeout(poll, 800); setTimeout(poll, 2500);
     }).catch(function (e) {
       if (S.moveQueue === job) { $('mvq_m').textContent = 'Couldn\u2019t move the queue: ' + e.message; }

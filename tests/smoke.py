@@ -141,7 +141,7 @@ with sync_playwright() as p:
     pg.locator('#bub .bb[aria-label="Media"]').click(); pg.wait_for_timeout(800)
     check('media pop-up shows the playing player with cover art', pg.locator('#mpl .mpx-art img').count() == 1 and 'Golden Hour' in pg.locator('#mpl .mpx-title').text_content())
     check('media pop-up has a tab per player', pg.locator('#mpl_tabs .tab').count() == 2, pg.locator('#mpl_tabs').text_content())
-    check('progress bar is filled', pg.locator('#mpx_fill').evaluate('n => parseFloat(n.style.width)') > 0)
+    check('progress bar is filled', pg.locator('#mpl .mpx-fill').evaluate('n => parseFloat(n.style.width)') > 0)
     check('no cover-art tint', pg.locator('#mpl_box').evaluate('n => n.style.background') == '')
     pg.locator('#mpl [aria-label="Shuffle is off"]').click(); pg.wait_for_timeout(300)
     check('shuffle button sends shuffle_set', any(c[0] == 'media_player/shuffle_set' and json.loads(c[1]).get('shuffle') is True for c in harness.calls), harness.calls)
@@ -679,6 +679,28 @@ with sync_playwright() as p:
         check('no script errors on the routines page in ' + theme, not errs, errs)
         b.close()
     check('the routines page follows the theme', looks['dark'] == ['1px', 'rgb(30, 37, 43)'] and looks['board'][1] == 'rgb(255, 224, 236)' and looks['yard'][0] == '3px', looks)
+    # media page (2026-12-28a): now playing for a Music Assistant speaker, speaker buttons, no media bar on that page
+    MEDIA_KITCHEN = {"entity_id": "media_player.kitchen", "state": "idle", "attributes": {"friendly_name": "Kitchen", "supported_features": 152461, "volume_level": 0.2}}
+    mediapages = [{'name': 'Home', 'icon': 'mdi:home', 'columns': []}, {'name': 'Music', 'icon': 'mdi:music', 'kind': 'media', 'columns': []}]
+    b, pg, errs = page(p, {'ha_pages2': mediapages, 'ha_page': '0', 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge', 'media_player.kitchen']}}, states=mkstates() + [MEDIA_KITCHEN]); open_dashboard(pg)
+    check('the media bar shows on other pages', pg.locator('#bar').is_visible())
+    pg.locator('#pagebar .pb[aria-label="Music"]').click(); pg.wait_for_timeout(600)
+    check('a media page shows what the playing speaker plays', 'Golden Hour' in pg.locator('#mnow .mpx-title').inner_text() and 'Lounge' in pg.locator('#mnow .tab.sel').inner_text() and pg.locator('#mnow .tab').count() == 2)
+    check('the media bar is hidden on the media page', not pg.locator('#bar').is_visible())
+    check('the media page has a filled progress bar', pg.locator('#mnow .mpx-fill').evaluate('n => parseFloat(n.style.width)') > 0)
+    harness.calls.clear(); pg.locator('#mnow [aria-label="Pause"]').click(); pg.wait_for_timeout(200)
+    check('its controls work', any(c[0] == 'media_player/media_pause' and 'lounge' in c[1] for c in harness.calls), harness.calls)
+    pg.locator('#mnow .tab', has_text='Kitchen').click(); pg.wait_for_timeout(200)
+    check('a speaker button switches speaker and is remembered', 'Kitchen' in pg.locator('#mnow .tab.sel').inner_text() and pg.evaluate("localStorage.getItem('ha_media_speaker')") == 'media_player.kitchen')
+    pg.reload(); open_dashboard(pg)
+    check('starting up on the media page draws it, on the playing speaker', pg.locator('#mnow .tab.sel').count() == 1 and 'Lounge' in pg.locator('#mnow .tab.sel').inner_text())
+    pg.locator('#pagebar .pb[aria-label="Home"]').click(); pg.wait_for_timeout(400)
+    check('the media bar comes back on other pages', pg.locator('#bar').is_visible())
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(300); pg.locator('#pagebar .pb[aria-label="Home"]').click(); pg.wait_for_timeout(200)
+    pg.locator('#p_kind').select_option('media'); pg.locator('#p_save').click(); pg.wait_for_timeout(300)
+    check('a page can be switched to Media', json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))[0].get('kind') == 'media' and pg.locator('#mnow').count() == 1)
+    check('no script errors on the media page', not errs, errs)
+    b.close()
     # settings in place while editing (2026-12-11k): pencils on the calendar, the corner buttons and a placeholder media bar
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': True, 'mbPlayers': ['media_player.lounge']}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
