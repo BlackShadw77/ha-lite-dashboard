@@ -574,6 +574,26 @@ with sync_playwright() as p:
     morning = [r for r in kidspage()['routines'] if r['name'] == 'Morning']
     check('+ Routine saves its times, days, kids and tasks in order', morning and morning[0]['from'] == '08:00' and morning[0]['to'] == '09:00' and morning[0]['days'] == [1, 2, 3, 4, 5]
           and morning[0]['skip'] == {'k1': True} and [t['label'] for t in morning[0]['tasks']] == ['Shoes on', 'Breakfast'] and morning[0]['tasks'][1]['icon'] == 'mdi:food-apple', morning)
+    # icon search and Duplicate (2026-12-27b)
+    pg.locator('.redit [data-routine="r1"]').click(); pg.wait_for_timeout(200)
+    pg.locator('#rr_tasks .rri').nth(1).fill('toothb'); pg.locator('#rr_icres_1 span').first.wait_for(timeout=5000)
+    pg.locator('#rr_icres_1 span[title="toothbrush"]').click()
+    check('a task icon can be searched and picked', pg.locator('#rr_tasks .rri').nth(1).input_value() == 'mdi:toothbrush' and pg.locator('#rr_tasks .icres span').count() == 0)
+    pg.locator('#rr_tasks .rri').nth(0).fill('lamp'); pg.wait_for_timeout(200); pg.locator('#rr_icres_0 span').first.click()
+    lamp = pg.locator('#rr_tasks .rri').nth(0).input_value()
+    pg.locator('#rr_copy').click(); pg.wait_for_timeout(200)
+    check('Duplicate opens a copy, not saved yet', pg.locator('#rr_name').input_value() == 'Copy of Bedtime' and not pg.locator('#rr_copy').is_visible() and not pg.locator('#rr_del').is_visible() and len(kidspage()['routines']) == 2)
+    pg.locator('#rr_save').click(); pg.wait_for_timeout(300)
+    saved_routines = kidspage()['routines']; copied = saved_routines[-1]
+    check('saving the copy keeps its tasks, days and kids, and leaves the first alone', [r['name'] for r in saved_routines] == ['Bedtime', 'Morning', 'Copy of Bedtime'] and copied['id'] != 'r1'
+          and copied['skip'] == {'k2': True} and copied['days'] == allday and copied['prizes'] == ['\U0001F984'] and [x['icon'] for x in copied['tasks']] == [lamp, 'mdi:toothbrush'] and lamp.startswith('mdi:')
+          and saved_routines[0]['tasks'][0]['icon'] == 'mdi:tshirt-crew', saved_routines)
+    pg.locator('.redit [data-routine="%s"]' % copied['id']).click(); pg.wait_for_timeout(200)
+    pg.locator('#rr_del').click(); pg.locator('#rr_del').click(); pg.wait_for_timeout(300)
+    pg.locator('.rkid[data-kid="k2"] .rked').click(); pg.wait_for_timeout(200)
+    pg.locator('#rk_icon').fill('lamp'); pg.locator('#ic_res5 span').first.wait_for(timeout=5000); pg.locator('#ic_res5 span').first.click()
+    check('a kid picture can be searched and picked', pg.locator('#rk_icon').input_value().startswith('mdi:') and pg.locator('#ic_res5 span').count() == 0)
+    pg.locator('#rk_cancel').click()
     pg.locator('.redit [data-routine="r1"]').click(); pg.wait_for_timeout(200)
     pg.locator('#rr_del').click()
     check('Delete routine asks first', pg.locator('#rr_del').text_content() == 'Tap again to delete' and len(kidspage()['routines']) == 2)
@@ -596,6 +616,46 @@ with sync_playwright() as p:
     check('when it ends, the board says there is nothing to do', pg.locator('.rtask').count() == 0 and 'Nothing to do' in pg.locator('.rkid').inner_text())
     check('no script errors with timed routines', not errs, errs)
     b.close()
+    # the board fits the screen (2026-12-27a): tasks shrink, long lists go into two columns, Edit stays full size, short lists keep their size
+    def fitpage(taskCount, w=1024, h=768):
+        fitpages = [{'name': 'Home', 'icon': 'mdi:home', 'columns': []},
+                    {'name': 'Kids', 'icon': 'mdi:human-child', 'kind': 'routines', 'columns': [],
+                     'kids': [{'id': 'k1', 'name': 'Mia', 'icon': '\U0001F98A', 'colour': 0}, {'id': 'k2', 'name': 'Leo', 'icon': 'mdi:dog', 'colour': 4}],
+                     'routines': [{'id': 'r1', 'name': 'Bedtime', 'from': '00:00', 'to': '23:59', 'days': allday, 'skip': {}, 'jump': False, 'prizes': [],
+                                   'tasks': [{'id': 't%d' % i, 'label': 'Brush teeth', 'icon': 'mdi:toothbrush'} for i in range(taskCount)]}]}]
+        b, pg, errs = page(p, {'ha_pages2': fitpages, 'ha_page': '1', 'ha_layout': {'style': 'std', 'cal': False}}, w=w, h=h); pg.clock.install(time='2026-12-28T10:00:00'); open_dashboard(pg)
+        return b, pg, errs
+    TASK_HEIGHT = "document.querySelector('.rtask').offsetHeight"; SCROLLS = "document.documentElement.scrollHeight > window.innerHeight"
+    b, pg, errs = fitpage(3)
+    check('a short list keeps its full size', pg.evaluate(TASK_HEIGHT) == 74)
+    b.close()
+    b, pg, errs = fitpage(7)
+    gap = pg.evaluate("document.querySelector('#bub').getBoundingClientRect().left - document.querySelector('.rboard').getBoundingClientRect().right")
+    check('the bubbles do not cover the board', gap >= 0, gap)
+    check('a longer list shrinks to fit without scrolling', 48 <= pg.evaluate(TASK_HEIGHT) < 74 and not pg.evaluate(SCROLLS) and pg.locator('.rtasks.two').count() == 0, pg.evaluate(TASK_HEIGHT))
+    pg.set_viewport_size({'width': 768, 'height': 1024}); pg.wait_for_timeout(500)
+    check('turning the screen fits it again', pg.evaluate(TASK_HEIGHT) == 74 and not pg.evaluate(SCROLLS), pg.evaluate(TASK_HEIGHT))
+    pg.set_viewport_size({'width': 1024, 'height': 768}); pg.wait_for_timeout(500)
+    before = pg.evaluate(TASK_HEIGHT); pg.evaluate("document.body.style.paddingBottom = '40px'"); pg.clock.run_for(11000)
+    check('the clock tick fits it again when the space changes', pg.evaluate(TASK_HEIGHT) > before, (before, pg.evaluate(TASK_HEIGHT)))
+    pg.evaluate("document.body.style.paddingBottom = ''")
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(400)
+    check('Edit shows the tasks at full size', pg.evaluate(TASK_HEIGHT) == 74)
+    check('no script errors while fitting', not errs, errs)
+    b.close()
+    b, pg, errs = fitpage(14)
+    check('a very long list goes into two columns and fits', pg.locator('.rtasks.two').count() == 2 and pg.evaluate(TASK_HEIGHT) >= 48 and not pg.evaluate(SCROLLS), pg.evaluate(TASK_HEIGHT))
+    b.close()
+    # the board follows the theme (2026-12-27c): tinted column only in Backyard, sticky notes on the Whiteboard
+    looks = {}
+    for theme in ['dark', 'board', 'yard']:
+        kidpage = [{'name': 'Kids', 'icon': 'mdi:home', 'kind': 'routines', 'columns': [], 'kids': [{'id': 'k1', 'name': 'Mia', 'icon': '', 'colour': 0}],
+                    'routines': [{'id': 'r1', 'name': 'Bedtime', 'from': '00:00', 'to': '23:59', 'days': [0, 1, 2, 3, 4, 5, 6], 'skip': {}, 'jump': False, 'prizes': [], 'tasks': [{'id': 't1', 'label': 'Teeth', 'icon': ''}]}]}]
+        b, pg, errs = page(p, {'ha_pages2': kidpage, 'ha_layout': {'style': 'std', 'theme': theme, 'cal': False}}); open_dashboard(pg)
+        looks[theme] = pg.evaluate("[getComputedStyle(document.querySelector('.rkid')).borderTopWidth, getComputedStyle(document.querySelector('.rtask')).backgroundColor]")
+        check('no script errors on the routines page in ' + theme, not errs, errs)
+        b.close()
+    check('the routines page follows the theme', looks['dark'] == ['1px', 'rgb(30, 37, 43)'] and looks['board'][1] == 'rgb(255, 224, 236)' and looks['yard'][0] == '3px', looks)
     # settings in place while editing (2026-12-11k): pencils on the calendar, the corner buttons and a placeholder media bar
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': True, 'mbPlayers': ['media_player.lounge']}}
     b, pg, errs = page(p, ls); open_dashboard(pg)

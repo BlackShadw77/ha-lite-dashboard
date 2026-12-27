@@ -135,9 +135,9 @@ select{-webkit-appearance:none;appearance:none;width:100%;font-size:15px;padding
 #cfg .r2 .btn{margin:0 8px 8px 0}
 .modal select{margin-top:2px}
 .modal textarea{width:100%;height:150px;font:12px/1.3 Menlo,monospace;padding:8px;border-radius:8px;border:1px solid #3a4650;background:var(--bg);color:var(--text);-webkit-appearance:none}
-#ic_res,#ic_res2,#ic_res3,#ic_res4{max-height:140px;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
-#ic_res span,#ic_res2 span,#ic_res3 span,#ic_res4 span{display:inline-block;width:40px;height:40px;line-height:40px;text-align:center;font-size:24px;border-radius:8px;background:var(--panel2);margin:0 6px 6px 0}
-#ic_res small,#ic_res2 small,#ic_res3 small,#ic_res4 small{font-size:13px;color:var(--muted)}
+#ic_res,#ic_res2,#ic_res3,#ic_res4,.icres{max-height:140px;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+#ic_res span,#ic_res2 span,#ic_res3 span,#ic_res4 span,.icres span{display:inline-block;width:40px;height:40px;line-height:40px;text-align:center;font-size:24px;border-radius:8px;background:var(--panel2);margin:0 6px 6px 0}
+#ic_res small,#ic_res2 small,#ic_res3 small,#ic_res4 small,.icres small{font-size:13px;color:var(--muted)}
 .hcfg{margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--panel2)}
 .hcfg b{font-size:14px}
 #cfg .hcfg p{margin:4px 0 8px}
@@ -326,27 +326,49 @@ html.sf .gh{font-style:normal}
 .gh{-webkit-user-select:none;user-select:none;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 8px;font-weight:600;font-size:1.05em}
 .gh select{width:auto;margin-left:6px;font-size:13px;padding:5px 24px 5px 8px}
 .gin{display:grid;grid-gap:10px}
-/* kids' routines page (rboard): one column per kid (.rkid) with its tasks (.rtask); colours rkc0-5 */
-.rkc0{--rk:#c22f6c;--rkt:rgba(255,143,189,.28)}.rkc1{--rk:#2f7d3d;--rkt:rgba(143,220,127,.28)}.rkc2{--rk:#6a44b8;--rkt:rgba(201,173,247,.3)}
-.rkc3{--rk:#a87c00;--rkt:rgba(255,216,74,.3)}.rkc4{--rk:#1f6fb0;--rkt:rgba(140,200,245,.3)}.rkc5{--rk:#c96812;--rkt:rgba(255,165,58,.3)}
-.rboard{display:grid;grid-gap:14px;align-items:start}
-.rkid{min-width:0;border:3px solid var(--rk);border-radius:22px;background:var(--rkt);padding:12px}
+/* kids' routines page (rboard): one column per kid (.rkid) with its tasks (.rtask); colours rkc0-5.
+   --fit (1 to .65) scales the tasks and headings to the space on the screen; routineBoardFit() sets it */
+/* --rk: the kid's colour (name, tick circles, the next outline); bright in Dark, deeper on the light themes. --rkink: the tick itself */
+.rkc0{--rk:#ff85b0}.rkc1{--rk:#7fd08a}.rkc2{--rk:#bda3f7}.rkc3{--rk:#f2c53d}.rkc4{--rk:#74bbf2}.rkc5{--rk:#ffa25a}
+html.light .rkc0{--rk:#c22f6c}html.light .rkc1{--rk:#2f7d3d}html.light .rkc2{--rk:#6a44b8}html.light .rkc3{--rk:#a87c00}html.light .rkc4{--rk:#1f6fb0}html.light .rkc5{--rk:#c96812}
+html.map .rkc0{--rk:#9b2d4f}html.map .rkc1{--rk:#4a6428}html.map .rkc2{--rk:#5d4380}html.map .rkc3{--rk:#80590c}html.map .rkc4{--rk:#2b5876}html.map .rkc5{--rk:#9c4a14}
+html.board .rkc0{--rk:#c22f6c}html.board .rkc1{--rk:#2f7d3d}html.board .rkc2{--rk:#6a44b8}html.board .rkc3{--rk:#8a6600}html.board .rkc4{--rk:#1f6fb0}html.board .rkc5{--rk:#b85a08}
+html.board .rkc0{--rknote:#ffe0ec}html.board .rkc1{--rknote:#e0f6d8}html.board .rkc2{--rknote:#eadffc}html.board .rkc3{--rknote:#fff8c2}html.board .rkc4{--rknote:#dcefff}html.board .rkc5{--rknote:#ffe6cc}
+html.yard .rkc0{--rkt:rgba(255,143,189,.28)}html.yard .rkc1{--rkt:rgba(143,220,127,.28)}html.yard .rkc2{--rkt:rgba(201,173,247,.3)}html.yard .rkc3{--rkt:rgba(255,216,74,.3)}html.yard .rkc4{--rkt:rgba(140,200,245,.3)}html.yard .rkc5{--rkt:rgba(255,165,58,.3)}
+.rboard{--fit:1;--rkink:#14181c;display:grid;grid-gap:14px;align-items:start}
+.rkid{min-width:0;border:1px solid var(--panel2);border-radius:16px;background:rgba(255,255,255,.035);padding:calc(12px*var(--fit)) 12px}
 .rkh{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 4px}
-.rkh .ric{font-size:40px;width:52px;height:52px;line-height:52px;margin-right:10px}
-.rkn{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:1.5em;font-weight:700;color:var(--rk);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkh .ric{font-size:calc(40px*var(--fit));width:calc(52px*var(--fit));height:calc(52px*var(--fit));line-height:calc(52px*var(--fit));margin-right:10px}
+.rkn{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:calc(.75em + .75em*var(--fit));font-weight:700;color:var(--rk);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rkp{font-size:1.1em;font-weight:700;color:var(--rk)}
-.rrn{font-size:1.05em;font-weight:600;color:var(--muted);margin:0 0 10px}
+.rrn{font-size:1.05em;font-weight:600;color:var(--muted);margin:0 0 calc(10px*var(--fit))}
+.rtasks.two{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-column-gap:8px}
 .ric{text-align:center;-webkit-flex:none;flex:none}
 .ric img{width:100%;height:100%;object-fit:contain}
-.rtask{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;min-height:74px;margin:0 0 10px;padding:8px 12px;border-radius:18px;background:var(--panel);border:3px solid transparent;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.rtask .ric{font-size:38px;width:50px;height:50px;line-height:50px;margin-right:12px}
-.rtl{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:1.35em;font-weight:600}
-.rtc{width:40px;height:40px;line-height:36px;border-radius:50%;border:3px solid var(--rk);text-align:center;font-size:24px;font-weight:700;color:#fff;-webkit-flex:none;flex:none}
+.rtask{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;min-height:calc(74px*var(--fit));margin:0 0 calc(10px*var(--fit));padding:calc(8px*var(--fit)) 12px;border-radius:14px;background:var(--panel);border:3px solid transparent;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rtask .ric{font-size:calc(38px*var(--fit));width:calc(50px*var(--fit));height:calc(50px*var(--fit));line-height:calc(50px*var(--fit));margin-right:calc(12px*var(--fit))}
+.rtasks.two .rtask{padding-left:8px;padding-right:8px}
+.rtl{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:calc(.5em + .85em*var(--fit));line-height:1.2;font-weight:600}
+.rtc{margin-left:6px;width:calc(40px*var(--fit));height:calc(40px*var(--fit));line-height:calc(40px*var(--fit) - 5px);border-radius:50%;border:3px solid var(--rk);text-align:center;font-size:calc(24px*var(--fit));font-weight:700;color:var(--rkink);-webkit-flex:none;flex:none}
 .rtask.next{border-color:var(--rk)}
 .rtask.done{opacity:.55}
 .rtask.done .rtl{text-decoration:line-through}
 .rtask.done .rtc{background:var(--rk)}
 .rnone{font-size:1.2em;padding:18px 4px;color:var(--muted)}
+/* the board in each theme: the same boxes and cards as that theme's groups and cards */
+html.light .rboard,html.map .rboard,html.board .rboard{--rkink:#fff}
+html.light .rkid{background:rgba(0,0,0,.03)}
+html.map .rkid{background:rgba(90,55,20,.06);border:1px dashed rgba(70,45,20,.5)}
+html.map .rtask{border:2px dashed rgba(70,45,20,.4);box-shadow:1px 2px 0 rgba(90,55,20,.22)}
+html.map .rtask.next{border:2px solid var(--rk)}
+html.map .rrn{font-style:italic}
+html.board .rkid{background:transparent;border:2.5px solid var(--text);border-radius:22px 6px 24px 8px/8px 24px 6px 22px}
+html.board .rtask{background:var(--rknote);border-radius:2px;box-shadow:1px 3px 5px rgba(31,42,68,.22)}
+html.xmas .rkid{background:rgba(200,16,46,.03);border-color:#f0d6d6}
+html.xmas .rtask{box-shadow:0 1px 4px rgba(120,20,30,.12)}
+html.xmas .rtask:not(.next){border-top-color:rgba(200,16,46,.55)}
+html.yard .rkid{border:3px solid var(--rk);border-radius:22px;background:var(--rkt)}
+html.yard .rtask{border-radius:18px}
 #rsur .box{text-align:center}
 .rerr{color:#e5604d;font-size:14px;margin:8px 0 0}
 #rk_del.armed,#rr_del.armed{background:#e5604d;color:#fff}
@@ -356,6 +378,8 @@ html.sf .gh{font-style:normal}
 .rrchecks input{display:inline-block;width:22px;height:22px;padding:0;margin:0 4px 0 0;border:0;vertical-align:-5px;-webkit-appearance:checkbox}
 .rrtask{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 8px}
 .rrtask input{margin:0}
+#rr_tasks .icres{margin:0 0 8px}
+#rr_tasks .icres:empty{display:none}
 .rrtask .rri{width:150px;-webkit-flex:none;flex:none;margin-right:8px}
 .rrtask .rrl{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
 .rrtask button{margin-left:6px;-webkit-flex:none;flex:none}
@@ -619,6 +643,9 @@ body.haspagebar.hasbar #pagename{bottom:calc(150px + constant(safe-area-inset-bo
 body.haspagebar{padding-bottom:80px}
 body.haspagebar.hasbub{padding-bottom:156px}
 body.haspagebar.hasbar{padding-bottom:170px}
+/* a routines page keeps a strip at the side free for the bubbles (routineBubbleStrip), so it needs no room under the board for them */
+body.routines.hasbub:not(.hasbar){padding-bottom:24px}
+body.haspagebar.routines.hasbub:not(.hasbar){padding-bottom:80px}
 #bar{position:fixed;z-index:7;left:12px;right:12px;bottom:calc(10px + constant(safe-area-inset-bottom));bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 10px;border-radius:16px;background:var(--panel);box-shadow:0 2px 12px rgba(0,0,0,.5);-webkit-box-align:center;-webkit-align-items:center;align-items:center}
 #bar .art{width:48px;height:48px;border-radius:8px;margin-right:10px;background:var(--panel2);overflow:hidden;font-size:24px;text-align:center;line-height:48px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
 #bar .art img{display:block;width:48px;height:48px}
@@ -1129,8 +1156,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <h2>Kid</h2>
   <label for="rk_name">Name</label>
   <input id="rk_name" type="text" maxlength="30" autocorrect="off">
-  <label for="rk_icon">Picture: an emoji, an mdi: name, or pic: and a file in the extras folder (e.g. pic:mia.png)</label>
+  <label for="rk_icon">Picture: search icons by name (e.g. cat), or type an emoji, an mdi: name, or pic: and a file in the extras folder (e.g. pic:mia.png)</label>
   <input id="rk_icon" type="text" maxlength="60" autocapitalize="off" autocorrect="off">
+  <div id="ic_res5" class="icres"></div>
   <label for="rk_colour">Colour</label>
   <select id="rk_colour"><option value="0">Pink</option><option value="1">Green</option><option value="2">Purple</option><option value="3">Yellow</option><option value="4">Blue</option><option value="5">Orange</option></select>
   <p id="rk_err" class="rerr"></p>
@@ -1146,7 +1174,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <label>Kids</label>
   <div id="rr_kids" class="rrchecks"></div>
   <label class="cs"><input type="checkbox" id="rr_jump"> Open this page when it starts</label>
-  <label>Tasks: an icon (emoji, mdi: name or pic:file) and the words</label>
+  <label>Tasks: an icon (search by name, e.g. tooth, or type an emoji, mdi: name or pic:file) and the words</label>
   <div id="rr_tasks"></div>
   <button class="btn" id="rr_addtask">+ Task</button>
   <label for="rr_prizes">Surprises at the end, one picked at random: emoji or pic:file, with spaces between</label>
@@ -1154,7 +1182,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <label for="rr_sound">Sound at the end: a file in the extras folder (e.g. tada.mp3), or blank</label>
   <input id="rr_sound" type="text" maxlength="80" autocapitalize="off" autocorrect="off">
   <p id="rr_err" class="rerr"></p>
-  <div class="row"><button class="btn" id="rr_del">Delete routine</button><button class="btn" id="rr_cancel">Cancel</button><button class="btn go" id="rr_save">Save</button></div>
+  <div class="row"><button class="btn" id="rr_del">Delete routine</button><button class="btn" id="rr_copy">Duplicate</button><button class="btn" id="rr_cancel">Cancel</button><button class="btn go" id="rr_save">Save</button></div>
 </div></div>
 <div id="rsur" class="modal tapclose"><div class="box">
   <div id="rsur_pic"></div>
@@ -1262,11 +1290,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-26d';
+  var BUILD = '2026-12-27c';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-27c', 'Kids\u2019 routines now match each theme: plain cards in Dark and Light, sticky notes on the Whiteboard, old paper in Parchment.'],
+    ['2026-12-27b', 'Kids\u2019 routines: search for icons by name in the kid and task icon boxes, and Duplicate a routine from its editor.'],
+    ['2026-12-27a', 'Kids\u2019 routines: the tasks shrink to fit the screen, and a long list goes into two columns.'],
     ['2026-12-26d', 'Kids\u2019 routines: make a page a routines page (page settings, Page type) for checklists like bedtime, with a column per kid, a surprise at the end, and set times when each routine shows.'],
     ['2026-12-26a', 'A group\u2019s Look can be Box only: the header hides and the box stays. Loose cards in the Backyard theme have their own colours again.'],
     ['2026-12-16c', 'Pages are now columns of groups. In Edit, + Column adds one, \u270E sets its width (up to the full screen), and groups drag by their header into any column. A group can hide its header, and a Tile group can sit inside another group. Stacks are gone: each became a column.'],
@@ -1349,6 +1380,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('date').textContent = days[d.getDay()] + ' ' + d.getDate() + ' ' + mons[d.getMonth()];
     var countdown = xmasCountdown(d);
     if (countdown) { $('date').appendChild(el('span', 'xmc', countdown)); }
+    routineFitCheck();
     var mk = h + ':' + m;
     if (S.lastMin !== mk) {
       S.lastMin = mk; xmasAsk(d); routineMinute(d);
@@ -1786,7 +1818,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     var list = vis;
     list.sort(compareCards);
-    var grid = $('grid'); grid.innerHTML = '';
+    var grid = $('grid'); grid.innerHTML = ''; document.body.classList.remove('routines');
     S.cols = Math.max(1, Math.floor((gridW + 10) / (SIZES[S.layout.size] + 10)));
     S.shownIds = [];
     S.curCols = S.cols;
@@ -5279,15 +5311,63 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function routineBoardDraw(grid) {
     var page = S.pages[S.pageIndex], kids = page.kids || [], now = new Date(), board = el('div', 'rboard');
     board.style.gridColumn = '1 / -1';
-    board.style.gridTemplateColumns = 'repeat(' + Math.max(1, Math.min(kids.length, Math.floor(S.cols / 2) || 1)) + ',minmax(0,1fr))';
+    var kidsAcross = Math.max(1, Math.min(kids.length, Math.floor(S.cols / 2) || 1));
+    board.setAttribute('data-across', kidsAcross);
+    board.style.gridTemplateColumns = 'repeat(' + kidsAcross + ',minmax(0,1fr))';
     if (S.edit) { grid.appendChild(routineEditBar(page)); }
     kids.forEach(function (kid) { board.appendChild(routineKidColumn(page, kid, now)); });
     if (!kids.length) { board.appendChild(el('div', 'rnone', S.edit ? 'No kids yet. Tap + Kid.' : 'No kids yet. Tap Edit to add them.')); }
     grid.appendChild(board);
+    if (!S.edit) { document.body.classList.add('routines'); }
+    routineBoardFit(board);
     S.routineShown = routineSignature(page, now);
   }
+  /* Fit the board between the header and the page bar. --fit goes from 1 (full size) down to .65 (a task is about 48 px,
+     the smallest that is easy to tap). If that is still too tall, kids with a long list get their tasks in two columns,
+     and then the page scrolls. Edit always shows full size. */
+  var ROUTINE_SMALLEST_FIT = 0.65, ROUTINE_TWO_COLUMN_WIDTH = 360;
+  function routineBoardSpace(board) {             // the height the board may take before the page scrolls
+    var padding = parseFloat(window.getComputedStyle(document.body).paddingBottom) || 0;
+    return Math.floor(window.innerHeight - padding - (board.getBoundingClientRect().top + window.pageYOffset));
+  }
+  function routineBubbleStrip() {                 // the width to keep free at the side for the corner bubbles, so they never cover a task's tick
+    var bubbles = $('bub');
+    return document.body.classList.contains('hasbub') ? Math.min(bubbles.offsetWidth, 76) + 10 : 0;
+  }
+  function routineBoardFit(board) {
+    var strip = S.edit ? 0 : routineBubbleStrip(), space, lists = board.querySelectorAll('.rtasks'), i, rows, kidSpace, wentTwo = false;
+    board.style.marginLeft = hasCls($('bub'), 'l') ? strip + 'px' : '';
+    board.style.marginRight = hasCls($('bub'), 'l') ? '' : strip + 'px';
+    space = routineBoardSpace(board);
+    S.routineSpace = space; S.routineStrip = strip;
+    if (S.edit) { return; }
+    function fits(scale) { board.style.setProperty('--fit', String(scale)); return board.offsetHeight <= space; }
+    function largestFit() {                       // full size if it fits, else the biggest size that does; false if none does
+      var low = ROUTINE_SMALLEST_FIT, high = 1, middle, step;
+      if (fits(1)) { return true; }
+      if (!fits(low)) { return false; }
+      for (step = 0; step < 5; step++) { middle = (low + high) / 2; if (fits(middle)) { low = middle; } else { high = middle; } }
+      fits(low);
+      return true;
+    }
+    for (i = 0; i < lists.length; i++) { lists[i].className = 'rtasks'; lists[i].style.gridTemplateRows = ''; }
+    if (largestFit()) { return; }
+    rows = Math.ceil(board.children.length / parseInt(board.getAttribute('data-across'), 10));
+    kidSpace = (space - 14 * (rows - 1)) / rows;
+    for (i = 0; i < lists.length; i++) {
+      if (lists[i].clientWidth >= ROUTINE_TWO_COLUMN_WIDTH && lists[i].parentNode.scrollHeight > kidSpace) {
+        lists[i].className = 'rtasks two'; wentTwo = true;
+        lists[i].style.gridTemplateRows = 'repeat(' + Math.ceil(lists[i].children.length / 2) + ',auto)';
+      }
+    }
+    if (wentTwo) { largestFit(); }
+  }
+  function routineFitCheck() {                    // each clock tick: fit again if the header or the bubbles changed the space
+    var board = routinePageOnScreen() && !S.edit && $('grid').querySelector('.rboard');
+    if (board && (routineBoardSpace(board) !== S.routineSpace || routineBubbleStrip() !== S.routineStrip)) { routineBoardFit(board); }
+  }
   function routineKidColumn(page, kid, now) {
-    var column = el('div', 'rkid rkc' + ((kid.colour || 0) % 6)), head = el('div', 'rkh'), routine = routineForKid(page, kid, now), ticks, doneCount = 0, nextMarked = false, next;
+    var column = el('div', 'rkid rkc' + ((kid.colour || 0) % 6)), head = el('div', 'rkh'), routine = routineForKid(page, kid, now), ticks, doneCount = 0, nextMarked = false, next, taskList = el('div', 'rtasks');
     column.setAttribute('data-kid', kid.id);
     head.appendChild(routineIconNode(kid.icon));
     head.appendChild(el('div', 'rkn', kid.name));
@@ -5312,8 +5392,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       row.appendChild(el('div', 'rtl', task.label));
       row.appendChild(el('div', 'rtc', done ? '\u2713' : ''));
       routineTaskWire(row, page, routine, kid, task);
-      column.appendChild(row);
+      taskList.appendChild(row);
     });
+    column.appendChild(taskList);
     head.appendChild(el('div', 'rkp', doneCount + ' of ' + (routine.tasks || []).length));
     return column;
   }
@@ -5375,7 +5456,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function openKidEd(kidId) {
     var page = S.pages[S.pageIndex], kid = (page.kids || []).filter(function (k) { return k.id === kidId; })[0];
     S.kidEdit = kidId; S.kidDelArm = false;
-    $('rk_name').value = kid ? kid.name : ''; $('rk_icon').value = kid ? (kid.icon || '') : '';
+    $('rk_name').value = kid ? kid.name : ''; $('rk_icon').value = kid ? (kid.icon || '') : ''; $('ic_res5').innerHTML = '';
     $('rk_colour').value = String(kid ? (kid.colour || 0) % 6 : (page.kids || []).length % 6);
     $('rk_err').textContent = ''; $('rk_del').textContent = 'Delete kid'; $('rk_del').className = 'btn';
     $('rk_del').style.display = kid ? '' : 'none';
@@ -5400,9 +5481,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     saveAll(); render();
   }
   // the routine editor works on a copy (S.routineDraft), kept up to date as you type; Save puts it on the page
-  function openRoutineEd(wantedId) {
+  function openRoutineEd(wantedId, copiedDraft) {     // copiedDraft: a duplicate, not on the page until it is saved
     var page = S.pages[S.pageIndex], routine = (page.routines || []).filter(function (r) { return r.id === wantedId; })[0];
-    S.routineDraft = routine ? JSON.parse(JSON.stringify(routine)) : { id: routineId('r'), name: '', icon: '', from: '07:00', to: '08:30', days: [1, 2, 3, 4, 5], skip: {}, jump: true,
+    S.routineDraft = copiedDraft ? copiedDraft : routine ? JSON.parse(JSON.stringify(routine)) : { id: routineId('r'), name: '', icon: '', from: '07:00', to: '08:30', days: [1, 2, 3, 4, 5], skip: {}, jump: true,
       tasks: [{ id: 't1', label: '', icon: '' }], prizes: ['\uD83C\uDF89', '\uD83C\uDF1F'], sound: '' };
     S.routineDraftIsNew = !routine; S.routineDelArm = false;
     var draft = S.routineDraft, days = $('rr_days'), kids = $('rr_kids');
@@ -5412,9 +5493,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     ROUTINE_DAY_NAMES.forEach(function (dayName, day) { days.appendChild(routineCheckbox(dayName, (draft.days || []).indexOf(day) > -1, 'data-day', day)); });
     (page.kids || []).forEach(function (kid) { kids.appendChild(routineCheckbox(kid.name, !(draft.skip || {})[kid.id], 'data-kid', kid.id)); });
     $('rr_err').textContent = ''; $('rr_del').textContent = 'Delete routine'; $('rr_del').className = 'btn';
-    $('rr_del').style.display = routine ? '' : 'none';
+    $('rr_del').style.display = routine ? '' : 'none'; $('rr_copy').style.display = routine ? '' : 'none';
     routineTasksDraw();
     $('rred').style.display = 'block';
+  }
+  function duplicateRoutineTap() {                // opens "Copy of ..." with everything as it is in the editor now
+    var copy;
+    routineReadForm(S.routineDraft);
+    copy = JSON.parse(JSON.stringify(S.routineDraft));
+    copy.id = routineId('r'); copy.name = ('Copy of ' + copy.name).slice(0, 40);
+    openRoutineEd('', copy);
+    $('rred').scrollTop = 0;
   }
   function routineCheckbox(text, checked, attribute, value) {
     var label = el('label'), box = document.createElement('input');
@@ -5426,10 +5515,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var list = $('rr_tasks'), tasks = S.routineDraft.tasks;
     list.innerHTML = '';
     tasks.forEach(function (task, index) {
-      var row = el('div', 'rrtask'), icon = document.createElement('input'), label = document.createElement('input'), up = el('button', 'btn', '\u25B2'), down = el('button', 'btn', '\u25BC'), remove = el('button', 'btn', '\u00D7');
+      var row = el('div', 'rrtask'), iconResults = el('div', 'icres'), icon = document.createElement('input'), label = document.createElement('input'), up = el('button', 'btn', '\u25B2'), down = el('button', 'btn', '\u25BC'), remove = el('button', 'btn', '\u00D7');
       icon.type = 'text'; icon.className = 'rri'; icon.value = task.icon || ''; icon.placeholder = 'Icon'; icon.setAttribute('autocapitalize', 'off'); icon.setAttribute('autocorrect', 'off');
       label.type = 'text'; label.className = 'rrl'; label.value = task.label || ''; label.placeholder = 'e.g. Brush teeth'; label.maxLength = 40;
-      icon.addEventListener('input', function () { task.icon = icon.value.replace(/^\s+|\s+$/g, ''); });
+      icon.id = 'rr_icon_' + index; iconResults.id = 'rr_icres_' + index;
+      icon.addEventListener('input', function () {
+        var others = list.querySelectorAll('.icres'), i;
+        task.icon = icon.value.replace(/^\s+|\s+$/g, '');
+        for (i = 0; i < others.length; i++) { others[i].innerHTML = ''; }       // one row's results at a time
+        iconSearch(icon.id, iconResults.id, function (picked) { task.icon = picked; });
+      });
       label.addEventListener('input', function () { task.label = label.value.replace(/^\s+|\s+$/g, ''); });
       up.setAttribute('aria-label', 'Move up'); down.setAttribute('aria-label', 'Move down'); remove.setAttribute('aria-label', 'Remove the task');
       up.disabled = index === 0; down.disabled = index === tasks.length - 1;
@@ -5437,7 +5532,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       down.addEventListener('click', function () { tasks.splice(index + 1, 0, tasks.splice(index, 1)[0]); routineTasksDraw(); });
       remove.addEventListener('click', function () { tasks.splice(index, 1); routineTasksDraw(); });
       row.appendChild(icon); row.appendChild(label); row.appendChild(up); row.appendChild(down); row.appendChild(remove);
-      list.appendChild(row);
+      list.appendChild(row); list.appendChild(iconResults);
     });
   }
   function routineTaskAdd() {
@@ -5447,8 +5542,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     routineTasksDraw();
     var labels = $('rr_tasks').querySelectorAll('.rrl'); if (labels.length) { labels[labels.length - 1].focus(); }
   }
-  function saveRoutineEd() {
-    var page = S.pages[S.pageIndex], draft = S.routineDraft, index, boxes, i, filledTasks;
+  function routineReadForm(draft) {               // the form's fields into the draft (the task rows keep themselves up to date)
+    var boxes, i;
     draft.name = $('rr_name').value.replace(/^\s+|\s+$/g, '');
     draft.from = $('rr_from').value; draft.to = $('rr_to').value; draft.jump = $('rr_jump').checked;
     draft.prizes = $('rr_prizes').value.split(/\s+/).filter(function (x) { return x; });
@@ -5457,6 +5552,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     for (i = 0; i < boxes.length; i++) { if (boxes[i].checked) { draft.days.push(parseInt(boxes[i].getAttribute('data-day'), 10)); } }
     draft.skip = {}; boxes = $('rr_kids').querySelectorAll('input');
     for (i = 0; i < boxes.length; i++) { if (!boxes[i].checked) { draft.skip[boxes[i].getAttribute('data-kid')] = true; } }
+  }
+  function saveRoutineEd() {
+    var page = S.pages[S.pageIndex], draft = S.routineDraft, index, filledTasks;
+    routineReadForm(draft);
     filledTasks = draft.tasks.filter(function (t) { return t.label; });   // the rows keep editing draft.tasks, so it is only replaced once saved
     if (!draft.name) { $('rr_err').textContent = 'Give the routine a name.'; return; }
     if (routineMinutes(draft.from) < 0 || routineMinutes(draft.to) <= routineMinutes(draft.from)) { $('rr_err').textContent = 'The end time must be after the start time, on the same day.'; return; }
@@ -5563,9 +5662,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         if (!seen[m[1]] && !/^(\d+px|rotate-\d+|flip-[hv]|spin|light|dark|inactive)$/.test(m[1])) { seen[m[1]] = 1; out.push(m[1]); }
       }
       MDINAMES = out; mdiBusy = false; var w = mdiWait; mdiWait = []; w.forEach(function (f) { f(); });
-    }).catch(function () { mdiBusy = false; mdiWait = []; $(S.icBox || 'ic_res').innerHTML = '<small>Couldn\u2019t load the icon list. You can still type an mdi: name.</small>'; });
+    }).catch(function () { mdiBusy = false; mdiWait = []; ($(S.icBox) || $('ic_res')).innerHTML = '<small>Couldn\u2019t load the icon list. You can still type an mdi: name.</small>'; });
   }
-  function iconSearch(inp, boxId) {
+  function iconSearch(inp, boxId, onPick) {          // onPick(value) is optional: called when an icon is tapped
     S.icBox = boxId;
     var v = $(inp).value.replace(/^\s+|\s+$/g, '').toLowerCase().replace(/^mdi:/, ''), box = $(boxId);
     box.innerHTML = '';
@@ -5578,7 +5677,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (!hits.length) { box.innerHTML = '<small>No icons match.</small>'; return; }
       hits.forEach(function (n) {
         var b = el('span'); b.appendChild(el('i', 'mdi mdi-' + n)); b.title = n;
-        b.addEventListener('click', function () { $(inp).value = 'mdi:' + n; box.innerHTML = ''; });
+        b.addEventListener('click', function () { $(inp).value = 'mdi:' + n; box.innerHTML = ''; if (onPick) { onPick('mdi:' + n); } });
         box.appendChild(b);
       });
     });
@@ -5858,7 +5957,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('hcal').className = head && calShownHere() && S.cals.length ? 'on' + ((CAL_SCALE[S.layout.caltext] || 1) >= 1.3 ? ' big' : '') : '';
     document.getElementsByTagName('header')[0].className = $('hcal').className ? 'hd' : '';
     if (!calShownHere() || !S.cals.length) { box.style.display = 'none'; return; }
-    if (head) { box.style.display = 'none'; renderHead(); return; }
+    if (head) { box.style.display = 'none'; renderHead(); routineFitCheck(); return; }
     box.style.display = 'block';
     var now = new Date(), today = startOfDay(now), list = S.evMain || [], i;
     $('cal_t').textContent = 'Today \u00B7 ' + fmtDay(today);
@@ -5885,6 +5984,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       }(addDays(today, i)));
     }
     fitWeekForecast();
+    routineFitCheck();
   }
   // If any day box can't fit "Mon <forecast>" on one line, all six put the forecast on its own line;
   // if even that is too wide, the low temperature is left out. Measured only when the strip is drawn or resized.
@@ -6333,11 +6433,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('p_save').addEventListener('click', savePageEd);
   $('rsur_close').addEventListener('click', function () { $('rsur').style.display = 'none'; });
   $('rk_save').addEventListener('click', saveKidEd);
+  $('rk_icon').addEventListener('input', function () { iconSearch('rk_icon', 'ic_res5'); });
   $('rk_cancel').addEventListener('click', function () { $('rked').style.display = 'none'; });
   $('rk_del').addEventListener('click', deleteKidTap);
   $('rr_save').addEventListener('click', saveRoutineEd);
   $('rr_cancel').addEventListener('click', function () { $('rred').style.display = 'none'; });
   $('rr_del').addEventListener('click', deleteRoutineTap);
+  $('rr_copy').addEventListener('click', duplicateRoutineTap);
   $('rr_addtask').addEventListener('click', routineTaskAdd);
   $('rsur').addEventListener('click', function (e) { if (e.target === $('rsur')) { $('rsur').style.display = 'none'; } });
   $('rsur').addEventListener('touchstart', function (e) { if (e.target === $('rsur')) { $('rsur').style.display = 'none'; } }, false);
