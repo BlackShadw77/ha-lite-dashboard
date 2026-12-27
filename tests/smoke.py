@@ -574,6 +574,26 @@ with sync_playwright() as p:
     morning = [r for r in kidspage()['routines'] if r['name'] == 'Morning']
     check('+ Routine saves its times, days, kids and tasks in order', morning and morning[0]['from'] == '08:00' and morning[0]['to'] == '09:00' and morning[0]['days'] == [1, 2, 3, 4, 5]
           and morning[0]['skip'] == {'k1': True} and [t['label'] for t in morning[0]['tasks']] == ['Shoes on', 'Breakfast'] and morning[0]['tasks'][1]['icon'] == 'mdi:food-apple', morning)
+    # icon search and Duplicate (2026-12-27b)
+    pg.locator('.redit [data-routine="r1"]').click(); pg.wait_for_timeout(200)
+    pg.locator('#rr_tasks .rri').nth(1).fill('toothb'); pg.locator('#rr_icres_1 span').first.wait_for(timeout=5000)
+    pg.locator('#rr_icres_1 span[title="toothbrush"]').click()
+    check('a task icon can be searched and picked', pg.locator('#rr_tasks .rri').nth(1).input_value() == 'mdi:toothbrush' and pg.locator('#rr_tasks .icres span').count() == 0)
+    pg.locator('#rr_tasks .rri').nth(0).fill('lamp'); pg.wait_for_timeout(200); pg.locator('#rr_icres_0 span').first.click()
+    lamp = pg.locator('#rr_tasks .rri').nth(0).input_value()
+    pg.locator('#rr_copy').click(); pg.wait_for_timeout(200)
+    check('Duplicate opens a copy, not saved yet', pg.locator('#rr_name').input_value() == 'Copy of Bedtime' and not pg.locator('#rr_copy').is_visible() and not pg.locator('#rr_del').is_visible() and len(kidspage()['routines']) == 2)
+    pg.locator('#rr_save').click(); pg.wait_for_timeout(300)
+    saved_routines = kidspage()['routines']; copied = saved_routines[-1]
+    check('saving the copy keeps its tasks, days and kids, and leaves the first alone', [r['name'] for r in saved_routines] == ['Bedtime', 'Morning', 'Copy of Bedtime'] and copied['id'] != 'r1'
+          and copied['skip'] == {'k2': True} and copied['days'] == allday and copied['prizes'] == ['\U0001F984'] and [x['icon'] for x in copied['tasks']] == [lamp, 'mdi:toothbrush'] and lamp.startswith('mdi:')
+          and saved_routines[0]['tasks'][0]['icon'] == 'mdi:tshirt-crew', saved_routines)
+    pg.locator('.redit [data-routine="%s"]' % copied['id']).click(); pg.wait_for_timeout(200)
+    pg.locator('#rr_del').click(); pg.locator('#rr_del').click(); pg.wait_for_timeout(300)
+    pg.locator('.rkid[data-kid="k2"] .rked').click(); pg.wait_for_timeout(200)
+    pg.locator('#rk_icon').fill('lamp'); pg.locator('#ic_res5 span').first.wait_for(timeout=5000); pg.locator('#ic_res5 span').first.click()
+    check('a kid picture can be searched and picked', pg.locator('#rk_icon').input_value().startswith('mdi:') and pg.locator('#ic_res5 span').count() == 0)
+    pg.locator('#rk_cancel').click()
     pg.locator('.redit [data-routine="r1"]').click(); pg.wait_for_timeout(200)
     pg.locator('#rr_del').click()
     check('Delete routine asks first', pg.locator('#rr_del').text_content() == 'Tap again to delete' and len(kidspage()['routines']) == 2)
