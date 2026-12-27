@@ -720,6 +720,34 @@ with sync_playwright() as p:
     check('a page can be switched to Media', json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))[0].get('kind') == 'media' and pg.locator('#mnow').count() == 1)
     check('no script errors on the media page', not errs, errs)
     b.close()
+    # pins: hold for options, and Edit (2026-12-28c)
+    editpins = [{'uri': 'spotify://%s/%d' % (kind, i), 'type': kind, 'name': title, 'artist': '', 'image': ''} for i, (kind, title) in enumerate([('album', 'Rumours'), ('playlist', 'Bedtime mix'), ('track', 'Slow Burn')])]
+    b, pg, errs = page(p, {'ha_pages2': [{'name': 'Music', 'icon': 'mdi:music', 'kind': 'media', 'columns': [], 'pins': editpins}], 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge']}}); open_dashboard(pg)
+    def hold(selector):
+        spot = pg.locator(selector).bounding_box(); pg.mouse.move(spot['x'] + 40, spot['y'] + 40); pg.mouse.down(); pg.wait_for_timeout(800); pg.mouse.up(); pg.wait_for_timeout(200)
+    harness.calls.clear(); hold('.mpin >> nth=0')
+    check('holding a pin shows its options and plays nothing', pg.locator('#pinopt').is_visible() and pg.locator('#pinopt_l .btn').all_inner_texts() == ['Play now', 'Shuffle', 'Play next', 'Add to queue'] and not any('play_media' in c[0] for c in harness.calls))
+    pg.locator('#pinopt_l .btn', has_text='Shuffle').click(); pg.wait_for_timeout(400)
+    sent = [c[0] + ' ' + json.loads(c[1]).get('enqueue', '') for c in harness.calls if 'shuffle' in c[0] or 'play_media' in c[0]]
+    check('Shuffle turns shuffle on, then plays', sent == ['media_player/shuffle_set ', 'music_assistant/play_media replace'], sent)
+    harness.calls.clear(); hold('.mpin >> nth=2')
+    check('a song has no Shuffle', pg.locator('#pinopt_l .btn', has_text='Shuffle').count() == 0)
+    pg.locator('#pinopt_l .btn', has_text='Play next').click(); pg.wait_for_timeout(300)
+    check('Play next keeps the queue', [json.loads(c[1])['enqueue'] for c in harness.calls if 'play_media' in c[0]] == ['next'])
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(300)
+    def pinnames(): return [x['name'] for x in json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))[0]['pins']]
+    first, third = pg.locator('.mpin').nth(0).bounding_box(), pg.locator('.mpin').nth(2).bounding_box()
+    pg.mouse.move(first['x'] + 40, first['y'] + 60); pg.mouse.down(); pg.mouse.move(first['x'] + 80, first['y'] + 60, steps=3); pg.mouse.move(third['x'] + third['width'] - 15, third['y'] + 60, steps=8); pg.mouse.up(); pg.wait_for_timeout(500)
+    check('dragging a pin in Edit moves it', pinnames() == ['Bedtime mix', 'Slow Burn', 'Rumours'] and not pg.locator('#pined').is_visible(), pinnames())
+    pg.locator('.mpin').first.click(); pg.locator('#pined_name').fill('Sleepy songs'); pg.locator('#pined_save').click(); pg.wait_for_timeout(200)
+    check('tapping a pin in Edit renames it', pinnames()[0] == 'Sleepy songs')
+    pg.locator('[aria-label="Remove Slow Burn"]').click(); still = pinnames()
+    pg.locator('[aria-label="Remove Slow Burn"]').click(); pg.wait_for_timeout(200)
+    check('removing a pin takes two taps', len(still) == 3 and pinnames() == ['Sleepy songs', 'Rumours'])
+    pg.locator('.madd').click(); pg.wait_for_timeout(200)
+    check('+ Pin opens the search', pg.locator('#ms').is_visible())
+    check('no script errors with pins', not errs, errs)
+    b.close()
     # settings in place while editing (2026-12-11k): pencils on the calendar, the corner buttons and a placeholder media bar
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': True, 'mbPlayers': ['media_player.lounge']}}
     b, pg, errs = page(p, ls); open_dashboard(pg)

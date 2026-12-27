@@ -430,6 +430,24 @@ html.yard .rtask{border-radius:18px}
 .mpart i,.mpart span{position:absolute;top:50%;left:0;width:100%;margin-top:-28px;font-size:56px;line-height:56px;text-align:center}
 .mpname{margin-top:8px;font-size:15px;font-weight:600;line-height:1.2;max-height:2.4em;overflow:hidden}
 .mpsub{margin-top:2px;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpins.editing .mpin{cursor:move}
+.mpin.dragging{opacity:.55;box-shadow:0 0 0 3px var(--on)}
+.mpx-x{position:absolute;z-index:1;top:0;right:0;min-width:40px;height:40px;padding:0 8px;border:0;border-radius:20px;background:var(--panel2);color:var(--text);font-size:22px;line-height:40px;text-align:center;-webkit-appearance:none}
+.mpx-x.armed{background:#e5604d;color:#fff;font-size:15px}
+.mppen{position:absolute;right:10px;bottom:8px;color:var(--muted);font-size:15px}
+.mpin.madd{min-height:150px;border:2px dashed var(--muted);background:none;color:var(--text);font:inherit;font-size:18px;cursor:pointer;-webkit-appearance:none}
+#pinopt_l .btn{display:block;width:100%;margin:0 0 10px;padding:14px;font-size:17px}
+/* pins in each theme, like that theme's cards */
+html.map .mpin{border:1px dashed rgba(70,45,20,.5);box-shadow:1px 2px 0 rgba(90,55,20,.22)}
+html.board .mpin:not(.madd){background:#fff8c2;border-radius:2px;box-shadow:1px 3px 5px rgba(31,42,68,.22)}
+html.board .mpin:not(.madd):nth-child(4n+2){background:#ffe0ec}
+html.board .mpin:not(.madd):nth-child(4n+3){background:#dcefff}
+html.board .mpin:not(.madd):nth-child(4n+4){background:#e0f6d8}
+html.board .mpart{border-radius:2px}
+html.board .mpart.round{border-radius:50%}
+html.xmas .mpin:not(.madd){border-top:3px solid rgba(200,16,46,.55);box-shadow:0 1px 4px rgba(120,20,30,.12)}
+html.yard .mpin{border:3px solid var(--yline);border-radius:22px;box-shadow:0 5px 0 var(--yshade)}
+html.yard .mpart:not(.round){border-radius:14px}
 .mempty{color:var(--muted);font-size:16px;line-height:1.4;margin:16px 4px}
 @media (max-width:600px){.mnow .mpx-art{width:110px;height:110px;line-height:110px}}
 /* columns of groups: #grid places the columns, each column places its groups in rows (.gcin) */
@@ -1277,6 +1295,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <div class="row"><button class="btn" id="mvq_no">Leave them be</button><button class="btn go" id="mvq_yes">Move it</button></div></div>
   <p class="evl" id="mvq_m"></p>
 </div></div>
+<div id="pinopt" class="modal"><div class="box">
+  <h2 id="pinopt_t"></h2>
+  <div id="pinopt_l"></div>
+  <div class="row"><button class="btn" id="pinopt_close">Close</button></div>
+</div></div>
+<div id="pined" class="modal"><div class="box">
+  <h2>Pin</h2>
+  <label for="pined_name">Name</label>
+  <input id="pined_name" type="text" maxlength="60" autocorrect="off">
+  <div class="row"><button class="btn" id="pined_cancel">Cancel</button><button class="btn go" id="pined_save">Save</button></div>
+</div></div>
 <div id="ms" class="modal"><div class="box wide">
   <div class="ch"><b id="ms_t">Search</b><button class="btn go" id="ms_close">Close</button></div>
   <div class="msr"><input id="ms_q" type="search" placeholder="Song, artist, album or playlist" autocapitalize="off" autocorrect="off"><button class="btn go" id="ms_go">Search</button></div>
@@ -1338,11 +1367,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-28b';
+  var BUILD = '2026-12-28c';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-28c', 'Media page: press and hold a pin for Shuffle, Play next and Add to queue. In Edit, drag pins to reorder them, tap to rename, and \u00D7 removes one.'],
     ['2026-12-28b', 'Media page: pin songs, albums, playlists, artists and radio from Search (or the song playing now), then tap a cover to play it. Search also finds radio stations.'],
     ['2026-12-28a', 'New Page type: Media. Now playing stays on screen with its controls, and buttons pick the Music Assistant speaker.'],
     ['2026-12-27d', 'Kids\u2019 routines: in Edit, the eye beside a routine (or Preview in its editor) shows it at any time and lets you try it. A ? marks an icon that can\u2019t be found.'],
@@ -3905,7 +3935,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     if (!pins.length) { wall.appendChild(el('p', 'mempty', 'No pins yet. Search for music with the magnifier, then tap the pin beside a song, album or playlist.')); }
     grid = el('div', 'mpins');
+    grid.className = 'mpins' + (S.edit ? ' editing' : '');
     pins.forEach(function (pin) { if (!S.mediaFilter || pin.type === S.mediaFilter) { grid.appendChild(pinTile(pin)); } });
+    if (S.edit) {
+      var addTile = el('button', 'mpin madd', '+ Pin');
+      addTile.addEventListener('click', function () { if (S.mediaShown) { openMs(S.mediaShown); } else { statuesNote('Pick a Music Assistant speaker first.'); } });
+      grid.appendChild(addTile); pinDragWire(grid);
+    }
     wall.appendChild(grid);
   }
   function pinArt(pin) {                          // the cover, or an icon for its type when there is none or it won't load
@@ -3921,8 +3957,98 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     tile.setAttribute('data-uri', pin.uri); tile.setAttribute('role', 'button');
     tile.appendChild(pinArt(pin)); tile.appendChild(el('div', 'mpname', pin.name));
     tile.appendChild(el('div', 'mpsub', pin.artist || pinTypeName(pin.type).replace(/s$/, '')));
-    if (!S.edit) { tile.addEventListener('click', function () { pinPlay(pin, 'replace', tile); }); }
+    if (S.edit) { pinTileEdit(tile, pin); } else { pressWire(tile, function () { pinPlay(pin, 'replace', tile); }, function () { openPinOptions(pin); }); }
     return tile;
+  }
+  // Edit: a tap renames, the x removes (two taps), and pinDragWire moves
+  function pinTileEdit(tile, pin) {
+    var remove = el('button', 'mpx-x', '\u00D7'), pencil = el('span', 'mppen', '\u270E'), armed = false;
+    remove.setAttribute('aria-label', 'Remove ' + pin.name);
+    remove.addEventListener('click', function (event) {
+      var page = S.pages[S.pageIndex], at = pinIndex(page, pin.uri);
+      event.stopPropagation();
+      if (!armed) {
+        armed = true; remove.textContent = 'Remove?'; remove.className = 'mpx-x armed';
+        setTimeout(function () { armed = false; remove.textContent = '\u00D7'; remove.className = 'mpx-x'; }, 3500);
+        return;
+      }
+      if (at > -1) { page.pins.splice(at, 1); }
+      saveAll(); mediaWallDraw(); mediaPageUpdate();
+    });
+    tile.appendChild(remove); tile.appendChild(pencil);
+    tile.addEventListener('click', function () {
+      if (new Date().getTime() - (S.pinDropped || 0) < 400) { return; }     // the click that ends a drag
+      S.pinEdit = pin; $('pined_name').value = pin.name; $('pined').style.display = 'block';
+    });
+  }
+  function savePinName() {
+    var name = $('pined_name').value.replace(/^\s+|\s+$/g, '');
+    if (name && S.pinEdit) { S.pinEdit.name = name; saveAll(); mediaWallDraw(); }
+    $('pined').style.display = 'none'; S.pinEdit = null;
+  }
+  // Move pins in Edit: press and hold with a finger (so the page can still scroll), or drag with the mouse. The pins move aside as you go.
+  function pinDragWire(grid) {
+    var drag = null;
+    function point(event) { return event.touches ? event.touches[0] : event; }
+    function begin() { drag.moving = true; S.drag = true; drag.tile.classList.add('dragging'); }
+    function start(event) {
+      var tile = event.target.closest('.mpin'), at = point(event);
+      if (drag) { end(); }
+      if (!tile || !tile.getAttribute('data-uri') || event.target.closest('.mpx-x') || (event.touches && event.touches.length > 1)) { return; }
+      drag = { tile: tile, x: at.clientX, y: at.clientY, moving: false, timer: 0 };
+      if (event.touches) { drag.timer = setTimeout(begin, 350); }
+      else { document.addEventListener('mousemove', move); document.addEventListener('mouseup', end); event.preventDefault(); }
+    }
+    function move(event) {
+      var at, tiles, i, box;
+      if (!drag) { return; }
+      at = point(event);
+      if (!drag.moving) {
+        if (Math.abs(at.clientX - drag.x) < 8 && Math.abs(at.clientY - drag.y) < 8) { return; }
+        if (event.touches) { clearTimeout(drag.timer); drag = null; return; }       // moved before the hold: a scroll
+        begin();
+      }
+      if (event.cancelable) { event.preventDefault(); }
+      tiles = grid.querySelectorAll('.mpin[data-uri]');
+      for (i = 0; i < tiles.length; i++) {
+        box = tiles[i].getBoundingClientRect();
+        if (tiles[i] !== drag.tile && at.clientX > box.left && at.clientX < box.right && at.clientY > box.top && at.clientY < box.bottom) {
+          grid.insertBefore(drag.tile, at.clientX < box.left + box.width / 2 ? tiles[i] : tiles[i].nextSibling);
+          break;
+        }
+      }
+    }
+    function end() {
+      var ended = drag, page = S.pages[S.pageIndex], order;
+      document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', end);
+      drag = null;
+      if (!ended) { return; }
+      clearTimeout(ended.timer);
+      if (!ended.moving) { return; }
+      S.drag = false; S.pinDropped = new Date().getTime(); ended.tile.classList.remove('dragging');
+      order = [].map.call(grid.querySelectorAll('.mpin[data-uri]'), function (tile) { return tile.getAttribute('data-uri'); });
+      page.pins.sort(function (first, second) { return order.indexOf(first.uri) - order.indexOf(second.uri); });
+      saveAll();
+    }
+    grid.addEventListener('touchstart', start, { passive: true }); grid.addEventListener('touchmove', move, { passive: false });
+    grid.addEventListener('touchend', end); grid.addEventListener('touchcancel', end); grid.addEventListener('mousedown', start);
+  }
+  function openPinOptions(pin) {
+    var list = $('pinopt_l');
+    $('pinopt_t').textContent = pin.name; list.innerHTML = '';
+    [['Play now', 'replace', false], ['Shuffle', 'replace', true], ['Play next', 'next', false], ['Add to queue', 'add', false]].forEach(function (option) {
+      var button = el('button', 'btn' + (option[0] === 'Play now' ? ' go' : ''), option[0]);
+      if (option[2] && (pin.type === 'track' || pin.type === 'radio')) { return; }       // nothing to shuffle
+      button.addEventListener('click', function () {
+        $('pinopt').style.display = 'none';
+        if (option[2] && S.mediaShown) {
+          haPost('media_player/shuffle_set', { entity_id: S.mediaShown, shuffle: true }, false).then(function () { pinPlay(pin, 'replace'); })
+            .catch(function (e) { statuesNote('Couldn\u2019t shuffle: ' + e.message); });
+        } else { pinPlay(pin, option[1]); }
+      });
+      list.appendChild(button);
+    });
+    $('pinopt').style.display = 'block';
   }
   function pinPlay(pin, enqueue, tile) {          // enqueue: 'replace' (play now, in place of the queue), 'next' or 'add'
     var speaker = S.mediaShown && S.states[S.mediaShown], done = { replace: 'Playing ', next: 'Up next: ', add: 'Added to the queue: ' }[enqueue];
@@ -5610,15 +5736,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       row.appendChild(routineIconNode(task.icon));
       row.appendChild(el('div', 'rtl', task.label));
       row.appendChild(el('div', 'rtc', done ? '\u2713' : ''));
-      routineTaskWire(row, function (on) { onTick(task, on); });
+      pressWire(row, function () { onTick(task, true); }, function () { onTick(task, false); });   // a hold to untick, so a quick tap can't undo one by accident
       list.appendChild(row);
     });
     return { list: list, doneCount: doneCount };
   }
-  // a tap ticks the task; press and hold (0.6 s) unticks it, so a quick tap can't undo one by accident
-  function routineTaskWire(row, onTick) {
+  // a tap or a press and hold (0.6 s) on a node: ticks and unticks a routine task, plays a pin or shows its options
+  function pressWire(row, onTap, onHold) {
     var holdTimer = 0, held = false, startX = 0, startY = 0;
-    function start(x, y) { held = false; startX = x; startY = y; clearTimeout(holdTimer); holdTimer = setTimeout(function () { held = true; onTick(false); }, 600); }
+    function start(x, y) { held = false; startX = x; startY = y; clearTimeout(holdTimer); holdTimer = setTimeout(function () { held = true; onHold(); }, 600); }
     function move(x, y) { if (Math.abs(x - startX) > 10 || Math.abs(y - startY) > 10) { clearTimeout(holdTimer); } }
     row.addEventListener('touchstart', function (e) { S.lastTouch = new Date().getTime(); if (e.touches.length === 1) { start(e.touches[0].clientX, e.touches[0].clientY); } }, false);
     row.addEventListener('touchmove', function (e) { if (e.touches[0]) { move(e.touches[0].clientX, e.touches[0].clientY); } }, false);
@@ -5626,7 +5752,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     row.addEventListener('mousedown', function (e) { if (new Date().getTime() - (S.lastTouch || 0) > 800) { start(e.clientX, e.clientY); } }, false);
     row.addEventListener('mouseup', function () { clearTimeout(holdTimer); }, false);
     row.addEventListener('mouseleave', function () { clearTimeout(holdTimer); }, false);
-    row.addEventListener('click', function () { if (held) { held = false; return; } onTick(true); });
+    row.addEventListener('click', function () { if (held) { held = false; return; } onTap(); });
   }
   function routineTick(page, routine, kid, task, on) {
     var ticks = routineTicks(routine, kid), allDone;
@@ -6669,7 +6795,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // The press must start and end on the dark area, so a drag that starts in the box (a slider, selecting text) never closes it.
   var TAP_OUTSIDE_CLOSE_BUTTONS = { calm: 'calm_close', cev: 'cev_close', grp: 'grp_close', sl: 'sl_close', vc: 'vc_close', td: 'td_close',
     mpl: 'mpl_close', ms: 'ms_close', mvq: 'mvq_close', timers: 'timers_close', timers_done: 'timers_done_ok', mq: 'mq_close', vm: 'vm_close',
-    mb: 'mb_close', det: 'det_close', live: 'live_close', wn: 'wn_close', statpose: 'statpose_close' };
+    mb: 'mb_close', det: 'det_close', live: 'live_close', wn: 'wn_close', statpose: 'statpose_close', pinopt: 'pinopt_close' };
   Object.keys(TAP_OUTSIDE_CLOSE_BUTTONS).forEach(function (modalId) {
     var modal = $(modalId), pressStartedOnBackdrop = false;
     function notePressStart(event) { pressStartedOnBackdrop = event.target === modal; }
@@ -6715,6 +6841,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('rr_save').addEventListener('click', saveRoutineEd);
   $('rr_cancel').addEventListener('click', function () { $('rred').style.display = 'none'; });
   $('rr_del').addEventListener('click', deleteRoutineTap);
+  $('pinopt_close').addEventListener('click', function () { $('pinopt').style.display = 'none'; });
+  $('pined_cancel').addEventListener('click', function () { $('pined').style.display = 'none'; });
+  $('pined_save').addEventListener('click', savePinName);
   $('rr_copy').addEventListener('click', duplicateRoutineTap);
   $('rr_preview').addEventListener('click', openDraftPreview);
   $('rpre_close').addEventListener('click', closeRoutinePreview);
