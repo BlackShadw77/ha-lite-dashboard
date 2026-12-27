@@ -152,7 +152,7 @@ with sync_playwright() as p:
     pg.locator('#mpl .mpx-more .btn[aria-label="Search"]').click(); pg.fill('#ms_q', 'kacey'); pg.locator('#ms_go').click(); pg.wait_for_timeout(500)
     sent = [json.loads(c[1]) for c in harness.calls if c[0].startswith('music_assistant/search')]
     check('search asks Music Assistant beyond the library', sent and sent[0].get('library_only') is False and sent[0].get('config_entry_id') == 'mass_entry_1', sent)
-    check('search lists songs and artists', pg.locator('#ms_l .mbr').count() == 3, pg.locator('#ms_l').text_content())
+    check('search lists songs, artists and radio', pg.locator('#ms_l .mbr').count() == 4, pg.locator('#ms_l').text_content())
     pg.locator('#ms_l .mbr').nth(0).locator('.mbp.go').click(); pg.wait_for_timeout(300)
     sent = [json.loads(c[1]) for c in harness.calls if c[0] == 'music_assistant/play_media']
     check('Play sends music_assistant.play_media', sent and sent[0].get('media_id') == 'spotify://track/1' and sent[0].get('enqueue') == 'play', sent)
@@ -681,8 +681,11 @@ with sync_playwright() as p:
     check('the routines page follows the theme', looks['dark'] == ['1px', 'rgb(30, 37, 43)'] and looks['board'][1] == 'rgb(255, 224, 236)' and looks['yard'][0] == '3px', looks)
     # media page (2026-12-28a): now playing for a Music Assistant speaker, speaker buttons, no media bar on that page
     MEDIA_KITCHEN = {"entity_id": "media_player.kitchen", "state": "idle", "attributes": {"friendly_name": "Kitchen", "supported_features": 152461, "volume_level": 0.2}}
+    MEDIA_STATES = mkstates() + [MEDIA_KITCHEN]
+    for e in MEDIA_STATES:
+        if e['entity_id'] == 'media_player.lounge': e['attributes']['media_content_id'] = 'spotify://track/77'
     mediapages = [{'name': 'Home', 'icon': 'mdi:home', 'columns': []}, {'name': 'Music', 'icon': 'mdi:music', 'kind': 'media', 'columns': []}]
-    b, pg, errs = page(p, {'ha_pages2': mediapages, 'ha_page': '0', 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge', 'media_player.kitchen']}}, states=mkstates() + [MEDIA_KITCHEN]); open_dashboard(pg)
+    b, pg, errs = page(p, {'ha_pages2': mediapages, 'ha_page': '0', 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge', 'media_player.kitchen']}}, states=MEDIA_STATES); open_dashboard(pg)
     check('the media bar shows on other pages', pg.locator('#bar').is_visible())
     pg.locator('#pagebar .pb[aria-label="Music"]').click(); pg.wait_for_timeout(600)
     check('a media page shows what the playing speaker plays', 'Golden Hour' in pg.locator('#mnow .mpx-title').inner_text() and 'Lounge' in pg.locator('#mnow .tab.sel').inner_text() and pg.locator('#mnow .tab').count() == 2)
@@ -692,7 +695,23 @@ with sync_playwright() as p:
     check('its controls work', any(c[0] == 'media_player/media_pause' and 'lounge' in c[1] for c in harness.calls), harness.calls)
     pg.locator('#mnow .tab', has_text='Kitchen').click(); pg.wait_for_timeout(200)
     check('a speaker button switches speaker and is remembered', 'Kitchen' in pg.locator('#mnow .tab.sel').inner_text() and pg.evaluate("localStorage.getItem('ha_media_speaker')") == 'media_player.kitchen')
+    # pins (2026-12-28b)
+    def musicpins(): return json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))[1].get('pins', [])
+    check('a media page without pins says how to add them', 'No pins yet' in pg.locator('#mwall').inner_text())
+    pg.locator('#mnow [aria-label="Search"]').click(); pg.fill('#ms_q', 'kacey'); pg.locator('#ms_go').click(); pg.wait_for_timeout(500)
+    pg.locator('#ms_l [aria-label="Pin Slow Burn"]').click(); pg.locator('#ms_l [aria-label="Pin Kacey FM"]').click(); pg.locator('#ms_l [aria-label="Pin Butterflies"]').click()
+    pg.locator('#ms_l [aria-label="Unpin Butterflies"]').click(); pg.locator('#ms_close').click(); pg.wait_for_timeout(300)
+    check('search results can be pinned and unpinned', [(x['uri'], x['type'], x['artist']) for x in musicpins()] == [('spotify://track/1', 'track', 'Kacey Musgraves'), ('tunein://radio/1', 'radio', '')], musicpins())
+    check('pins show as covers, with an icon when there is no picture', pg.locator('.mpin').count() == 2 and pg.locator('.mpin img').count() == 1 and pg.locator('.mpin .mdi-music-note').count() == 1)
+    pg.locator('.mfilters .tab', has_text='Radio').click()
+    check('the filters narrow the pins by type', pg.locator('.mpin').count() == 1 and 'Kacey FM' in pg.locator('.mpin').inner_text())
+    pg.locator('.mfilters .tab', has_text='All').click(); harness.calls.clear(); pg.locator('.mpin').first.click(); pg.wait_for_timeout(300)
+    sent = [json.loads(c[1]) for c in harness.calls if c[0] == 'music_assistant/play_media']
+    check('tapping a pin plays it on the picked speaker in place of the queue', sent == [{'entity_id': 'media_player.kitchen', 'media_id': 'spotify://track/1', 'media_type': 'track', 'enqueue': 'replace'}], sent)
+    pg.locator('#mnow .tab', has_text='Lounge').click(); pg.wait_for_timeout(200); pg.locator('#mnow [aria-label="Pin Golden Hour"]').click(); pg.wait_for_timeout(200)
+    check('the song playing now can be pinned', musicpins()[-1]['uri'] == 'spotify://track/77' and pg.locator('.mpin').count() == 3 and pg.locator('#mnow [aria-label="Unpin Golden Hour"]').count() == 1)
     pg.reload(); open_dashboard(pg)
+    check('pins are kept after a reload', pg.locator('.mpin').count() == 3)
     check('starting up on the media page draws it, on the playing speaker', pg.locator('#mnow .tab.sel').count() == 1 and 'Lounge' in pg.locator('#mnow .tab.sel').inner_text())
     pg.locator('#pagebar .pb[aria-label="Home"]').click(); pg.wait_for_timeout(400)
     check('the media bar comes back on other pages', pg.locator('#bar').is_visible())

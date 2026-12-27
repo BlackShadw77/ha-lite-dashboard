@@ -165,7 +165,8 @@ def page(p, ls=None, states=None, w=1024, h=768, fname=None, seed=True):
                 art = [{"name": "Kacey Musgraves"}]
                 res = {"tracks": [{"media_type": "track", "uri": "spotify://track/1", "name": "Slow Burn", "artists": art, "album": {"name": "Golden Hour"}},
                                   {"media_type": "track", "uri": "spotify://track/2", "name": "Butterflies", "artists": art}],
-                       "artists": [{"media_type": "artist", "uri": "spotify://artist/1", "name": "Kacey Musgraves"}], "albums": [], "playlists": []}
+                       "artists": [{"media_type": "artist", "uri": "spotify://artist/1", "name": "Kacey Musgraves"}], "albums": [], "playlists": [],
+                       "radio": [{"media_type": "radio", "uri": "tunein://radio/1", "name": "Kacey FM", "image": "http://127.0.0.1/api/media_player_proxy/radio"}]}
                 route.fulfill(status=200, content_type='application/json', body=json.dumps({"changed_states": [], "service_response": res}))
             elif '/api/services/music_assistant/get_queue' in u:
                 calls.append((u.split('/api/services/')[1], r.post_data))

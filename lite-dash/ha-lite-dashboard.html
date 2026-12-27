@@ -401,7 +401,12 @@ html.yard .rtask{border-radius:18px}
 .mpage{grid-column:1 / -1;display:grid;grid-template-columns:330px minmax(0,1fr);grid-gap:14px;align-items:start}
 .mnow{position:-webkit-sticky;position:sticky;top:12px;align-self:start}
 .mnow .mpx{display:block;text-align:center}
-.mnow .mpx-art{width:190px;height:190px;line-height:190px;margin:0 auto}
+.mnow .mpx-art{width:150px;height:150px;line-height:150px;margin:0 auto}
+.mnow .mpx{padding-top:8px}
+.mnow .mpx-vol,.mnow .mpx-more{margin-top:10px}
+.mnow .mpx-prog,.mnow .mpx-ctl{margin-top:8px}
+.mnow .mqn{margin:0}
+.mnow .mqn button{margin-top:4px}
 .mnow .mpx-info{margin:12px 0 0}
 .mnow .mpx-title{font-size:20px;max-height:2.4em;overflow:hidden}
 .mnow .mpx-more{-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
@@ -414,6 +419,18 @@ html.yard .rtask{border-radius:18px}
   .mnow .mpx-info{margin:0 0 0 18px}
   .mnow .mpx-more{-webkit-box-pack:start;-webkit-justify-content:flex-start;justify-content:flex-start}
 }
+/* pins */
+.mfilters{margin:0 0 12px}
+.mpins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));grid-gap:12px}
+.mpin{min-width:0;position:relative;background:var(--panel);border-radius:14px;padding:8px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mpin.busy{opacity:.5}
+.mpart{position:relative;width:100%;padding-bottom:100%;border-radius:10px;overflow:hidden;background:var(--panel2);color:var(--muted)}
+.mpart.round{border-radius:50%}
+.mpart img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.mpart i,.mpart span{position:absolute;top:50%;left:0;width:100%;margin-top:-28px;font-size:56px;line-height:56px;text-align:center}
+.mpname{margin-top:8px;font-size:15px;font-weight:600;line-height:1.2;max-height:2.4em;overflow:hidden}
+.mpsub{margin-top:2px;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mempty{color:var(--muted);font-size:16px;line-height:1.4;margin:16px 4px}
 @media (max-width:600px){.mnow .mpx-art{width:110px;height:110px;line-height:110px}}
 /* columns of groups: #grid places the columns, each column places its groups in rows (.gcin) */
 .gcol{min-width:0}
@@ -667,9 +684,9 @@ body.haspagebar.hasbar #pagename{bottom:calc(150px + constant(safe-area-inset-bo
 body.haspagebar{padding-bottom:80px}
 body.haspagebar.hasbub{padding-bottom:156px}
 body.haspagebar.hasbar{padding-bottom:170px}
-/* a routines page keeps a strip at the side free for the bubbles (routineBubbleStrip), so it needs no room under the board for them */
-body.routines.hasbub:not(.hasbar){padding-bottom:24px}
-body.haspagebar.routines.hasbub:not(.hasbar){padding-bottom:80px}
+/* routines and media pages keep a strip at the side free for the bubbles (bubbleStrip), so they need no room under the board for them */
+body.sidestrip.hasbub:not(.hasbar){padding-bottom:24px}
+body.haspagebar.sidestrip.hasbub:not(.hasbar){padding-bottom:80px}
 #bar{position:fixed;z-index:7;left:12px;right:12px;bottom:calc(10px + constant(safe-area-inset-bottom));bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 10px;border-radius:16px;background:var(--panel);box-shadow:0 2px 12px rgba(0,0,0,.5);-webkit-box-align:center;-webkit-align-items:center;align-items:center}
 #bar .art{width:48px;height:48px;border-radius:8px;margin-right:10px;background:var(--panel2);overflow:hidden;font-size:24px;text-align:center;line-height:48px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
 #bar .art img{display:block;width:48px;height:48px}
@@ -1321,11 +1338,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-28a';
+  var BUILD = '2026-12-28b';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-28b', 'Media page: pin songs, albums, playlists, artists and radio from Search (or the song playing now), then tap a cover to play it. Search also finds radio stations.'],
     ['2026-12-28a', 'New Page type: Media. Now playing stays on screen with its controls, and buttons pick the Music Assistant speaker.'],
     ['2026-12-27d', 'Kids\u2019 routines: in Edit, the eye beside a routine (or Preview in its editor) shows it at any time and lets you try it. A ? marks an icon that can\u2019t be found.'],
     ['2026-12-27c', 'Kids\u2019 routines now match each theme: plain cards in Dark and Light, sticky notes on the Whiteboard, old paper in Parchment.'],
@@ -1852,7 +1870,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     var list = vis;
     list.sort(compareCards);
-    var grid = $('grid'); grid.innerHTML = ''; document.body.classList.remove('routines');
+    var grid = $('grid'); grid.innerHTML = ''; document.body.classList.remove('sidestrip');
     S.cols = Math.max(1, Math.floor((gridW + 10) / (SIZES[S.layout.size] + 10)));
     S.shownIds = [];
     S.curCols = S.cols;
@@ -3649,7 +3667,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function mediaPlayerSig(id) {                   // everything mediaPlayerNode shows, so it is redrawn only when that changes
     var cur = id && S.states[id], a = cur ? cur.attributes || {} : {};
     return id + '|' + (cur ? cur.state : '') + '|' + [a.media_title, a.media_artist, a.media_album_name, a.app_name, a.entity_picture, a.volume_level, a.is_volume_muted,
-      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.maEntry[id] || '') + '|' + (useMdi() ? 1 : 0) + '|' + statuesOn(id);
+      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.maEntry[id] || '') + '|' + (useMdi() ? 1 : 0) + '|' + statuesOn(id) + '|' + (a.media_content_id || '') + '|' + pinIndex(mediaPinPage(), a.media_content_id);
   }
   function openMpl(id) {
     S.mplExtra = id || '';
@@ -3763,6 +3781,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (useMdi()) { mv.appendChild(el('i', 'mdi mdi-' + moveIcon)); } else { mv.textContent = '\u21C4'; }
       mv.addEventListener('click', function () { openMoveQueue(s.entity_id); }); more.appendChild(mv);
     }
+    if (entry && songPin(s) && mediaPinPage()) { more.appendChild(pinButton('btn ico', songPin(s), null)); }
     mbIds().forEach(maEntryFor);                        // learn which media bar players are Music Assistant ones, for the move list
     if (featHas(f, MP.browse) && f !== undefined && f !== null) { var bb = el('button', 'btn', 'Browse'); bb.addEventListener('click', function () { mbOpen(s.entity_id); }); more.appendChild(bb); }
     if (has(MPX.source) && a.source_list && a.source_list.length) {
@@ -3796,10 +3815,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function mediaSpeakerPick(id) { S.mediaSpeaker = id; store('ha_media_speaker', id); mediaPageUpdate(); }
   function mediaPageDraw(grid) {
-    var board = el('div', 'mpage'), now = el('div', 'mnow gbox');
+    var board = el('div', 'mpage'), now = el('div', 'mnow gbox'), wall = el('div', 'mwall');
     now.id = 'mnow';
-    board.appendChild(now); grid.appendChild(board);
-    S.mediaSig = ''; mediaPageUpdate();
+    wall.id = 'mwall';
+    board.appendChild(now); board.appendChild(wall); grid.appendChild(board);
+    document.body.classList.add('sidestrip');
+    S.mediaSig = ''; mediaPageUpdate(); mediaWallDraw();
     if (!S.mediaTimer) { S.mediaTimer = setInterval(mediaPageTick, 1000); }
   }
   function mediaPageTick() {                      // moves the progress bar; stops by itself once another page is on screen
@@ -3809,6 +3830,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function mediaPageUpdate() {
     var box = $('mnow'), speakers, speaker, sig, tabs;
     if (!box || !mediaPageOnScreen() || S.drag) { return; }
+    bubbleStripApply(box.parentNode, bubbleStrip());
     speakers = mediaSpeakers(); speaker = mediaSpeakerNow(speakers);
     sig = speakers.map(function (id) { return id + (S.states[id].state === 'playing' ? '*' : ''); }).join(',') + '|' + mediaPlayerSig(speaker);
     if (sig === S.mediaSig) { return; }
@@ -3826,6 +3848,91 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     box.appendChild(tabs);
     box.appendChild(mediaPlayerNode(S.states[speaker]));
     mediaProgress(box, speaker);
+  }
+
+  /* ---------- pins ----------
+     page.pins = [{ uri, type (track, album, playlist, artist, radio), name, artist, image }] on a media page, in the order shown.
+     Search results and the song playing now can be pinned; they go on the media page on screen, else the first media page. */
+  var PIN_ICONS = { track: 'music-note', album: 'album', playlist: 'playlist-music', artist: 'account-music', radio: 'radio' };
+  function mediaPinPage() { return mediaPageOnScreen() ? S.pages[S.pageIndex] : S.pages.filter(function (page) { return page.kind === 'media'; })[0]; }
+  function pinIndex(page, uri) {
+    var pins = (page && page.pins) || [], i;
+    for (i = 0; i < pins.length; i++) { if (pins[i].uri === uri) { return i; } }
+    return -1;
+  }
+  function pinFromItem(item, type) {
+    return { uri: item.uri, type: type, name: item.name || '?', artist: (item.artists || []).map(function (artist) { return artist.name; }).join(', '), image: maImageUrl(item.image) };
+  }
+  function songPin(s) {                           // a pin for what this player plays now, or null when its address isn't a Music Assistant one
+    var a = s.attributes || {}, found = /:\/\/(track|radio)\//.exec(a.media_content_id || ''), queue = S.mq[s.entity_id], item = queue && queue.d && queue.d.current_item, media = (item && item.media_item) || {};
+    if (!found || !a.media_title) { return null; }
+    return { uri: a.media_content_id, type: found[1], name: a.media_title, artist: a.media_artist || '', image: maImageUrl(a.entity_picture) || (item && item.name === a.media_title ? maImageUrl(media.image || item.image) : '') };
+  }
+  function pinButton(className, pin, messageBox) {       // pins or unpins; lit while pinned
+    var button = el('button', className);
+    function show() {
+      var pinned = pinIndex(mediaPinPage(), pin.uri) > -1;
+      button.className = className + (pinned ? ' go' : ''); button.innerHTML = '';
+      button.title = pinned ? 'Unpin' : 'Pin'; button.setAttribute('aria-label', button.title + ' ' + pin.name);
+      if (useMdi()) { button.appendChild(el('i', 'mdi mdi-' + (pinned ? 'pin' : 'pin-outline'))); } else { button.textContent = pinned ? '\uD83D\uDCCC \u2713' : '\uD83D\uDCCC'; }
+    }
+    button.addEventListener('click', function () {
+      var page = mediaPinPage(), at = pinIndex(page, pin.uri), text;
+      if (at > -1) { page.pins.splice(at, 1); text = 'Unpinned: '; } else { if (!page.pins) { page.pins = []; } page.pins.push(pin); text = 'Pinned to ' + page.name + ': '; }
+      saveAll(); show(); mediaWallDraw();
+      if (messageBox) { messageBox.textContent = text + pin.name; } else { statuesNote(text + pin.name); }
+      if (S.mpl) { mplDraw(false); }
+      mediaPageUpdate();
+    });
+    show();
+    return button;
+  }
+  function pinTypeName(type) { var i; for (i = 0; i < MS_TYPES.length; i++) { if (MS_TYPES[i].k === type) { return MS_TYPES[i].n; } } return type; }
+  function mediaWallDraw() {
+    var wall = $('mwall'), pins, types, filters, grid;
+    if (!wall || !mediaPageOnScreen()) { return; }
+    pins = S.pages[S.pageIndex].pins || []; wall.innerHTML = '';
+    types = MS_TYPES.map(function (t) { return t.k; }).filter(function (type) { return pins.some(function (pin) { return pin.type === type; }); });
+    if (S.edit || types.indexOf(S.mediaFilter) < 0) { S.mediaFilter = ''; }
+    if (types.length > 1 && !S.edit) {
+      filters = el('div', 'mpx-tabs mfilters');
+      [''].concat(types).forEach(function (type) {
+        var tab = el('button', 'tab' + (S.mediaFilter === type ? ' sel' : ''), pinTypeName(type));
+        tab.addEventListener('click', function () { S.mediaFilter = type; mediaWallDraw(); });
+        filters.appendChild(tab);
+      });
+      wall.appendChild(filters);
+    }
+    if (!pins.length) { wall.appendChild(el('p', 'mempty', 'No pins yet. Search for music with the magnifier, then tap the pin beside a song, album or playlist.')); }
+    grid = el('div', 'mpins');
+    pins.forEach(function (pin) { if (!S.mediaFilter || pin.type === S.mediaFilter) { grid.appendChild(pinTile(pin)); } });
+    wall.appendChild(grid);
+  }
+  function pinArt(pin) {                          // the cover, or an icon for its type when there is none or it won't load
+    var art = el('div', 'mpart' + (pin.type === 'artist' ? ' round' : '')), image;
+    function showIcon() { art.innerHTML = ''; art.appendChild(useMdi() ? el('i', 'mdi mdi-' + (PIN_ICONS[pin.type] || 'music-note')) : el('span', '', '\u266A')); }
+    if (!pin.image) { showIcon(); return art; }
+    image = document.createElement('img'); image.alt = ''; image.draggable = false; image.onerror = showIcon; image.src = pin.image;
+    art.appendChild(image);
+    return art;
+  }
+  function pinTile(pin) {
+    var tile = el('div', 'mpin');
+    tile.setAttribute('data-uri', pin.uri); tile.setAttribute('role', 'button');
+    tile.appendChild(pinArt(pin)); tile.appendChild(el('div', 'mpname', pin.name));
+    tile.appendChild(el('div', 'mpsub', pin.artist || pinTypeName(pin.type).replace(/s$/, '')));
+    if (!S.edit) { tile.addEventListener('click', function () { pinPlay(pin, 'replace', tile); }); }
+    return tile;
+  }
+  function pinPlay(pin, enqueue, tile) {          // enqueue: 'replace' (play now, in place of the queue), 'next' or 'add'
+    var speaker = S.mediaShown && S.states[S.mediaShown], done = { replace: 'Playing ', next: 'Up next: ', add: 'Added to the queue: ' }[enqueue];
+    if (!speaker) { statuesNote('Pick a Music Assistant speaker first.'); return; }
+    function finish(text) { if (tile) { tile.classList.remove('busy'); } statuesNote(text); }
+    if (tile) { tile.classList.add('busy'); }
+    store('ha_media_speaker', speaker.entity_id); S.mediaSpeaker = speaker.entity_id;
+    haPost('music_assistant/play_media', { entity_id: speaker.entity_id, media_id: pin.uri, media_type: pin.type, enqueue: enqueue }, false)
+      .then(function () { S.mq = {}; finish(done + pin.name); setTimeout(poll, 800); setTimeout(poll, 2500); })
+      .catch(function (e) { finish('Couldn\u2019t play it: ' + e.message); });
   }
 
   /* ---------- Music Assistant search: music_assistant.search with library_only off, so it looks through Spotify and the
@@ -3901,7 +4008,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         return r.text().then(function (x) { var m = ''; try { m = JSON.parse(x).message || ''; } catch (e) {} throw new Error(m || ('HTTP ' + r.status)); });
       });
   }
-  var MS_TYPES = [{ k: '', n: 'All' }, { k: 'track', n: 'Songs', g: 'tracks' }, { k: 'artist', n: 'Artists', g: 'artists' }, { k: 'album', n: 'Albums', g: 'albums' }, { k: 'playlist', n: 'Playlists', g: 'playlists' }];
+  var MS_TYPES = [{ k: '', n: 'All' }, { k: 'track', n: 'Songs', g: 'tracks' }, { k: 'artist', n: 'Artists', g: 'artists' }, { k: 'album', n: 'Albums', g: 'albums' }, { k: 'playlist', n: 'Playlists', g: 'playlists' }, { k: 'radio', n: 'Radio', g: 'radio' }];
   function openMs(id) {
     S.ms = { id: id, type: S.ms ? S.ms.type : '', gen: 0 };
     $('ms_t').textContent = 'Search · ' + nameOf(S.states[id]); $('ms_m').textContent = ''; $('ms_l').innerHTML = '';
@@ -3937,10 +4044,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (!count) { $('ms_m').textContent = 'Nothing found for \u201C' + q + '\u201D.'; }
     }).catch(function (e) { if (S.ms === M && M.gen === gen) { $('ms_m').textContent = 'Home Assistant said: ' + e.message; } });
   }
+  function maImageUrl(image) {                    // Music Assistant gives a picture as an address or an object; '' when a page can't load it
+    var url = image && (typeof image === 'string' ? image : image.path || image.url);
+    return url && /^https?:/.test(url) ? url : '';
+  }
   function msRow(M, it, type) {
     var row = el('div', 'mbr'), thumb = el('div', 'mbt'), name = el('div', 'mbn', it.name || '?'), who = '';
-    var pic = it.image && (typeof it.image === 'string' ? it.image : it.image.path || it.image.url);
-    if (pic && /^https?:/.test(pic)) { var im = document.createElement('img'); im.alt = ''; im.src = pic; thumb.appendChild(im); } else { thumb.textContent = type === 'artist' ? '\u263A' : '\u266A'; }
+    var pic = maImageUrl(it.image);
+    if (pic) { var im = document.createElement('img'); im.alt = ''; im.src = pic; thumb.appendChild(im); } else { thumb.textContent = type === 'artist' ? '\u263A' : '\u266A'; }
     if (it.artists && it.artists.length) { who = it.artists.map(function (x) { return x.name; }).join(', '); }
     if (it.album && it.album.name && type === 'track') { who += (who ? ' \u00B7 ' : '') + it.album.name; }
     if (who) { name.appendChild(el('small', '', who)); }
@@ -3955,6 +4066,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     play.addEventListener('click', function () { send('play', 'Playing'); });
     add.addEventListener('click', function () { send('add', 'Added to the queue'); });
     row.appendChild(play); row.appendChild(add);
+    if (it.uri && mediaPinPage()) { row.appendChild(pinButton('mbp', pinFromItem(it, it.media_type || type), $('ms_m'))); }
     return row;
   }
 
@@ -5415,7 +5527,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     kids.forEach(function (kid) { board.appendChild(routineKidColumn(page, kid, now)); });
     if (!kids.length) { board.appendChild(el('div', 'rnone', S.edit ? 'No kids yet. Tap + Kid.' : 'No kids yet. Tap Edit to add them.')); }
     grid.appendChild(board);
-    if (!S.edit) { document.body.classList.add('routines'); }
+    if (!S.edit) { document.body.classList.add('sidestrip'); }
     routineBoardFit(board);
     S.routineShown = routineSignature(page, now);
   }
@@ -5427,14 +5539,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var padding = parseFloat(window.getComputedStyle(document.body).paddingBottom) || 0;
     return Math.floor(window.innerHeight - padding - (board.getBoundingClientRect().top + window.pageYOffset));
   }
-  function routineBubbleStrip() {                 // the width to keep free at the side for the corner bubbles, so they never cover a task's tick
+  function bubbleStrip() {                 // the width to keep free at the side for the corner bubbles, so they never cover a task's tick
     var bubbles = $('bub');
     return document.body.classList.contains('hasbub') ? Math.min(bubbles.offsetWidth, 76) + 10 : 0;
   }
+  function bubbleStripApply(board, strip) {
+    var onLeft = hasCls($('bub'), 'l');
+    board.style.marginLeft = onLeft ? strip + 'px' : ''; board.style.marginRight = onLeft ? '' : strip + 'px';
+  }
   function routineBoardFit(board) {
-    var strip = S.edit ? 0 : routineBubbleStrip(), space, lists = board.querySelectorAll('.rtasks'), i, rows, kidSpace, wentTwo = false;
-    board.style.marginLeft = hasCls($('bub'), 'l') ? strip + 'px' : '';
-    board.style.marginRight = hasCls($('bub'), 'l') ? '' : strip + 'px';
+    var strip = S.edit ? 0 : bubbleStrip(), space, lists = board.querySelectorAll('.rtasks'), i, rows, kidSpace, wentTwo = false;
+    bubbleStripApply(board, strip);
     space = routineBoardSpace(board);
     S.routineSpace = space; S.routineStrip = strip;
     if (S.edit) { return; }
@@ -5461,7 +5576,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function routineFitCheck() {                    // each clock tick: fit again if the header or the bubbles changed the space
     var board = routinePageOnScreen() && !S.edit && $('grid').querySelector('.rboard');
-    if (board && (routineBoardSpace(board) !== S.routineSpace || routineBubbleStrip() !== S.routineStrip)) { routineBoardFit(board); }
+    if (board && (routineBoardSpace(board) !== S.routineSpace || bubbleStrip() !== S.routineStrip)) { routineBoardFit(board); }
   }
   function routineKidColumn(page, kid, now) {
     var column = el('div', 'rkid rkc' + ((kid.colour || 0) % 6)), head = el('div', 'rkh'), routine = routineForKid(page, kid, now), next, checklist;
