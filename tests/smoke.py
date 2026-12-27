@@ -734,6 +734,25 @@ with sync_playwright() as p:
     check('Everything shows all the controls on the page', hidden and pg.locator('#mnow .mpx-ctl .rb').count() > 3 and pg.locator('#mnow .btn', has_text='Browse').count() == 1)
     check('no script errors with the media controls', not errs, errs)
     b.close()
+    # the pins scroll on their own (2026-12-28e)
+    manypins = [{'uri': 'spotify://album/%d' % i, 'type': 'album' if i % 2 else 'playlist', 'name': 'Album %d' % i, 'artist': 'Someone', 'image': ''} for i in range(40)]
+    scrollpages = [{'name': 'Home', 'icon': 'mdi:home', 'columns': []}, {'name': 'Music', 'icon': 'mdi:music', 'kind': 'media', 'pins': manypins, 'columns': [{'w': 0, 'items': [{'group': 'Cards', 'nohead': True, 'w': 0, 'items': ['media_player.lounge']}]}]}]
+    for theme in ['dark', 'yard']:
+        b, pg, errs = page(p, {'ha_pages2': scrollpages, 'ha_page': '1', 'ha_layout': {'style': 'std', 'theme': theme, 'cal': True, 'calmode': 'head', 'mbPlayers': ['media_player.lounge']}}); open_dashboard(pg)
+        PINS = "document.querySelector('.mpins')"
+        for turn, w, h in [('landscape', 1024, 768), ('portrait', 768, 1024)]:
+            pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(500)
+            fit = pg.evaluate("[document.documentElement.scrollHeight - innerHeight, %s.scrollHeight - %s.clientHeight, %s.scrollWidth - %s.clientWidth]" % (PINS, PINS, PINS, PINS))
+            check('%s, %s: only the pins scroll, and not sideways' % (theme, turn), fit[0] <= 0 and fit[1] > 200 and fit[2] <= 0, fit)
+        pg.mouse.move(400, 800); pg.mouse.wheel(0, 300); pg.wait_for_timeout(300); at = pg.evaluate(PINS + ".scrollTop")
+        pg.evaluate("window.dispatchEvent(new Event('focus'))"); pg.wait_for_timeout(5500)
+        check('%s: the pins scroll and stay put through updates' % theme, at > 100 and pg.evaluate(PINS + ".scrollTop") == at, at)
+        pg.locator('.mfilters .tab', has_text='Albums').click(); pg.wait_for_timeout(200)
+        check('%s: a filter starts at the top' % theme, pg.evaluate(PINS + ".scrollTop") == 0 and pg.locator('.mpin').count() == 20)
+        pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(400)
+        check('%s: in Edit the whole page scrolls' % theme, pg.locator('.mpins.scrolls').count() == 0 and pg.evaluate("document.documentElement.scrollHeight - innerHeight") > 200)
+        check('no script errors with many pins in ' + theme, not errs, errs)
+        b.close()
     # pins: hold for options, and Edit (2026-12-28c)
     editpins = [{'uri': 'spotify://%s/%d' % (kind, i), 'type': kind, 'name': title, 'artist': '', 'image': ''} for i, (kind, title) in enumerate([('album', 'Rumours'), ('playlist', 'Bedtime mix'), ('track', 'Slow Burn')])]
     b, pg, errs = page(p, {'ha_pages2': [{'name': 'Music', 'icon': 'mdi:music', 'kind': 'media', 'columns': [], 'pins': editpins}], 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge']}}); open_dashboard(pg)

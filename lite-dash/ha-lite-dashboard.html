@@ -401,7 +401,7 @@ html.yard .rtask{border-radius:18px}
 .mpage{grid-column:1 / -1;display:grid;grid-template-columns:330px minmax(0,1fr);grid-gap:14px;align-items:start}
 .mnow{position:-webkit-sticky;position:sticky;top:12px;align-self:start}
 .mnow .mpx{display:block;text-align:center}
-.mnow .mpx-art{width:150px;height:150px;line-height:150px;margin:0 auto}
+.mnow .mpx-art{width:var(--cover,150px);height:var(--cover,150px);line-height:var(--cover,150px);margin:0 auto}
 .mnow .mpx{padding-top:8px}
 .mnow .mpx-vol,.mnow .mpx-more{margin-top:10px}
 .mnow .mpx-prog,.mnow .mpx-ctl{margin-top:8px}
@@ -413,7 +413,7 @@ html.yard .rtask{border-radius:18px}
 .mnow .mpx-ctl .rb{width:44px;height:44px;margin:0 3px}
 .mnow .mpx-ctl .rb.pri{width:60px;height:60px;border-radius:30px}
 /* Simple controls: fewer, bigger and further apart */
-.mnow.simple .mpx-art{width:210px;height:210px;line-height:210px}
+.mnow.simple .mpx-art{width:var(--cover,210px);height:var(--cover,210px);line-height:var(--cover,210px)}
 .mnow.simple .mpx-info{margin-top:16px}
 .mnow.simple .mpx-ctl{margin-top:12px}
 .mnow.simple .mpx-ctl .rb{width:56px;height:56px;border-radius:28px;font-size:30px;margin:0 9px}
@@ -431,6 +431,7 @@ html.yard .rtask{border-radius:18px}
 /* pins */
 .mfilters{margin:0 0 12px}
 .mpins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));grid-gap:12px}
+.mpins.scrolls{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:8px}
 .mpin{min-width:0;position:relative;background:var(--panel);border-radius:14px;padding:8px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mpin.busy{opacity:.5}
 .mpart{position:relative;width:100%;padding-bottom:100%;border-radius:10px;overflow:hidden;background:var(--panel2);color:var(--muted)}
@@ -1378,11 +1379,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-28d';
+  var BUILD = '2026-12-28e';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-28e', 'Media page: the pins scroll on their own while the clock, the controls and the filters stay still.'],
     ['2026-12-28d', 'Media page: simpler controls, with everything else behind the \u22EF button. The page settings can bring them all back (Media controls).'],
     ['2026-12-28c', 'Media page: press and hold a pin for Shuffle, Play next and Add to queue. In Edit, drag pins to reorder them, tap to rename, and \u00D7 removes one.'],
     ['2026-12-28b', 'Media page: pin songs, albums, playlists, artists and radio from Search (or the song playing now), then tap a cover to play it. Search also finds radio stations.'],
@@ -1567,7 +1569,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       S.busy = false;
       setStatus('live');
       if ((mediaPageOnScreen() || routinePageOnScreen()) && !$('grid').firstChild) { render(); }        // these pages have no cards to set off the first draw
-      else if (!S.dimOn && !S.edit && shownChanged(prevSt, m)) { render(); }
+      else if (!mediaPageOnScreen() && !S.dimOn && !S.edit && shownChanged(prevSt, m)) { render(); }   // a media page updates itself (mediaPageUpdate), so its scroll stays put
       if (S.live) { renderLiveActs(); }
       if (S.sl) { slSync(); }
       timersRefresh(); statuesCheck(); dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); } mediaPageUpdate();
@@ -3880,7 +3882,36 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function mediaPageTick() {                      // moves the progress bar; stops by itself once another page is on screen
     if (!mediaPageOnScreen()) { clearInterval(S.mediaTimer); S.mediaTimer = 0; return; }
+    if ($('mnow') && spaceAbovePageBar($('mnow').parentNode) !== S.mediaSpace) { mediaPageFit(); }     // the header or the bubbles changed
     if ($('mnow') && !S.dimOn && S.mediaShown && S.states[S.mediaShown] && S.states[S.mediaShown].state === 'playing') { mediaProgress($('mnow'), S.mediaShown); }
+  }
+  /* Outside Edit the page itself does not scroll: the cover shrinks if now playing is too tall, and the pins scroll in the
+     space above the page bar. With too little room for that (a phone), and in Edit, the whole page scrolls. */
+  var MEDIA_PINS_LEAST = 200, MEDIA_COVER_LEAST = 90;
+  function mediaPageFit() {
+    var now = $('mnow'), grid = $('mwall') && $('mwall').querySelector('.mpins'), cover, coverSize, space, over, keep;
+    if (!now || !grid) { return; }
+    S.mediaSpace = spaceAbovePageBar(now.parentNode);
+    keep = grid.scrollTop; now.style.removeProperty('--cover'); grid.style.maxHeight = ''; grid.classList.remove('scrolls');
+    if (S.edit) { return; }
+    cover = now.querySelector('.mpx-art'); over = now.offsetHeight - S.mediaSpace;
+    if (cover && over > 0) {
+      coverSize = Math.max(MEDIA_COVER_LEAST, cover.offsetHeight - over);
+      now.style.setProperty('--cover', coverSize + 'px');
+    }
+    space = spaceAbovePageBar(grid);
+    if (space < MEDIA_PINS_LEAST || grid.offsetHeight <= space) { return; }
+    grid.classList.add('scrolls'); grid.style.maxHeight = mediaPinsCut(grid, space) + 'px'; grid.scrollTop = keep;
+  }
+  function mediaPinsCut(grid, space) {            // a height that ends part way down a row, so it shows that there is more below
+    var tiles = grid.children, top = tiles[0].offsetTop, i, rowTop, rowHeight, shown;
+    for (i = tiles.length - 1; i >= 0; i--) {
+      rowTop = tiles[i].offsetTop - top; rowHeight = tiles[i].offsetHeight; shown = space - rowTop;
+      if (shown <= 0) { continue; }
+      if (shown < 30 && rowTop > 0) { return rowTop - 50; }          // only a sliver of this row: end in the row above instead
+      return shown > rowHeight - 40 ? rowTop + rowHeight - 40 : space;
+    }
+    return space;
   }
   function mediaPageUpdate() {
     var box = $('mnow'), speakers, speaker, sig, tabs, simple;
@@ -3905,6 +3936,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     box.className = 'mnow gbox' + (simple ? ' simple' : '');
     box.appendChild(mediaPlayerNode(S.states[speaker], simple));
     mediaProgress(box, speaker);
+    mediaPageFit();
   }
 
   /* ---------- pins ----------
@@ -3946,8 +3978,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function pinTypeName(type) { var i; for (i = 0; i < MS_TYPES.length; i++) { if (MS_TYPES[i].k === type) { return MS_TYPES[i].n; } } return type; }
   function mediaWallDraw() {
-    var wall = $('mwall'), pins, types, filters, grid;
+    var wall = $('mwall'), pins, types, filters, grid, keepScroll;
     if (!wall || !mediaPageOnScreen()) { return; }
+    keepScroll = wall.querySelector('.mpins') ? wall.querySelector('.mpins').scrollTop : 0;
     pins = S.pages[S.pageIndex].pins || []; wall.innerHTML = '';
     types = MS_TYPES.map(function (t) { return t.k; }).filter(function (type) { return pins.some(function (pin) { return pin.type === type; }); });
     if (S.edit || types.indexOf(S.mediaFilter) < 0) { S.mediaFilter = ''; }
@@ -3955,7 +3988,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       filters = el('div', 'mpx-tabs mfilters');
       [''].concat(types).forEach(function (type) {
         var tab = el('button', 'tab' + (S.mediaFilter === type ? ' sel' : ''), pinTypeName(type));
-        tab.addEventListener('click', function () { S.mediaFilter = type; mediaWallDraw(); });
+        tab.addEventListener('click', function () { S.mediaFilter = type; mediaWallDraw(); $('mwall').querySelector('.mpins').scrollTop = 0; });
         filters.appendChild(tab);
       });
       wall.appendChild(filters);
@@ -3970,6 +4003,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       grid.appendChild(addTile); pinDragWire(grid);
     }
     wall.appendChild(grid);
+    mediaPageFit(); grid.scrollTop = keepScroll;
   }
   function pinArt(pin) {                          // the cover, or an icon for its type when there is none or it won't load
     var art = el('div', 'mpart' + (pin.type === 'artist' ? ' round' : '')), image;
@@ -5688,7 +5722,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
      the smallest that is easy to tap). If that is still too tall, kids with a long list get their tasks in two columns,
      and then the page scrolls. Edit always shows full size. */
   var ROUTINE_SMALLEST_FIT = 0.65, ROUTINE_TWO_COLUMN_WIDTH = 360;
-  function routineBoardSpace(board) {             // the height the board may take before the page scrolls
+  function spaceAbovePageBar(board) {             // the height a node may take from its top before the page scrolls (routines board, media page)
     var padding = parseFloat(window.getComputedStyle(document.body).paddingBottom) || 0;
     return Math.floor(window.innerHeight - padding - (board.getBoundingClientRect().top + window.pageYOffset));
   }
@@ -5703,7 +5737,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   function routineBoardFit(board) {
     var strip = S.edit ? 0 : bubbleStrip(), space, lists = board.querySelectorAll('.rtasks'), i, rows, kidSpace, wentTwo = false;
     bubbleStripApply(board, strip);
-    space = routineBoardSpace(board);
+    space = spaceAbovePageBar(board);
     S.routineSpace = space; S.routineStrip = strip;
     if (S.edit) { return; }
     function fits(scale) { board.style.setProperty('--fit', String(scale)); return board.offsetHeight <= space; }
@@ -5729,7 +5763,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function routineFitCheck() {                    // each clock tick: fit again if the header or the bubbles changed the space
     var board = routinePageOnScreen() && !S.edit && $('grid').querySelector('.rboard');
-    if (board && (routineBoardSpace(board) !== S.routineSpace || bubbleStrip() !== S.routineStrip)) { routineBoardFit(board); }
+    if (board && (spaceAbovePageBar(board) !== S.routineSpace || bubbleStrip() !== S.routineStrip)) { routineBoardFit(board); }
   }
   function routineKidColumn(page, kid, now) {
     var column = el('div', 'rkid rkc' + ((kid.colour || 0) % 6)), head = el('div', 'rkh'), routine = routineForKid(page, kid, now), next, checklist;
