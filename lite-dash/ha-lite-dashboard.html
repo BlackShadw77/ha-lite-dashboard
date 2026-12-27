@@ -397,6 +397,69 @@ html.yard .rtask{border-radius:18px}
 #rsur_t{font-size:28px}
 @-webkit-keyframes rsurpop{0%{-webkit-transform:scale(.2) rotate(-30deg);opacity:0}70%{-webkit-transform:scale(1.15) rotate(8deg);opacity:1}100%{-webkit-transform:scale(1) rotate(0)}}
 @keyframes rsurpop{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.15) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+/* media page: now playing (.mnow) beside the pins (.mwall); on a narrow screen it goes on top in a shorter form */
+.mpage{grid-column:1 / -1;display:grid;grid-template-columns:330px minmax(0,1fr);grid-gap:14px;align-items:start}
+.mnow{position:-webkit-sticky;position:sticky;top:12px;align-self:start}
+.mnow .mpx{display:block;text-align:center}
+.mnow .mpx-art{width:var(--cover,150px);height:var(--cover,150px);line-height:var(--cover,150px);margin:0 auto}
+.mnow .mpx{padding-top:8px}
+.mnow .mpx-vol,.mnow .mpx-more{margin-top:10px}
+.mnow .mpx-prog,.mnow .mpx-ctl{margin-top:8px}
+.mnow .mqn{margin:0}
+.mnow .mqn button{margin-top:4px}
+.mnow .mpx-info{margin:12px 0 0}
+.mnow .mpx-title{font-size:20px;max-height:2.4em;overflow:hidden}
+.mnow .mpx-more{-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
+.mnow .mpx-ctl .rb{width:44px;height:44px;margin:0 3px}
+.mnow .mpx-ctl .rb.pri{width:60px;height:60px;border-radius:30px}
+/* Simple controls: fewer, bigger and further apart */
+.mnow.simple .mpx-art{width:var(--cover,210px);height:var(--cover,210px);line-height:var(--cover,210px)}
+.mnow.simple .mpx-info{margin-top:16px}
+.mnow.simple .mpx-ctl{margin-top:12px}
+.mnow.simple .mpx-ctl .rb{width:56px;height:56px;border-radius:28px;font-size:30px;margin:0 9px}
+.mnow.simple .mpx-ctl .rb.pri{width:72px;height:72px;border-radius:36px;font-size:36px}
+.mnow.simple .mpx-vol,.mnow.simple .mpx-more{margin-top:18px}
+.mnow.simple .mpx-more .btn{margin:0 6px;padding:10px 14px;font-size:24px}
+@media (max-width:900px){
+  .mnow.simple .mpx-info{margin-top:0}
+  .mpage{grid-template-columns:minmax(0,1fr)}
+  .mnow{position:static}
+  .mnow .mpx{display:-webkit-box;display:-webkit-flex;display:flex;text-align:left}
+  .mnow .mpx-info{margin:0 0 0 18px}
+  .mnow .mpx-more{-webkit-box-pack:start;-webkit-justify-content:flex-start;justify-content:flex-start}
+}
+/* pins */
+.mfilters{margin:0 0 12px}
+.mpins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));grid-gap:12px}
+.mpins.scrolls{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+.mpin{min-width:0;position:relative;background:var(--panel);border-radius:14px;padding:8px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mpin.busy{opacity:.5}
+.mpart{position:relative;width:100%;padding-bottom:100%;border-radius:10px;overflow:hidden;background:var(--panel2);color:var(--muted)}
+.mpart.round{border-radius:50%}
+.mpart img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.mpart i,.mpart span{position:absolute;top:50%;left:0;width:100%;margin-top:-28px;font-size:56px;line-height:56px;text-align:center}
+.mpname{margin-top:8px;font-size:15px;font-weight:600;line-height:1.2;max-height:2.4em;overflow:hidden}
+.mpsub{margin-top:2px;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpins.editing .mpin{cursor:move}
+.mpin.dragging{opacity:.55;box-shadow:0 0 0 3px var(--on)}
+.mpx-x{position:absolute;z-index:1;top:0;right:0;min-width:40px;height:40px;padding:0 8px;border:0;border-radius:20px;background:var(--panel2);color:var(--text);font-size:22px;line-height:40px;text-align:center;-webkit-appearance:none}
+.mpx-x.armed{background:#e5604d;color:#fff;font-size:15px}
+.mppen{position:absolute;right:10px;bottom:8px;color:var(--muted);font-size:15px}
+.mpin.madd{min-height:150px;border:2px dashed var(--muted);background:none;color:var(--text);font:inherit;font-size:18px;cursor:pointer;-webkit-appearance:none}
+#pinopt_l .btn{display:block;width:100%;margin:0 0 10px;padding:14px;font-size:17px}
+/* pins in each theme, like that theme's cards */
+html.map .mpin{border:1px dashed rgba(70,45,20,.5);box-shadow:1px 2px 0 rgba(90,55,20,.22)}
+html.board .mpin:not(.madd){background:#fff8c2;border-radius:2px;box-shadow:1px 3px 5px rgba(31,42,68,.22)}
+html.board .mpin:not(.madd):nth-child(4n+2){background:#ffe0ec}
+html.board .mpin:not(.madd):nth-child(4n+3){background:#dcefff}
+html.board .mpin:not(.madd):nth-child(4n+4){background:#e0f6d8}
+html.board .mpart{border-radius:2px}
+html.board .mpart.round{border-radius:50%}
+html.xmas .mpin:not(.madd){border-top:3px solid rgba(200,16,46,.55);box-shadow:0 1px 4px rgba(120,20,30,.12)}
+html.yard .mpin{border:3px solid var(--yline);border-radius:22px;box-shadow:0 5px 0 var(--yshade)}
+html.yard .mpart:not(.round){border-radius:14px}
+.mempty{color:var(--muted);font-size:16px;line-height:1.4;margin:16px 4px}
+@media (max-width:600px){.mnow .mpx-art,.mnow.simple .mpx-art{width:110px;height:110px;line-height:110px}}
 /* columns of groups: #grid places the columns, each column places its groups in rows (.gcin) */
 .gcol{min-width:0}
 .gcin{display:grid;grid-gap:10px;align-items:start}
@@ -649,9 +712,9 @@ body.haspagebar.hasbar #pagename{bottom:calc(150px + constant(safe-area-inset-bo
 body.haspagebar{padding-bottom:80px}
 body.haspagebar.hasbub{padding-bottom:156px}
 body.haspagebar.hasbar{padding-bottom:170px}
-/* a routines page keeps a strip at the side free for the bubbles (routineBubbleStrip), so it needs no room under the board for them */
-body.routines.hasbub:not(.hasbar){padding-bottom:24px}
-body.haspagebar.routines.hasbub:not(.hasbar){padding-bottom:80px}
+/* routines and media pages keep a strip at the side free for the bubbles (bubbleStrip), so they need no room under the board for them */
+body.sidestrip.hasbub:not(.hasbar){padding-bottom:24px}
+body.haspagebar.sidestrip.hasbub:not(.hasbar){padding-bottom:80px}
 #bar{position:fixed;z-index:7;left:12px;right:12px;bottom:calc(10px + constant(safe-area-inset-bottom));bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 10px;border-radius:16px;background:var(--panel);box-shadow:0 2px 12px rgba(0,0,0,.5);-webkit-box-align:center;-webkit-align-items:center;align-items:center}
 #bar .art{width:48px;height:48px;border-radius:8px;margin-right:10px;background:var(--panel2);overflow:hidden;font-size:24px;text-align:center;line-height:48px;-webkit-box-flex:0;-webkit-flex:none;flex:none}
 #bar .art img{display:block;width:48px;height:48px}
@@ -1128,7 +1191,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <div id="ic_res4"></div>
   <label class="cs"><input type="checkbox" id="p_cal"> Show the calendar on this page</label>
   <label for="p_kind">Page type</label>
-  <select id="p_kind"><option value="cards">Cards</option><option value="routines">Kids' routines (checklists)</option></select>
+  <select id="p_kind"><option value="cards">Cards</option><option value="routines">Kids' routines (checklists)</option><option value="media">Media (now playing and pins)</option></select>
+  <div id="p_mediactl_w"><label for="p_mediactl">Media controls</label>
+  <select id="p_mediactl"><option value="simple">Simple (the main ones, more behind a button)</option><option value="all">Everything</option></select></div>
   <p>Drag the icons in the page bar to change the order.</p>
   <div class="row"><button class="btn" id="p_del">Delete page</button><button class="btn" id="p_cancel">Cancel</button><button class="btn go" id="p_save">Save</button></div>
 </div></div>
@@ -1242,6 +1307,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     <div class="row"><button class="btn" id="mvq_no">Leave them be</button><button class="btn go" id="mvq_yes">Move it</button></div></div>
   <p class="evl" id="mvq_m"></p>
 </div></div>
+<div id="pinopt" class="modal"><div class="box">
+  <h2 id="pinopt_t"></h2>
+  <div id="pinopt_l"></div>
+  <div class="row"><button class="btn" id="pinopt_close">Close</button></div>
+</div></div>
+<div id="pined" class="modal"><div class="box">
+  <h2>Pin</h2>
+  <label for="pined_name">Name</label>
+  <input id="pined_name" type="text" maxlength="60" autocorrect="off">
+  <div class="row"><button class="btn" id="pined_cancel">Cancel</button><button class="btn go" id="pined_save">Save</button></div>
+</div></div>
 <div id="ms" class="modal"><div class="box wide">
   <div class="ch"><b id="ms_t">Search</b><button class="btn go" id="ms_close">Close</button></div>
   <div class="msr"><input id="ms_q" type="search" placeholder="Song, artist, album or playlist" autocapitalize="off" autocorrect="off"><button class="btn go" id="ms_go">Search</button></div>
@@ -1303,11 +1379,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-27d';
+  var BUILD = '2026-12-28e';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-28e', 'Media page: the pins scroll on their own while the clock, the controls and the filters stay still.'],
+    ['2026-12-28d', 'Media page: simpler controls, with everything else behind the \u22EF button. The page settings can bring them all back (Media controls).'],
+    ['2026-12-28c', 'Media page: press and hold a pin for Shuffle, Play next and Add to queue. In Edit, drag pins to reorder them, tap to rename, and \u00D7 removes one.'],
+    ['2026-12-28b', 'Media page: pin songs, albums, playlists, artists and radio from Search (or the song playing now), then tap a cover to play it. Search also finds radio stations.'],
+    ['2026-12-28a', 'New Page type: Media. Now playing stays on screen with its controls, and buttons pick the Music Assistant speaker.'],
     ['2026-12-27d', 'Kids\u2019 routines: in Edit, the eye beside a routine (or Preview in its editor) shows it at any time and lets you try it. A ? marks an icon that can\u2019t be found.'],
     ['2026-12-27c', 'Kids\u2019 routines now match each theme: plain cards in Dark and Light, sticky notes on the Whiteboard, old paper in Parchment.'],
     ['2026-12-27b', 'Kids\u2019 routines: search for icons by name in the kid and task icon boxes, and Duplicate a routine from its editor.'],
@@ -1487,10 +1568,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       camPoll(prevSt, m);
       S.busy = false;
       setStatus('live');
-      if (!S.dimOn && !S.edit && shownChanged(prevSt, m)) { render(); }
+      if ((mediaPageOnScreen() || routinePageOnScreen()) && !$('grid').firstChild) { render(); }        // these pages have no cards to set off the first draw
+      else if (!mediaPageOnScreen() && !S.dimOn && !S.edit && shownChanged(prevSt, m)) { render(); }   // a media page updates itself (mediaPageUpdate), so its scroll stays put
       if (S.live) { renderLiveActs(); }
       if (S.sl) { slSync(); }
-      timersRefresh(); statuesCheck(); dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); }
+      timersRefresh(); statuesCheck(); dimCheck(); barUpdate(); bubUpdate(); if (S.mpl) { mplDraw(false); } mediaPageUpdate();
       if (!S.calInit) { S.calInit = true; loadCals(); loadForecast(); whatsNewCheck(); }
     }).catch(function (e) {
       S.busy = false;
@@ -1832,12 +1914,18 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     var list = vis;
     list.sort(compareCards);
-    var grid = $('grid'); grid.innerHTML = ''; document.body.classList.remove('routines');
+    var grid = $('grid'); grid.innerHTML = ''; document.body.classList.remove('sidestrip');
     S.cols = Math.max(1, Math.floor((gridW + 10) / (SIZES[S.layout.size] + 10)));
     S.shownIds = [];
     S.curCols = S.cols;
     if (routinePageOnScreen()) {                    // a kids' routines page: one column per kid instead of cards
       routineBoardDraw(grid);
+      $('bpstrip').style.display = 'none'; $('empty').style.display = 'none';
+      if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); }
+      return;
+    }
+    if (mediaPageOnScreen()) {                      // a media page: now playing and pins instead of cards
+      mediaPageDraw(grid);
       $('bpstrip').style.display = 'none'; $('empty').style.display = 'none';
       if (Math.abs(window.pageYOffset - keepY) > 1) { window.scrollTo(0, keepY); }
       return;
@@ -2188,9 +2276,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     clearTimeout(S.pageNameTimer); S.pageNameTimer = setTimeout(function () { box.style.display = 'none'; }, 1500);
   }
   function pageShow(index) {                            // unpack another page without saving the one on screen first
-    S.pageIndex = index; store('ha_page', String(index));
+    S.pageIndex = index; store('ha_page', String(index)); S.mediaSpeaker = '';
     pageUnpack(S.pages[index]);
-    render(); renderCal(); pagesBarDraw(); window.scrollTo(0, 0);
+    render(); renderCal(); pagesBarDraw(); barUpdate(); window.scrollTo(0, 0);
   }
   function pageSwitch(index) {
     if (index === S.pageIndex || !S.pages[index]) { return; }
@@ -2205,19 +2293,21 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var page = S.pages[S.pageIndex];
     $('p_name').value = page.name; $('p_icon').value = page.icon || ''; $('ic_res4').innerHTML = '';
     $('p_cal').checked = page.calendar !== false;
-    $('p_kind').value = page.kind === 'routines' ? 'routines' : 'cards';
+    $('p_kind').value = page.kind === 'routines' || page.kind === 'media' ? page.kind : 'cards';
+    $('p_mediactl').value = page.allControls ? 'all' : 'simple'; pageKindChanged();
     S.pageDelArm = false; clearTimeout(S.pageDelTimer); $('p_del').textContent = 'Delete page'; $('p_del').className = 'btn';
     $('p_del').style.display = S.pages.length > 1 ? '' : 'none';
     $('ped').style.display = 'block';
   }
+  function pageKindChanged() { $('p_mediactl_w').style.display = $('p_kind').value === 'media' ? '' : 'none'; }
   function savePageEd() {
     var page = S.pages[S.pageIndex], name = $('p_name').value.replace(/^\s+|\s+$/g, ''), icon = $('p_icon').value.replace(/^\s+|\s+$/g, '');
     page.name = name || 'Page ' + (S.pageIndex + 1);
     page.icon = icon || 'mdi:file-outline';
     if ($('p_cal').checked) { delete page.calendar; } else { page.calendar = false; }
-    if ($('p_kind').value === 'routines') { page.kind = 'routines'; routinePageSeed(page); } else { delete page.kind; }   // a card page keeps its columns either way
+    if ($('p_kind').value === 'routines') { page.kind = 'routines'; routinePageSeed(page); } else if ($('p_kind').value === 'media') { page.kind = 'media'; if ($('p_mediactl').value === 'all') { page.allControls = true; } else { delete page.allControls; } } else { delete page.kind; }   // a card page keeps its columns either way
     $('ped').style.display = 'none';
-    saveAll(); pagesBarDraw(); renderCal(); render();
+    saveAll(); pagesBarDraw(); renderCal(); render(); barUpdate();
   }
   function deletePageTap() {                            // two taps
     var button = $('p_del');
@@ -3432,6 +3522,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (S.layout.mbar !== false) {
       for (i = 0; i < ids.length; i++) { if ((S.states[ids[i]].state === 'playing' || statuesOn(ids[i])) && !S.barDis[ids[i]]) { vis.push(ids[i]); } }
     }
+    if (mediaPageOnScreen()) { vis = []; }             // the media page has now playing on it already
     if (!vis.length) { bar.style.display = 'none'; document.body.classList.remove('hasbar'); S.barCur = null; return; }
     cur = vis.indexOf(S.barCur) > -1 ? S.barCur : vis[0]; S.barCur = cur;
     s = S.states[cur]; a = s.attributes || {};
@@ -3513,7 +3604,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   S.statues = null;                          // { id, phase: 'play' | 'freeze', timer, graceUntil }
   var STATUES_GRACE_MS = 6000;
   function statuesOn(id) { return !!S.statues && S.statues.id === id; }
-  function statuesRedraw() { barUpdate(); if (S.mpl) { mplDraw(true); } }
+  function statuesRedraw() { barUpdate(); if (S.mpl) { mplDraw(true); } mediaPageUpdate(); }
   function statuesPlayFor() { return 10000 + Math.floor(Math.random() * 15001); }       // 10 to 25 seconds of music
   function statuesStart(id) {
     if (S.statues) { statuesStop(false); }
@@ -3618,10 +3709,11 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (S.mplExtra && S.states[S.mplExtra] && ids.indexOf(S.mplExtra) < 0) { ids.push(S.mplExtra); }   // a card's player that is not in the media bar
     return ids.sort(function (x, y) { return (S.states[x].state === 'playing' ? 0 : 1) - (S.states[y].state === 'playing' ? 0 : 1) || byName(x, y); });
   }
-  function mplSig() {
-    var cur = S.mplCur && S.states[S.mplCur], a = cur ? cur.attributes || {} : {};
-    return mplOrder().join(',') + '|' + S.mplCur + '|' + (cur ? cur.state : '') + '|' + [a.media_title, a.media_artist, a.media_album_name, a.app_name, a.entity_picture, a.volume_level, a.is_volume_muted,
-      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.maEntry[S.mplCur] || '') + '|' + (useMdi() ? 1 : 0) + '|' + statuesOn(S.mplCur);
+  function mplSig() { return mplOrder().join(',') + '|' + mediaPlayerSig(S.mplCur); }
+  function mediaPlayerSig(id) {                   // everything mediaPlayerNode shows, so it is redrawn only when that changes
+    var cur = id && S.states[id], a = cur ? cur.attributes || {} : {};
+    return id + '|' + (cur ? cur.state : '') + '|' + [a.media_title, a.media_artist, a.media_album_name, a.app_name, a.entity_picture, a.volume_level, a.is_volume_muted,
+      a.source, a.shuffle, a.repeat, a.supported_features, a.media_duration, (a.source_list || []).length].join('~') + '|' + (S.maEntry[id] || '') + '|' + (useMdi() ? 1 : 0) + '|' + statuesOn(id) + '|' + (a.media_content_id || '') + '|' + pinIndex(mediaPinPage(), a.media_content_id);
   }
   function openMpl(id) {
     S.mplExtra = id || '';
@@ -3642,20 +3734,21 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     return a.media_duration ? Math.min(pos, a.media_duration) : pos;
   }
   function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + twoDigits(t % 60); }
-  function mplProgress() {
-    var s = S.mplCur && S.states[S.mplCur], fill = $('mpx_fill'), dur, pos;
+  function mplProgress() { mediaProgress($('mpl_b'), S.mplCur); }
+  function mediaProgress(box, id) {               // moves the progress bar and the times inside box
+    var s = id && S.states[id], fill = box.querySelector('.mpx-fill'), times = box.querySelectorAll('.mpx-times span'), dur, pos;
     if (!s || !fill || document.hidden) { return; }
     dur = (s.attributes || {}).media_duration; pos = mplPosition(s);
     if (pos === null || !dur) { return; }
     fill.style.width = Math.round(pos / dur * 1000) / 10 + '%';
-    $('mpx_pos').textContent = mmss(pos); $('mpx_dur').textContent = mmss(dur);
+    times[0].textContent = mmss(pos); times[1].textContent = mmss(dur);
   }
   function mplPicUrl(a) { return a.entity_picture ? (a.entity_picture.charAt(0) === '/' ? S.url : '') + a.entity_picture : ''; }
   function mplDraw(force) {
-    var b = $('mpl_b'), ids = mplOrder(), tabs = $('mpl_tabs'), sig, s, a, f, st, k;
+    var b = $('mpl_b'), ids = mplOrder(), tabs = $('mpl_tabs'), sig, s;
     if (S.drag) { return; }                                                  // never redraw under a finger on the volume slider
     if (ids.indexOf(S.mplCur) < 0) { S.mplCur = ids[0]; }
-    s = S.mplCur && S.states[S.mplCur]; a = s ? s.attributes || {} : {};
+    s = S.mplCur && S.states[S.mplCur];
     sig = mplSig();
     if (!force && sig === S.mplSig) { return; }
     S.mplSig = sig; b.innerHTML = ''; tabs.innerHTML = '';
@@ -3667,7 +3760,19 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         tabs.appendChild(t);
       });
     } else { tabs.appendChild(el('b', '', nameOf(s))); }
-    f = a.supported_features; st = s.state;
+    b.appendChild(mediaPlayerNode(s));
+    mplProgress();
+  }
+  function iconButton(mdiName, glyph, title, onTap) {
+    var button = el('button', 'btn ico'); button.title = title; button.setAttribute('aria-label', title);
+    if (useMdi()) { button.appendChild(el('i', 'mdi mdi-' + mdiName)); } else { button.textContent = glyph; }
+    button.addEventListener('click', onTap);
+    return button;
+  }
+  // one player with its cover, song, progress, controls, volume and buttons: used by the media pop-up and the media page.
+  // simple (a media page's Media controls setting): only the main controls, as icons, and a button to the pop-up for the rest
+  function mediaPlayerNode(s, simple) {
+    var a = s.attributes || {}, f = a.supported_features, st = s.state, k;
     function has(bit) { return featHas(f, bit); }
     function svc(name, data) { var d = { entity_id: s.entity_id }; for (k in (data || {})) { d[k] = data[k]; } call('media_player/' + name, d); }
     var active = st === 'playing' || st === 'paused' || st === 'buffering' || mediaStoppedWithSong(s), off = st === 'off' || st === 'standby' || st === 'unavailable';
@@ -3676,17 +3781,17 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     wrap.appendChild(art);
     info.appendChild(el('div', 'mpx-title', off ? nameOf(s) : (a.media_title || (active ? nameOf(s) : 'Nothing playing'))));
     if (a.media_artist || a.media_series_title) { info.appendChild(el('div', 'mpx-artist', a.media_artist || a.media_series_title)); }
-    var sub = [a.media_album_name, a.app_name || a.source, off ? 'Off' : (st === 'paused' ? 'Paused' : '')].filter(function (x) { return x; });
+    var sub = [simple ? '' : a.media_album_name, simple ? '' : a.app_name || a.source, off ? 'Off' : (st === 'paused' ? 'Paused' : '')].filter(function (x) { return x; });
     if (sub.length) { info.appendChild(el('div', 'mpx-sub', sub.join(' · '))); }
     if (active && a.media_duration) {
       var prog = el('div', 'mpx-prog'), track = el('div', 'mpx-track'), fill = el('div', 'mpx-fill'), times = el('div', 'mpx-times');
-      fill.id = 'mpx_fill'; track.appendChild(fill); prog.appendChild(track);
-      var t1 = el('span', '', ''), t2 = el('span', '', ''); t1.id = 'mpx_pos'; t2.id = 'mpx_dur'; times.appendChild(t1); times.appendChild(t2); prog.appendChild(times);
+      track.appendChild(fill); prog.appendChild(track);
+      var t1 = el('span', '', ''), t2 = el('span', '', ''); times.appendChild(t1); times.appendChild(t2); prog.appendChild(times);
       info.appendChild(prog);
     }
     if (active) {
       var ctl = el('div', 'mpx-ctl'), btn;
-      if (has(MPX.shuffle) && a.shuffle !== undefined) {
+      if (!simple && has(MPX.shuffle) && a.shuffle !== undefined) {
         btn = rbtn(a.shuffle ? 'lit' : 'off', a.shuffle ? 'shuffle-variant' : 'shuffle-disabled', '⇄', a.shuffle ? 'Shuffle is on' : 'Shuffle is off', function () { svc('shuffle_set', { shuffle: !a.shuffle }); });
         ctl.appendChild(btn);
       }
@@ -3694,13 +3799,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (st === 'playing' && has(MP.pause)) { ctl.appendChild(rbtn('pri', 'pause', '❚❚', 'Pause', function () { svc('media_pause'); })); }
       else if (has(MP.play)) { ctl.appendChild(rbtn('pri', 'play', '▶', 'Play', function () { svc('media_play'); })); }
       if (has(MP.next)) { ctl.appendChild(rbtn('', 'skip-next', '⏭', 'Next', function () { svc('media_next_track'); })); }
-      if (has(MPX.repeat) && a.repeat !== undefined) {
+      if (!simple && has(MPX.repeat) && a.repeat !== undefined) {
         var nextRepeat = { off: 'all', all: 'one', one: 'off' }[a.repeat] || 'off';
         btn = rbtn(a.repeat === 'off' ? 'off' : 'lit', a.repeat === 'one' ? 'repeat-once' : (a.repeat === 'off' ? 'repeat-off' : 'repeat'), a.repeat === 'one' ? '↻1' : '↻',
           'Repeat: ' + a.repeat, function () { svc('repeat_set', { repeat: nextRepeat }); });
         ctl.appendChild(btn);
       }
-      if (has(MP.pause) && has(MP.play)) {
+      if (has(MP.pause) && has(MP.play) && (!simple || statuesOn(s.entity_id))) {     // simple: only there to switch it off
         var stOn = statuesOn(s.entity_id);
         ctl.appendChild(rbtn(stOn ? 'lit' : 'off', 'human-handsup', '\u270B', stOn ? 'Musical statues is on' : 'Musical statues', function () { if (stOn) { statuesStop(true); } else { statuesStart(s.entity_id); } }));
       }
@@ -3723,15 +3828,16 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (useMdi()) { sb.appendChild(el('i', 'mdi mdi-' + searchIcon)); } else { sb.textContent = '\uD83D\uDD0D'; }
       sb.addEventListener('click', function () { openMs(s.entity_id); }); more.appendChild(sb);
     }
-    if (entry && mediaShowsSong(s)) {                  // Music Assistant: move what is playing to another player
+    if (!simple && entry && mediaShowsSong(s)) {       // Music Assistant: move what is playing to another player
       var mv = el('button', 'btn ico'); mv.title = 'Move the queue to another player'; mv.setAttribute('aria-label', mv.title);
       var moveIcon = 'transfer-right';
       if (useMdi()) { mv.appendChild(el('i', 'mdi mdi-' + moveIcon)); } else { mv.textContent = '\u21C4'; }
       mv.addEventListener('click', function () { openMoveQueue(s.entity_id); }); more.appendChild(mv);
     }
+    if (entry && songPin(s) && mediaPinPage()) { more.appendChild(pinButton('btn ico', songPin(s), null)); }
     mbIds().forEach(maEntryFor);                        // learn which media bar players are Music Assistant ones, for the move list
-    if (featHas(f, MP.browse) && f !== undefined && f !== null) { var bb = el('button', 'btn', 'Browse'); bb.addEventListener('click', function () { mbOpen(s.entity_id); }); more.appendChild(bb); }
-    if (has(MPX.source) && a.source_list && a.source_list.length) {
+    if (!simple && featHas(f, MP.browse) && f !== undefined && f !== null) { var bb = el('button', 'btn', 'Browse'); bb.addEventListener('click', function () { mbOpen(s.entity_id); }); more.appendChild(bb); }
+    if (!simple && has(MPX.source) && a.source_list && a.source_list.length) {
       var sel = document.createElement('select'), none = document.createElement('option');
       none.value = ''; none.textContent = 'Source'; sel.appendChild(none);
       a.source_list.forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = x; sel.appendChild(o); });
@@ -3740,11 +3846,280 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       more.appendChild(sel);
     }
     if (off && has(MP.on)) { var on = el('button', 'btn go', 'Turn on'); on.addEventListener('click', function () { svc('turn_on'); }); more.appendChild(on); }
-    if (!off && (active || a.app_name) && has(MP.off)) { var tf = el('button', 'btn', a.app_name !== undefined ? 'Stop casting' : 'Turn off'); tf.addEventListener('click', function () { svc('turn_off'); }); more.appendChild(tf); }
+    if (!simple && !off && (active || a.app_name) && has(MP.off)) { var tf = el('button', 'btn', a.app_name !== undefined ? 'Stop casting' : 'Turn off'); tf.addEventListener('click', function () { svc('turn_off'); }); more.appendChild(tf); }
+    if (simple) {
+      if (entry && !off) { more.appendChild(iconButton('playlist-play', '\u2630', 'Queue', function () { openMq(s.entity_id); })); }
+      more.appendChild(iconButton('dots-horizontal', '\u22EF', 'More controls', function () { openMpl(s.entity_id); }));
+    }
     if (more.childNodes.length) { info.appendChild(more); }
-    if (!off) { info.appendChild(mqNode(s.entity_id)); }
-    wrap.appendChild(info); b.appendChild(wrap);
-    mplProgress();
+    if (!off && !simple) { info.appendChild(mqNode(s.entity_id)); }
+    wrap.appendChild(info);
+    return wrap;
+  }
+
+  /* ---------- media page ----------
+     A page with kind 'media': now playing (.mnow) for one Music Assistant speaker, and the page's pins (.mwall).
+     The speakers offered are the media bar's players that belong to Music Assistant. The page opens on the one that is
+     playing, else the one last picked on this device (ha_media_speaker). S.mediaSpeaker is the one in use until the page changes.
+     While the page is on screen the media bar stays hidden. A poll redraws only now playing, and only when it changed. */
+  function mediaPageOnScreen() { var page = S.pages[S.pageIndex]; return !!page && page.kind === 'media'; }
+  function mediaSpeakers() { return mbIds().filter(function (id) { return !!maEntryFor(id); }); }
+  function mediaSpeakerNow(speakers) {
+    var i, last = store('ha_media_speaker');
+    if (speakers.indexOf(S.mediaSpeaker) > -1) { return S.mediaSpeaker; }
+    for (i = 0; i < speakers.length; i++) { if (S.states[speakers[i]].state === 'playing') { S.mediaSpeaker = speakers[i]; return speakers[i]; } }
+    return speakers.indexOf(last) > -1 ? last : speakers[0] || '';
+  }
+  function mediaSpeakerPick(id) { S.mediaSpeaker = id; store('ha_media_speaker', id); mediaPageUpdate(); }
+  function mediaPageDraw(grid) {
+    var board = el('div', 'mpage'), now = el('div', 'mnow gbox'), wall = el('div', 'mwall');
+    now.id = 'mnow';
+    wall.id = 'mwall';
+    board.appendChild(now); board.appendChild(wall); grid.appendChild(board);
+    document.body.classList.add('sidestrip');
+    S.mediaSig = ''; mediaPageUpdate(); mediaWallDraw();
+    if (!S.mediaTimer) { S.mediaTimer = setInterval(mediaPageTick, 1000); }
+  }
+  function mediaPageTick() {                      // moves the progress bar; stops by itself once another page is on screen
+    if (!mediaPageOnScreen()) { clearInterval(S.mediaTimer); S.mediaTimer = 0; return; }
+    if ($('mnow') && spaceAbovePageBar($('mnow').parentNode) !== S.mediaSpace) { mediaPageFit(); }     // the header or the bubbles changed
+    if ($('mnow') && !S.dimOn && S.mediaShown && S.states[S.mediaShown] && S.states[S.mediaShown].state === 'playing') { mediaProgress($('mnow'), S.mediaShown); }
+  }
+  /* Outside Edit the page itself does not scroll: the cover shrinks if now playing is too tall, and the pins scroll in the
+     space above the page bar. With too little room for that (a phone), and in Edit, the whole page scrolls. */
+  var MEDIA_PINS_LEAST = 200, MEDIA_COVER_LEAST = 90;
+  function mediaPageFit() {
+    var now = $('mnow'), grid = $('mwall') && $('mwall').querySelector('.mpins'), cover, coverSize, space, over, keep;
+    if (!now || !grid) { return; }
+    S.mediaSpace = spaceAbovePageBar(now.parentNode);
+    keep = grid.scrollTop; now.style.removeProperty('--cover'); grid.style.maxHeight = ''; grid.classList.remove('scrolls');
+    if (S.edit) { return; }
+    cover = now.querySelector('.mpx-art'); over = now.offsetHeight - S.mediaSpace;
+    if (cover && over > 0) {
+      coverSize = Math.max(MEDIA_COVER_LEAST, cover.offsetHeight - over);
+      now.style.setProperty('--cover', coverSize + 'px');
+    }
+    space = spaceAbovePageBar(grid);
+    if (space < MEDIA_PINS_LEAST || grid.offsetHeight <= space) { return; }
+    grid.classList.add('scrolls'); grid.style.maxHeight = mediaPinsCut(grid, space) + 'px'; grid.scrollTop = keep;
+  }
+  function mediaPinsCut(grid, space) {            // a height that ends part way down a row, so it shows that there is more below
+    var tiles = grid.children, top = tiles[0].offsetTop, i, rowTop, rowHeight, shown;
+    for (i = tiles.length - 1; i >= 0; i--) {
+      rowTop = tiles[i].offsetTop - top; rowHeight = tiles[i].offsetHeight; shown = space - rowTop;
+      if (shown <= 0) { continue; }
+      if (shown < 30 && rowTop > 0) { return rowTop - 50; }          // only a sliver of this row: end in the row above instead
+      return shown > rowHeight - 40 ? rowTop + rowHeight - 40 : space;
+    }
+    return space;
+  }
+  function mediaPageUpdate() {
+    var box = $('mnow'), speakers, speaker, sig, tabs, simple;
+    if (!box || !mediaPageOnScreen() || S.drag) { return; }
+    bubbleStripApply(box.parentNode, bubbleStrip());
+    speakers = mediaSpeakers(); speaker = mediaSpeakerNow(speakers);
+    sig = speakers.map(function (id) { return id + (S.states[id].state === 'playing' ? '*' : ''); }).join(',') + '|' + mediaPlayerSig(speaker);
+    if (sig === S.mediaSig) { return; }
+    S.mediaSig = sig; S.mediaShown = speaker; box.innerHTML = '';
+    if (!speaker) {
+      box.appendChild(el('p', 'evl', 'No Music Assistant speakers to show. In Edit, tap the media bar at the bottom and pick them there.'));
+      return;
+    }
+    tabs = el('div', 'mpx-tabs');
+    speakers.forEach(function (id) {
+      var tab = el('button', 'tab' + (id === speaker ? ' sel' : ''), nameOf(S.states[id]) + (S.states[id].state === 'playing' ? ' \u266A' : ''));
+      tab.addEventListener('click', function () { mediaSpeakerPick(id); });
+      tabs.appendChild(tab);
+    });
+    box.appendChild(tabs);
+    simple = !S.pages[S.pageIndex].allControls;
+    box.className = 'mnow gbox' + (simple ? ' simple' : '');
+    box.appendChild(mediaPlayerNode(S.states[speaker], simple));
+    mediaProgress(box, speaker);
+    mediaPageFit();
+  }
+
+  /* ---------- pins ----------
+     page.pins = [{ uri, type (track, album, playlist, artist, radio), name, artist, image }] on a media page, in the order shown.
+     Search results and the song playing now can be pinned; they go on the media page on screen, else the first media page. */
+  var PIN_ICONS = { track: 'music-note', album: 'album', playlist: 'playlist-music', artist: 'account-music', radio: 'radio' };
+  function mediaPinPage() { return mediaPageOnScreen() ? S.pages[S.pageIndex] : S.pages.filter(function (page) { return page.kind === 'media'; })[0]; }
+  function pinIndex(page, uri) {
+    var pins = (page && page.pins) || [], i;
+    for (i = 0; i < pins.length; i++) { if (pins[i].uri === uri) { return i; } }
+    return -1;
+  }
+  function pinFromItem(item, type) {
+    return { uri: item.uri, type: type, name: item.name || '?', artist: (item.artists || []).map(function (artist) { return artist.name; }).join(', '), image: maImageUrl(item.image) };
+  }
+  function songPin(s) {                           // a pin for what this player plays now, or null when its address isn't a Music Assistant one
+    var a = s.attributes || {}, found = /:\/\/(track|radio)\//.exec(a.media_content_id || ''), queue = S.mq[s.entity_id], item = queue && queue.d && queue.d.current_item, media = (item && item.media_item) || {};
+    if (!found || !a.media_title) { return null; }
+    return { uri: a.media_content_id, type: found[1], name: a.media_title, artist: a.media_artist || '', image: maImageUrl(a.entity_picture) || (item && item.name === a.media_title ? maImageUrl(media.image || item.image) : '') };
+  }
+  function pinButton(className, pin, messageBox) {       // pins or unpins; lit while pinned
+    var button = el('button', className);
+    function show() {
+      var pinned = pinIndex(mediaPinPage(), pin.uri) > -1;
+      button.className = className + (pinned ? ' go' : ''); button.innerHTML = '';
+      button.title = pinned ? 'Unpin' : 'Pin'; button.setAttribute('aria-label', button.title + ' ' + pin.name);
+      if (useMdi()) { button.appendChild(el('i', 'mdi mdi-' + (pinned ? 'pin' : 'pin-outline'))); } else { button.textContent = pinned ? '\uD83D\uDCCC \u2713' : '\uD83D\uDCCC'; }
+    }
+    button.addEventListener('click', function () {
+      var page = mediaPinPage(), at = pinIndex(page, pin.uri), text;
+      if (at > -1) { page.pins.splice(at, 1); text = 'Unpinned: '; } else { if (!page.pins) { page.pins = []; } page.pins.push(pin); text = 'Pinned to ' + page.name + ': '; }
+      saveAll(); show(); mediaWallDraw();
+      if (messageBox) { messageBox.textContent = text + pin.name; } else { statuesNote(text + pin.name); }
+      if (S.mpl) { mplDraw(false); }
+      mediaPageUpdate();
+    });
+    show();
+    return button;
+  }
+  function pinTypeName(type) { var i; for (i = 0; i < MS_TYPES.length; i++) { if (MS_TYPES[i].k === type) { return MS_TYPES[i].n; } } return type; }
+  function mediaWallDraw() {
+    var wall = $('mwall'), pins, types, filters, grid, keepScroll;
+    if (!wall || !mediaPageOnScreen()) { return; }
+    keepScroll = wall.querySelector('.mpins') ? wall.querySelector('.mpins').scrollTop : 0;
+    pins = S.pages[S.pageIndex].pins || []; wall.innerHTML = '';
+    types = MS_TYPES.map(function (t) { return t.k; }).filter(function (type) { return pins.some(function (pin) { return pin.type === type; }); });
+    if (S.edit || types.indexOf(S.mediaFilter) < 0) { S.mediaFilter = ''; }
+    if (types.length > 1 && !S.edit) {
+      filters = el('div', 'mpx-tabs mfilters');
+      [''].concat(types).forEach(function (type) {
+        var tab = el('button', 'tab' + (S.mediaFilter === type ? ' sel' : ''), pinTypeName(type));
+        tab.addEventListener('click', function () { S.mediaFilter = type; mediaWallDraw(); $('mwall').querySelector('.mpins').scrollTop = 0; });
+        filters.appendChild(tab);
+      });
+      wall.appendChild(filters);
+    }
+    if (!pins.length) { wall.appendChild(el('p', 'mempty', 'No pins yet. Search for music with the magnifier, then tap the pin beside a song, album or playlist.')); }
+    grid = el('div', 'mpins');
+    grid.className = 'mpins' + (S.edit ? ' editing' : '');
+    pins.forEach(function (pin) { if (!S.mediaFilter || pin.type === S.mediaFilter) { grid.appendChild(pinTile(pin)); } });
+    if (S.edit) {
+      var addTile = el('button', 'mpin madd', '+ Pin');
+      addTile.addEventListener('click', function () { if (S.mediaShown) { openMs(S.mediaShown); } else { statuesNote('Pick a Music Assistant speaker first.'); } });
+      grid.appendChild(addTile); pinDragWire(grid);
+    }
+    wall.appendChild(grid);
+    mediaPageFit(); grid.scrollTop = keepScroll;
+  }
+  function pinArt(pin) {                          // the cover, or an icon for its type when there is none or it won't load
+    var art = el('div', 'mpart' + (pin.type === 'artist' ? ' round' : '')), image;
+    function showIcon() { art.innerHTML = ''; art.appendChild(useMdi() ? el('i', 'mdi mdi-' + (PIN_ICONS[pin.type] || 'music-note')) : el('span', '', '\u266A')); }
+    if (!pin.image) { showIcon(); return art; }
+    image = document.createElement('img'); image.alt = ''; image.draggable = false; image.onerror = showIcon; image.src = pin.image;
+    art.appendChild(image);
+    return art;
+  }
+  function pinTile(pin) {
+    var tile = el('div', 'mpin');
+    tile.setAttribute('data-uri', pin.uri); tile.setAttribute('role', 'button');
+    tile.appendChild(pinArt(pin)); tile.appendChild(el('div', 'mpname', pin.name));
+    tile.appendChild(el('div', 'mpsub', pin.artist || pinTypeName(pin.type).replace(/s$/, '')));
+    if (S.edit) { pinTileEdit(tile, pin); } else { pressWire(tile, function () { pinPlay(pin, 'replace', tile); }, function () { openPinOptions(pin); }); }
+    return tile;
+  }
+  // Edit: a tap renames, the x removes (two taps), and pinDragWire moves
+  function pinTileEdit(tile, pin) {
+    var remove = el('button', 'mpx-x', '\u00D7'), pencil = el('span', 'mppen', '\u270E'), armed = false;
+    remove.setAttribute('aria-label', 'Remove ' + pin.name);
+    remove.addEventListener('click', function (event) {
+      var page = S.pages[S.pageIndex], at = pinIndex(page, pin.uri);
+      event.stopPropagation();
+      if (!armed) {
+        armed = true; remove.textContent = 'Remove?'; remove.className = 'mpx-x armed';
+        setTimeout(function () { armed = false; remove.textContent = '\u00D7'; remove.className = 'mpx-x'; }, 3500);
+        return;
+      }
+      if (at > -1) { page.pins.splice(at, 1); }
+      saveAll(); mediaWallDraw(); mediaPageUpdate();
+    });
+    tile.appendChild(remove); tile.appendChild(pencil);
+    tile.addEventListener('click', function () {
+      if (new Date().getTime() - (S.pinDropped || 0) < 400) { return; }     // the click that ends a drag
+      S.pinEdit = pin; $('pined_name').value = pin.name; $('pined').style.display = 'block';
+    });
+  }
+  function savePinName() {
+    var name = $('pined_name').value.replace(/^\s+|\s+$/g, '');
+    if (name && S.pinEdit) { S.pinEdit.name = name; saveAll(); mediaWallDraw(); }
+    $('pined').style.display = 'none'; S.pinEdit = null;
+  }
+  // Move pins in Edit: press and hold with a finger (so the page can still scroll), or drag with the mouse. The pins move aside as you go.
+  function pinDragWire(grid) {
+    var drag = null;
+    function point(event) { return event.touches ? event.touches[0] : event; }
+    function begin() { drag.moving = true; S.drag = true; drag.tile.classList.add('dragging'); }
+    function start(event) {
+      var tile = event.target.closest('.mpin'), at = point(event);
+      if (drag) { end(); }
+      if (!tile || !tile.getAttribute('data-uri') || event.target.closest('.mpx-x') || (event.touches && event.touches.length > 1)) { return; }
+      drag = { tile: tile, x: at.clientX, y: at.clientY, moving: false, timer: 0 };
+      if (event.touches) { drag.timer = setTimeout(begin, 350); }
+      else { document.addEventListener('mousemove', move); document.addEventListener('mouseup', end); event.preventDefault(); }
+    }
+    function move(event) {
+      var at, tiles, i, box;
+      if (!drag) { return; }
+      at = point(event);
+      if (!drag.moving) {
+        if (Math.abs(at.clientX - drag.x) < 8 && Math.abs(at.clientY - drag.y) < 8) { return; }
+        if (event.touches) { clearTimeout(drag.timer); drag = null; return; }       // moved before the hold: a scroll
+        begin();
+      }
+      if (event.cancelable) { event.preventDefault(); }
+      tiles = grid.querySelectorAll('.mpin[data-uri]');
+      for (i = 0; i < tiles.length; i++) {
+        box = tiles[i].getBoundingClientRect();
+        if (tiles[i] !== drag.tile && at.clientX > box.left && at.clientX < box.right && at.clientY > box.top && at.clientY < box.bottom) {
+          grid.insertBefore(drag.tile, at.clientX < box.left + box.width / 2 ? tiles[i] : tiles[i].nextSibling);
+          break;
+        }
+      }
+    }
+    function end() {
+      var ended = drag, page = S.pages[S.pageIndex], order;
+      document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', end);
+      drag = null;
+      if (!ended) { return; }
+      clearTimeout(ended.timer);
+      if (!ended.moving) { return; }
+      S.drag = false; S.pinDropped = new Date().getTime(); ended.tile.classList.remove('dragging');
+      order = [].map.call(grid.querySelectorAll('.mpin[data-uri]'), function (tile) { return tile.getAttribute('data-uri'); });
+      page.pins.sort(function (first, second) { return order.indexOf(first.uri) - order.indexOf(second.uri); });
+      saveAll();
+    }
+    grid.addEventListener('touchstart', start, { passive: true }); grid.addEventListener('touchmove', move, { passive: false });
+    grid.addEventListener('touchend', end); grid.addEventListener('touchcancel', end); grid.addEventListener('mousedown', start);
+  }
+  function openPinOptions(pin) {
+    var list = $('pinopt_l');
+    $('pinopt_t').textContent = pin.name; list.innerHTML = '';
+    [['Play now', 'replace', false], ['Shuffle', 'replace', true], ['Play next', 'next', false], ['Add to queue', 'add', false]].forEach(function (option) {
+      var button = el('button', 'btn' + (option[0] === 'Play now' ? ' go' : ''), option[0]);
+      if (option[2] && (pin.type === 'track' || pin.type === 'radio')) { return; }       // nothing to shuffle
+      button.addEventListener('click', function () {
+        $('pinopt').style.display = 'none';
+        if (option[2] && S.mediaShown) {
+          haPost('media_player/shuffle_set', { entity_id: S.mediaShown, shuffle: true }, false).then(function () { pinPlay(pin, 'replace'); })
+            .catch(function (e) { statuesNote('Couldn\u2019t shuffle: ' + e.message); });
+        } else { pinPlay(pin, option[1]); }
+      });
+      list.appendChild(button);
+    });
+    $('pinopt').style.display = 'block';
+  }
+  function pinPlay(pin, enqueue, tile) {          // enqueue: 'replace' (play now, in place of the queue), 'next' or 'add'
+    var speaker = S.mediaShown && S.states[S.mediaShown], done = { replace: 'Playing ', next: 'Up next: ', add: 'Added to the queue: ' }[enqueue];
+    if (!speaker) { statuesNote('Pick a Music Assistant speaker first.'); return; }
+    function finish(text) { if (tile) { tile.classList.remove('busy'); } statuesNote(text); }
+    if (tile) { tile.classList.add('busy'); }
+    store('ha_media_speaker', speaker.entity_id); S.mediaSpeaker = speaker.entity_id;
+    haPost('music_assistant/play_media', { entity_id: speaker.entity_id, media_id: pin.uri, media_type: pin.type, enqueue: enqueue }, false)
+      .then(function () { S.mq = {}; finish(done + pin.name); setTimeout(poll, 800); setTimeout(poll, 2500); })
+      .catch(function (e) { finish('Couldn\u2019t play it: ' + e.message); });
   }
 
   /* ---------- Music Assistant search: music_assistant.search with library_only off, so it looks through Spotify and the
@@ -3758,6 +4133,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     integRender(function (txt) {
       S.maEntry[id] = txt ? String(txt).replace(/\s+/g, '') : '';
       if (S.maEntry[id] && S.mpl) { mplDraw(false); }
+      if (S.maEntry[id]) { mediaPageUpdate(); }
       if (S.maEntry[id] && S.shownIds.indexOf(id) > -1) { render(); }   // the card's search button
     }, tpl);
     return '';
@@ -3804,6 +4180,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (S.moveQueue !== job) { return; }
       closeMoveQueue();
       if (S.mpl) { S.mplCur = job.to; S.mplSig = ''; mplDraw(true); }
+      if (mediaPageOnScreen()) { mediaSpeakerPick(job.to); }
       setTimeout(poll, 800); setTimeout(poll, 2500);
     }).catch(function (e) {
       if (S.moveQueue === job) { $('mvq_m').textContent = 'Couldn\u2019t move the queue: ' + e.message; }
@@ -3818,7 +4195,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
         return r.text().then(function (x) { var m = ''; try { m = JSON.parse(x).message || ''; } catch (e) {} throw new Error(m || ('HTTP ' + r.status)); });
       });
   }
-  var MS_TYPES = [{ k: '', n: 'All' }, { k: 'track', n: 'Songs', g: 'tracks' }, { k: 'artist', n: 'Artists', g: 'artists' }, { k: 'album', n: 'Albums', g: 'albums' }, { k: 'playlist', n: 'Playlists', g: 'playlists' }];
+  var MS_TYPES = [{ k: '', n: 'All' }, { k: 'track', n: 'Songs', g: 'tracks' }, { k: 'artist', n: 'Artists', g: 'artists' }, { k: 'album', n: 'Albums', g: 'albums' }, { k: 'playlist', n: 'Playlists', g: 'playlists' }, { k: 'radio', n: 'Radio', g: 'radio' }];
   function openMs(id) {
     S.ms = { id: id, type: S.ms ? S.ms.type : '', gen: 0 };
     $('ms_t').textContent = 'Search · ' + nameOf(S.states[id]); $('ms_m').textContent = ''; $('ms_l').innerHTML = '';
@@ -3854,10 +4231,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (!count) { $('ms_m').textContent = 'Nothing found for \u201C' + q + '\u201D.'; }
     }).catch(function (e) { if (S.ms === M && M.gen === gen) { $('ms_m').textContent = 'Home Assistant said: ' + e.message; } });
   }
+  function maImageUrl(image) {                    // Music Assistant gives a picture as an address or an object; '' when a page can't load it
+    var url = image && (typeof image === 'string' ? image : image.path || image.url);
+    return url && /^https?:/.test(url) ? url : '';
+  }
   function msRow(M, it, type) {
     var row = el('div', 'mbr'), thumb = el('div', 'mbt'), name = el('div', 'mbn', it.name || '?'), who = '';
-    var pic = it.image && (typeof it.image === 'string' ? it.image : it.image.path || it.image.url);
-    if (pic && /^https?:/.test(pic)) { var im = document.createElement('img'); im.alt = ''; im.src = pic; thumb.appendChild(im); } else { thumb.textContent = type === 'artist' ? '\u263A' : '\u266A'; }
+    var pic = maImageUrl(it.image);
+    if (pic) { var im = document.createElement('img'); im.alt = ''; im.src = pic; thumb.appendChild(im); } else { thumb.textContent = type === 'artist' ? '\u263A' : '\u266A'; }
     if (it.artists && it.artists.length) { who = it.artists.map(function (x) { return x.name; }).join(', '); }
     if (it.album && it.album.name && type === 'track') { who += (who ? ' \u00B7 ' : '') + it.album.name; }
     if (who) { name.appendChild(el('small', '', who)); }
@@ -3872,6 +4253,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     play.addEventListener('click', function () { send('play', 'Playing'); });
     add.addEventListener('click', function () { send('add', 'Added to the queue'); });
     row.appendChild(play); row.appendChild(add);
+    if (it.uri && mediaPinPage()) { row.appendChild(pinButton('mbp', pinFromItem(it, it.media_type || type), $('ms_m'))); }
     return row;
   }
 
@@ -5332,7 +5714,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     kids.forEach(function (kid) { board.appendChild(routineKidColumn(page, kid, now)); });
     if (!kids.length) { board.appendChild(el('div', 'rnone', S.edit ? 'No kids yet. Tap + Kid.' : 'No kids yet. Tap Edit to add them.')); }
     grid.appendChild(board);
-    if (!S.edit) { document.body.classList.add('routines'); }
+    if (!S.edit) { document.body.classList.add('sidestrip'); }
     routineBoardFit(board);
     S.routineShown = routineSignature(page, now);
   }
@@ -5340,19 +5722,22 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
      the smallest that is easy to tap). If that is still too tall, kids with a long list get their tasks in two columns,
      and then the page scrolls. Edit always shows full size. */
   var ROUTINE_SMALLEST_FIT = 0.65, ROUTINE_TWO_COLUMN_WIDTH = 360;
-  function routineBoardSpace(board) {             // the height the board may take before the page scrolls
+  function spaceAbovePageBar(board) {             // the height a node may take from its top before the page scrolls (routines board, media page)
     var padding = parseFloat(window.getComputedStyle(document.body).paddingBottom) || 0;
     return Math.floor(window.innerHeight - padding - (board.getBoundingClientRect().top + window.pageYOffset));
   }
-  function routineBubbleStrip() {                 // the width to keep free at the side for the corner bubbles, so they never cover a task's tick
+  function bubbleStrip() {                 // the width to keep free at the side for the corner bubbles, so they never cover a task's tick
     var bubbles = $('bub');
     return document.body.classList.contains('hasbub') ? Math.min(bubbles.offsetWidth, 76) + 10 : 0;
   }
+  function bubbleStripApply(board, strip) {
+    var onLeft = hasCls($('bub'), 'l');
+    board.style.marginLeft = onLeft ? strip + 'px' : ''; board.style.marginRight = onLeft ? '' : strip + 'px';
+  }
   function routineBoardFit(board) {
-    var strip = S.edit ? 0 : routineBubbleStrip(), space, lists = board.querySelectorAll('.rtasks'), i, rows, kidSpace, wentTwo = false;
-    board.style.marginLeft = hasCls($('bub'), 'l') ? strip + 'px' : '';
-    board.style.marginRight = hasCls($('bub'), 'l') ? '' : strip + 'px';
-    space = routineBoardSpace(board);
+    var strip = S.edit ? 0 : bubbleStrip(), space, lists = board.querySelectorAll('.rtasks'), i, rows, kidSpace, wentTwo = false;
+    bubbleStripApply(board, strip);
+    space = spaceAbovePageBar(board);
     S.routineSpace = space; S.routineStrip = strip;
     if (S.edit) { return; }
     function fits(scale) { board.style.setProperty('--fit', String(scale)); return board.offsetHeight <= space; }
@@ -5378,7 +5763,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   function routineFitCheck() {                    // each clock tick: fit again if the header or the bubbles changed the space
     var board = routinePageOnScreen() && !S.edit && $('grid').querySelector('.rboard');
-    if (board && (routineBoardSpace(board) !== S.routineSpace || routineBubbleStrip() !== S.routineStrip)) { routineBoardFit(board); }
+    if (board && (spaceAbovePageBar(board) !== S.routineSpace || bubbleStrip() !== S.routineStrip)) { routineBoardFit(board); }
   }
   function routineKidColumn(page, kid, now) {
     var column = el('div', 'rkid rkc' + ((kid.colour || 0) % 6)), head = el('div', 'rkh'), routine = routineForKid(page, kid, now), next, checklist;
@@ -5412,15 +5797,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       row.appendChild(routineIconNode(task.icon));
       row.appendChild(el('div', 'rtl', task.label));
       row.appendChild(el('div', 'rtc', done ? '\u2713' : ''));
-      routineTaskWire(row, function (on) { onTick(task, on); });
+      pressWire(row, function () { onTick(task, true); }, function () { onTick(task, false); });   // a hold to untick, so a quick tap can't undo one by accident
       list.appendChild(row);
     });
     return { list: list, doneCount: doneCount };
   }
-  // a tap ticks the task; press and hold (0.6 s) unticks it, so a quick tap can't undo one by accident
-  function routineTaskWire(row, onTick) {
+  // a tap or a press and hold (0.6 s) on a node: ticks and unticks a routine task, plays a pin or shows its options
+  function pressWire(row, onTap, onHold) {
     var holdTimer = 0, held = false, startX = 0, startY = 0;
-    function start(x, y) { held = false; startX = x; startY = y; clearTimeout(holdTimer); holdTimer = setTimeout(function () { held = true; onTick(false); }, 600); }
+    function start(x, y) { held = false; startX = x; startY = y; clearTimeout(holdTimer); holdTimer = setTimeout(function () { held = true; onHold(); }, 600); }
     function move(x, y) { if (Math.abs(x - startX) > 10 || Math.abs(y - startY) > 10) { clearTimeout(holdTimer); } }
     row.addEventListener('touchstart', function (e) { S.lastTouch = new Date().getTime(); if (e.touches.length === 1) { start(e.touches[0].clientX, e.touches[0].clientY); } }, false);
     row.addEventListener('touchmove', function (e) { if (e.touches[0]) { move(e.touches[0].clientX, e.touches[0].clientY); } }, false);
@@ -5428,7 +5813,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     row.addEventListener('mousedown', function (e) { if (new Date().getTime() - (S.lastTouch || 0) > 800) { start(e.clientX, e.clientY); } }, false);
     row.addEventListener('mouseup', function () { clearTimeout(holdTimer); }, false);
     row.addEventListener('mouseleave', function () { clearTimeout(holdTimer); }, false);
-    row.addEventListener('click', function () { if (held) { held = false; return; } onTick(true); });
+    row.addEventListener('click', function () { if (held) { held = false; return; } onTap(); });
   }
   function routineTick(page, routine, kid, task, on) {
     var ticks = routineTicks(routine, kid), allDone;
@@ -6471,7 +6856,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   // The press must start and end on the dark area, so a drag that starts in the box (a slider, selecting text) never closes it.
   var TAP_OUTSIDE_CLOSE_BUTTONS = { calm: 'calm_close', cev: 'cev_close', grp: 'grp_close', sl: 'sl_close', vc: 'vc_close', td: 'td_close',
     mpl: 'mpl_close', ms: 'ms_close', mvq: 'mvq_close', timers: 'timers_close', timers_done: 'timers_done_ok', mq: 'mq_close', vm: 'vm_close',
-    mb: 'mb_close', det: 'det_close', live: 'live_close', wn: 'wn_close', statpose: 'statpose_close' };
+    mb: 'mb_close', det: 'det_close', live: 'live_close', wn: 'wn_close', statpose: 'statpose_close', pinopt: 'pinopt_close' };
   Object.keys(TAP_OUTSIDE_CLOSE_BUTTONS).forEach(function (modalId) {
     var modal = $(modalId), pressStartedOnBackdrop = false;
     function notePressStart(event) { pressStartedOnBackdrop = event.target === modal; }
@@ -6517,6 +6902,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('rr_save').addEventListener('click', saveRoutineEd);
   $('rr_cancel').addEventListener('click', function () { $('rred').style.display = 'none'; });
   $('rr_del').addEventListener('click', deleteRoutineTap);
+  $('pinopt_close').addEventListener('click', function () { $('pinopt').style.display = 'none'; });
+  $('pined_cancel').addEventListener('click', function () { $('pined').style.display = 'none'; });
+  $('pined_save').addEventListener('click', savePinName);
   $('rr_copy').addEventListener('click', duplicateRoutineTap);
   $('rr_preview').addEventListener('click', openDraftPreview);
   $('rpre_close').addEventListener('click', closeRoutinePreview);
@@ -6525,6 +6913,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('rsur').addEventListener('touchstart', function (e) { if (e.target === $('rsur')) { $('rsur').style.display = 'none'; } }, false);
   $('p_cancel').addEventListener('click', function () { $('ped').style.display = 'none'; });
   $('p_del').addEventListener('click', deletePageTap);
+  $('p_kind').addEventListener('change', pageKindChanged);
   $('p_icon').addEventListener('input', function () { iconSearch('p_icon', 'ic_res4'); });
   ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice', 'statuesFreeze', 'statuesPoses', 'swipe'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {

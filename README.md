@@ -14,6 +14,7 @@ A single-file dashboard for [Home Assistant](https://www.home-assistant.io/), bu
 - **Card styles**: Standard, Modern and Glance, set for the whole dashboard or per card. Choices show as dropdowns or buttons.
 - **Columns of groups** with drag and drop: each page has columns 1–4 cards wide or full width, and groups can hide their header or hold a Tile group.
 - **Kids' routines page:** checklists like bedtime for each kid, with icons, set times and a surprise at the end.
+- **Media page:** now playing, with pinned Music Assistant songs, albums, playlists and radio to play with a tap.
 - **Badges**: small one-line pills under a group's header or above the cards.
 - **Calendar** with weather, a month pop-up and Add event.
 - **Cameras** with snapshots, live view with sound, and auto-open on doorbell or motion.
@@ -63,6 +64,7 @@ Open the menu (top right) and choose **Edit**. Tap **+ Add** to put cards or gro
 
 ## Good to know
 
+- On a wall or kids' iPad, turn off **Shake to Undo** (Settings > General > Accessibility on iOS 12), or a knock can bring up an "Undo Typing" pop-up.
 - **Settings are stored on each device.** To use the same layout elsewhere, use **Settings → Backup → Saved in Home Assistant** and load it on the other device (same Home Assistant user).
 - **Timers** use timer helpers picked with the ✎ on the timer button in Edit mode. Only an admin can create them in Home Assistant (Settings → Devices and services → Helpers). With none picked, timers run on the tablet only. The speaker sound plays only while a dashboard is open.
 - **Clean by area** needs Home Assistant 2026.3 or newer, and the vacuum's rooms mapped to areas. A non-admin user can't read the mapping, so pick the areas to offer in the vacuum card's settings.
