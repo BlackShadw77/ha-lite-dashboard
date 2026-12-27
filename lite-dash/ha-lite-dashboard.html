@@ -412,7 +412,16 @@ html.yard .rtask{border-radius:18px}
 .mnow .mpx-more{-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
 .mnow .mpx-ctl .rb{width:44px;height:44px;margin:0 3px}
 .mnow .mpx-ctl .rb.pri{width:60px;height:60px;border-radius:30px}
+/* Simple controls: fewer, bigger and further apart */
+.mnow.simple .mpx-art{width:210px;height:210px;line-height:210px}
+.mnow.simple .mpx-info{margin-top:16px}
+.mnow.simple .mpx-ctl{margin-top:12px}
+.mnow.simple .mpx-ctl .rb{width:56px;height:56px;border-radius:28px;font-size:30px;margin:0 9px}
+.mnow.simple .mpx-ctl .rb.pri{width:72px;height:72px;border-radius:36px;font-size:36px}
+.mnow.simple .mpx-vol,.mnow.simple .mpx-more{margin-top:18px}
+.mnow.simple .mpx-more .btn{margin:0 6px;padding:10px 14px;font-size:24px}
 @media (max-width:900px){
+  .mnow.simple .mpx-info{margin-top:0}
   .mpage{grid-template-columns:minmax(0,1fr)}
   .mnow{position:static}
   .mnow .mpx{display:-webkit-box;display:-webkit-flex;display:flex;text-align:left}
@@ -449,7 +458,7 @@ html.xmas .mpin:not(.madd){border-top:3px solid rgba(200,16,46,.55);box-shadow:0
 html.yard .mpin{border:3px solid var(--yline);border-radius:22px;box-shadow:0 5px 0 var(--yshade)}
 html.yard .mpart:not(.round){border-radius:14px}
 .mempty{color:var(--muted);font-size:16px;line-height:1.4;margin:16px 4px}
-@media (max-width:600px){.mnow .mpx-art{width:110px;height:110px;line-height:110px}}
+@media (max-width:600px){.mnow .mpx-art,.mnow.simple .mpx-art{width:110px;height:110px;line-height:110px}}
 /* columns of groups: #grid places the columns, each column places its groups in rows (.gcin) */
 .gcol{min-width:0}
 .gcin{display:grid;grid-gap:10px;align-items:start}
@@ -1182,6 +1191,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   <label class="cs"><input type="checkbox" id="p_cal"> Show the calendar on this page</label>
   <label for="p_kind">Page type</label>
   <select id="p_kind"><option value="cards">Cards</option><option value="routines">Kids' routines (checklists)</option><option value="media">Media (now playing and pins)</option></select>
+  <div id="p_mediactl_w"><label for="p_mediactl">Media controls</label>
+  <select id="p_mediactl"><option value="simple">Simple (the main ones, more behind a button)</option><option value="all">Everything</option></select></div>
   <p>Drag the icons in the page bar to change the order.</p>
   <div class="row"><button class="btn" id="p_del">Delete page</button><button class="btn" id="p_cancel">Cancel</button><button class="btn go" id="p_save">Save</button></div>
 </div></div>
@@ -1367,11 +1378,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-28c';
+  var BUILD = '2026-12-28d';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-28d', 'Media page: simpler controls, with everything else behind the \u22EF button. The page settings can bring them all back (Media controls).'],
     ['2026-12-28c', 'Media page: press and hold a pin for Shuffle, Play next and Add to queue. In Edit, drag pins to reorder them, tap to rename, and \u00D7 removes one.'],
     ['2026-12-28b', 'Media page: pin songs, albums, playlists, artists and radio from Search (or the song playing now), then tap a cover to play it. Search also finds radio stations.'],
     ['2026-12-28a', 'New Page type: Media. Now playing stays on screen with its controls, and buttons pick the Music Assistant speaker.'],
@@ -2280,16 +2292,18 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     $('p_name').value = page.name; $('p_icon').value = page.icon || ''; $('ic_res4').innerHTML = '';
     $('p_cal').checked = page.calendar !== false;
     $('p_kind').value = page.kind === 'routines' || page.kind === 'media' ? page.kind : 'cards';
+    $('p_mediactl').value = page.allControls ? 'all' : 'simple'; pageKindChanged();
     S.pageDelArm = false; clearTimeout(S.pageDelTimer); $('p_del').textContent = 'Delete page'; $('p_del').className = 'btn';
     $('p_del').style.display = S.pages.length > 1 ? '' : 'none';
     $('ped').style.display = 'block';
   }
+  function pageKindChanged() { $('p_mediactl_w').style.display = $('p_kind').value === 'media' ? '' : 'none'; }
   function savePageEd() {
     var page = S.pages[S.pageIndex], name = $('p_name').value.replace(/^\s+|\s+$/g, ''), icon = $('p_icon').value.replace(/^\s+|\s+$/g, '');
     page.name = name || 'Page ' + (S.pageIndex + 1);
     page.icon = icon || 'mdi:file-outline';
     if ($('p_cal').checked) { delete page.calendar; } else { page.calendar = false; }
-    if ($('p_kind').value === 'routines') { page.kind = 'routines'; routinePageSeed(page); } else if ($('p_kind').value === 'media') { page.kind = 'media'; } else { delete page.kind; }   // a card page keeps its columns either way
+    if ($('p_kind').value === 'routines') { page.kind = 'routines'; routinePageSeed(page); } else if ($('p_kind').value === 'media') { page.kind = 'media'; if ($('p_mediactl').value === 'all') { page.allControls = true; } else { delete page.allControls; } } else { delete page.kind; }   // a card page keeps its columns either way
     $('ped').style.display = 'none';
     saveAll(); pagesBarDraw(); renderCal(); render(); barUpdate();
   }
@@ -3747,8 +3761,15 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     b.appendChild(mediaPlayerNode(s));
     mplProgress();
   }
-  // one player with its cover, song, progress, controls, volume and buttons: used by the media pop-up and the media page
-  function mediaPlayerNode(s) {
+  function iconButton(mdiName, glyph, title, onTap) {
+    var button = el('button', 'btn ico'); button.title = title; button.setAttribute('aria-label', title);
+    if (useMdi()) { button.appendChild(el('i', 'mdi mdi-' + mdiName)); } else { button.textContent = glyph; }
+    button.addEventListener('click', onTap);
+    return button;
+  }
+  // one player with its cover, song, progress, controls, volume and buttons: used by the media pop-up and the media page.
+  // simple (a media page's Media controls setting): only the main controls, as icons, and a button to the pop-up for the rest
+  function mediaPlayerNode(s, simple) {
     var a = s.attributes || {}, f = a.supported_features, st = s.state, k;
     function has(bit) { return featHas(f, bit); }
     function svc(name, data) { var d = { entity_id: s.entity_id }; for (k in (data || {})) { d[k] = data[k]; } call('media_player/' + name, d); }
@@ -3758,7 +3779,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     wrap.appendChild(art);
     info.appendChild(el('div', 'mpx-title', off ? nameOf(s) : (a.media_title || (active ? nameOf(s) : 'Nothing playing'))));
     if (a.media_artist || a.media_series_title) { info.appendChild(el('div', 'mpx-artist', a.media_artist || a.media_series_title)); }
-    var sub = [a.media_album_name, a.app_name || a.source, off ? 'Off' : (st === 'paused' ? 'Paused' : '')].filter(function (x) { return x; });
+    var sub = [simple ? '' : a.media_album_name, simple ? '' : a.app_name || a.source, off ? 'Off' : (st === 'paused' ? 'Paused' : '')].filter(function (x) { return x; });
     if (sub.length) { info.appendChild(el('div', 'mpx-sub', sub.join(' · '))); }
     if (active && a.media_duration) {
       var prog = el('div', 'mpx-prog'), track = el('div', 'mpx-track'), fill = el('div', 'mpx-fill'), times = el('div', 'mpx-times');
@@ -3768,7 +3789,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     if (active) {
       var ctl = el('div', 'mpx-ctl'), btn;
-      if (has(MPX.shuffle) && a.shuffle !== undefined) {
+      if (!simple && has(MPX.shuffle) && a.shuffle !== undefined) {
         btn = rbtn(a.shuffle ? 'lit' : 'off', a.shuffle ? 'shuffle-variant' : 'shuffle-disabled', '⇄', a.shuffle ? 'Shuffle is on' : 'Shuffle is off', function () { svc('shuffle_set', { shuffle: !a.shuffle }); });
         ctl.appendChild(btn);
       }
@@ -3776,13 +3797,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (st === 'playing' && has(MP.pause)) { ctl.appendChild(rbtn('pri', 'pause', '❚❚', 'Pause', function () { svc('media_pause'); })); }
       else if (has(MP.play)) { ctl.appendChild(rbtn('pri', 'play', '▶', 'Play', function () { svc('media_play'); })); }
       if (has(MP.next)) { ctl.appendChild(rbtn('', 'skip-next', '⏭', 'Next', function () { svc('media_next_track'); })); }
-      if (has(MPX.repeat) && a.repeat !== undefined) {
+      if (!simple && has(MPX.repeat) && a.repeat !== undefined) {
         var nextRepeat = { off: 'all', all: 'one', one: 'off' }[a.repeat] || 'off';
         btn = rbtn(a.repeat === 'off' ? 'off' : 'lit', a.repeat === 'one' ? 'repeat-once' : (a.repeat === 'off' ? 'repeat-off' : 'repeat'), a.repeat === 'one' ? '↻1' : '↻',
           'Repeat: ' + a.repeat, function () { svc('repeat_set', { repeat: nextRepeat }); });
         ctl.appendChild(btn);
       }
-      if (has(MP.pause) && has(MP.play)) {
+      if (has(MP.pause) && has(MP.play) && (!simple || statuesOn(s.entity_id))) {     // simple: only there to switch it off
         var stOn = statuesOn(s.entity_id);
         ctl.appendChild(rbtn(stOn ? 'lit' : 'off', 'human-handsup', '\u270B', stOn ? 'Musical statues is on' : 'Musical statues', function () { if (stOn) { statuesStop(true); } else { statuesStart(s.entity_id); } }));
       }
@@ -3805,7 +3826,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       if (useMdi()) { sb.appendChild(el('i', 'mdi mdi-' + searchIcon)); } else { sb.textContent = '\uD83D\uDD0D'; }
       sb.addEventListener('click', function () { openMs(s.entity_id); }); more.appendChild(sb);
     }
-    if (entry && mediaShowsSong(s)) {                  // Music Assistant: move what is playing to another player
+    if (!simple && entry && mediaShowsSong(s)) {       // Music Assistant: move what is playing to another player
       var mv = el('button', 'btn ico'); mv.title = 'Move the queue to another player'; mv.setAttribute('aria-label', mv.title);
       var moveIcon = 'transfer-right';
       if (useMdi()) { mv.appendChild(el('i', 'mdi mdi-' + moveIcon)); } else { mv.textContent = '\u21C4'; }
@@ -3813,8 +3834,8 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     }
     if (entry && songPin(s) && mediaPinPage()) { more.appendChild(pinButton('btn ico', songPin(s), null)); }
     mbIds().forEach(maEntryFor);                        // learn which media bar players are Music Assistant ones, for the move list
-    if (featHas(f, MP.browse) && f !== undefined && f !== null) { var bb = el('button', 'btn', 'Browse'); bb.addEventListener('click', function () { mbOpen(s.entity_id); }); more.appendChild(bb); }
-    if (has(MPX.source) && a.source_list && a.source_list.length) {
+    if (!simple && featHas(f, MP.browse) && f !== undefined && f !== null) { var bb = el('button', 'btn', 'Browse'); bb.addEventListener('click', function () { mbOpen(s.entity_id); }); more.appendChild(bb); }
+    if (!simple && has(MPX.source) && a.source_list && a.source_list.length) {
       var sel = document.createElement('select'), none = document.createElement('option');
       none.value = ''; none.textContent = 'Source'; sel.appendChild(none);
       a.source_list.forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = x; sel.appendChild(o); });
@@ -3823,9 +3844,13 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       more.appendChild(sel);
     }
     if (off && has(MP.on)) { var on = el('button', 'btn go', 'Turn on'); on.addEventListener('click', function () { svc('turn_on'); }); more.appendChild(on); }
-    if (!off && (active || a.app_name) && has(MP.off)) { var tf = el('button', 'btn', a.app_name !== undefined ? 'Stop casting' : 'Turn off'); tf.addEventListener('click', function () { svc('turn_off'); }); more.appendChild(tf); }
+    if (!simple && !off && (active || a.app_name) && has(MP.off)) { var tf = el('button', 'btn', a.app_name !== undefined ? 'Stop casting' : 'Turn off'); tf.addEventListener('click', function () { svc('turn_off'); }); more.appendChild(tf); }
+    if (simple) {
+      if (entry && !off) { more.appendChild(iconButton('playlist-play', '\u2630', 'Queue', function () { openMq(s.entity_id); })); }
+      more.appendChild(iconButton('dots-horizontal', '\u22EF', 'More controls', function () { openMpl(s.entity_id); }));
+    }
     if (more.childNodes.length) { info.appendChild(more); }
-    if (!off) { info.appendChild(mqNode(s.entity_id)); }
+    if (!off && !simple) { info.appendChild(mqNode(s.entity_id)); }
     wrap.appendChild(info);
     return wrap;
   }
@@ -3858,7 +3883,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if ($('mnow') && !S.dimOn && S.mediaShown && S.states[S.mediaShown] && S.states[S.mediaShown].state === 'playing') { mediaProgress($('mnow'), S.mediaShown); }
   }
   function mediaPageUpdate() {
-    var box = $('mnow'), speakers, speaker, sig, tabs;
+    var box = $('mnow'), speakers, speaker, sig, tabs, simple;
     if (!box || !mediaPageOnScreen() || S.drag) { return; }
     bubbleStripApply(box.parentNode, bubbleStrip());
     speakers = mediaSpeakers(); speaker = mediaSpeakerNow(speakers);
@@ -3876,7 +3901,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       tabs.appendChild(tab);
     });
     box.appendChild(tabs);
-    box.appendChild(mediaPlayerNode(S.states[speaker]));
+    simple = !S.pages[S.pageIndex].allControls;
+    box.className = 'mnow gbox' + (simple ? ' simple' : '');
+    box.appendChild(mediaPlayerNode(S.states[speaker], simple));
     mediaProgress(box, speaker);
   }
 
@@ -6852,6 +6879,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   $('rsur').addEventListener('touchstart', function (e) { if (e.target === $('rsur')) { $('rsur').style.display = 'none'; } }, false);
   $('p_cancel').addEventListener('click', function () { $('ped').style.display = 'none'; });
   $('p_del').addEventListener('click', deletePageTap);
+  $('p_kind').addEventListener('change', pageKindChanged);
   $('p_icon').addEventListener('input', function () { iconSearch('p_icon', 'ic_res4'); });
   ['size', 'text', 'theme', 'accent', 'clock', 'icons', 'iconset', 'cal', 'wk', 'camrate', 'camauto', 'camhold', 'camdef', 'calmode', 'caltext', 'font', 'dim', 'dimfrom', 'dimto', 'dimlvl', 'dimwake', 'dimEnt', 'wakeEnt', 'style', 'sel', 'glname', 'wx', 'bside', 'mbar', 'timerBubble', 'timerSpeaker', 'timerSound', 'timerVoice', 'statuesFreeze', 'statuesPoses', 'swipe'].forEach(function (k) {
     $('l_' + k).addEventListener('change', function () {
