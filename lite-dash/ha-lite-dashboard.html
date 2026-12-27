@@ -328,10 +328,15 @@ html.sf .gh{font-style:normal}
 .gin{display:grid;grid-gap:10px}
 /* kids' routines page (rboard): one column per kid (.rkid) with its tasks (.rtask); colours rkc0-5.
    --fit (1 to .65) scales the tasks and headings to the space on the screen; routineBoardFit() sets it */
-.rkc0{--rk:#c22f6c;--rkt:rgba(255,143,189,.28)}.rkc1{--rk:#2f7d3d;--rkt:rgba(143,220,127,.28)}.rkc2{--rk:#6a44b8;--rkt:rgba(201,173,247,.3)}
-.rkc3{--rk:#a87c00;--rkt:rgba(255,216,74,.3)}.rkc4{--rk:#1f6fb0;--rkt:rgba(140,200,245,.3)}.rkc5{--rk:#c96812;--rkt:rgba(255,165,58,.3)}
-.rboard{--fit:1;display:grid;grid-gap:14px;align-items:start}
-.rkid{min-width:0;border:3px solid var(--rk);border-radius:22px;background:var(--rkt);padding:calc(12px*var(--fit)) 12px}
+/* --rk: the kid's colour (name, tick circles, the next outline); bright in Dark, deeper on the light themes. --rkink: the tick itself */
+.rkc0{--rk:#ff85b0}.rkc1{--rk:#7fd08a}.rkc2{--rk:#bda3f7}.rkc3{--rk:#f2c53d}.rkc4{--rk:#74bbf2}.rkc5{--rk:#ffa25a}
+html.light .rkc0{--rk:#c22f6c}html.light .rkc1{--rk:#2f7d3d}html.light .rkc2{--rk:#6a44b8}html.light .rkc3{--rk:#a87c00}html.light .rkc4{--rk:#1f6fb0}html.light .rkc5{--rk:#c96812}
+html.map .rkc0{--rk:#9b2d4f}html.map .rkc1{--rk:#4a6428}html.map .rkc2{--rk:#5d4380}html.map .rkc3{--rk:#80590c}html.map .rkc4{--rk:#2b5876}html.map .rkc5{--rk:#9c4a14}
+html.board .rkc0{--rk:#c22f6c}html.board .rkc1{--rk:#2f7d3d}html.board .rkc2{--rk:#6a44b8}html.board .rkc3{--rk:#8a6600}html.board .rkc4{--rk:#1f6fb0}html.board .rkc5{--rk:#b85a08}
+html.board .rkc0{--rknote:#ffe0ec}html.board .rkc1{--rknote:#e0f6d8}html.board .rkc2{--rknote:#eadffc}html.board .rkc3{--rknote:#fff8c2}html.board .rkc4{--rknote:#dcefff}html.board .rkc5{--rknote:#ffe6cc}
+html.yard .rkc0{--rkt:rgba(255,143,189,.28)}html.yard .rkc1{--rkt:rgba(143,220,127,.28)}html.yard .rkc2{--rkt:rgba(201,173,247,.3)}html.yard .rkc3{--rkt:rgba(255,216,74,.3)}html.yard .rkc4{--rkt:rgba(140,200,245,.3)}html.yard .rkc5{--rkt:rgba(255,165,58,.3)}
+.rboard{--fit:1;--rkink:#14181c;display:grid;grid-gap:14px;align-items:start}
+.rkid{min-width:0;border:1px solid var(--panel2);border-radius:16px;background:rgba(255,255,255,.035);padding:calc(12px*var(--fit)) 12px}
 .rkh{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:0 0 4px}
 .rkh .ric{font-size:calc(40px*var(--fit));width:calc(52px*var(--fit));height:calc(52px*var(--fit));line-height:calc(52px*var(--fit));margin-right:10px}
 .rkn{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:calc(.75em + .75em*var(--fit));font-weight:700;color:var(--rk);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -340,16 +345,30 @@ html.sf .gh{font-style:normal}
 .rtasks.two{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-column-gap:8px}
 .ric{text-align:center;-webkit-flex:none;flex:none}
 .ric img{width:100%;height:100%;object-fit:contain}
-.rtask{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;min-height:calc(74px*var(--fit));margin:0 0 calc(10px*var(--fit));padding:calc(8px*var(--fit)) 12px;border-radius:18px;background:var(--panel);border:3px solid transparent;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rtask{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;min-height:calc(74px*var(--fit));margin:0 0 calc(10px*var(--fit));padding:calc(8px*var(--fit)) 12px;border-radius:14px;background:var(--panel);border:3px solid transparent;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rtask .ric{font-size:calc(38px*var(--fit));width:calc(50px*var(--fit));height:calc(50px*var(--fit));line-height:calc(50px*var(--fit));margin-right:calc(12px*var(--fit))}
 .rtasks.two .rtask{padding-left:8px;padding-right:8px}
 .rtl{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:calc(.5em + .85em*var(--fit));line-height:1.2;font-weight:600}
-.rtc{margin-left:6px;width:calc(40px*var(--fit));height:calc(40px*var(--fit));line-height:calc(40px*var(--fit) - 5px);border-radius:50%;border:3px solid var(--rk);text-align:center;font-size:calc(24px*var(--fit));font-weight:700;color:#fff;-webkit-flex:none;flex:none}
+.rtc{margin-left:6px;width:calc(40px*var(--fit));height:calc(40px*var(--fit));line-height:calc(40px*var(--fit) - 5px);border-radius:50%;border:3px solid var(--rk);text-align:center;font-size:calc(24px*var(--fit));font-weight:700;color:var(--rkink);-webkit-flex:none;flex:none}
 .rtask.next{border-color:var(--rk)}
 .rtask.done{opacity:.55}
 .rtask.done .rtl{text-decoration:line-through}
 .rtask.done .rtc{background:var(--rk)}
 .rnone{font-size:1.2em;padding:18px 4px;color:var(--muted)}
+/* the board in each theme: the same boxes and cards as that theme's groups and cards */
+html.light .rboard,html.map .rboard,html.board .rboard{--rkink:#fff}
+html.light .rkid{background:rgba(0,0,0,.03)}
+html.map .rkid{background:rgba(90,55,20,.06);border:1px dashed rgba(70,45,20,.5)}
+html.map .rtask{border:2px dashed rgba(70,45,20,.4);box-shadow:1px 2px 0 rgba(90,55,20,.22)}
+html.map .rtask.next{border:2px solid var(--rk)}
+html.map .rrn{font-style:italic}
+html.board .rkid{background:transparent;border:2.5px solid var(--text);border-radius:22px 6px 24px 8px/8px 24px 6px 22px}
+html.board .rtask{background:var(--rknote);border-radius:2px;box-shadow:1px 3px 5px rgba(31,42,68,.22)}
+html.xmas .rkid{background:rgba(200,16,46,.03);border-color:#f0d6d6}
+html.xmas .rtask{box-shadow:0 1px 4px rgba(120,20,30,.12)}
+html.xmas .rtask:not(.next){border-top-color:rgba(200,16,46,.55)}
+html.yard .rkid{border:3px solid var(--rk);border-radius:22px;background:var(--rkt)}
+html.yard .rtask{border-radius:18px}
 #rsur .box{text-align:center}
 .rerr{color:#e5604d;font-size:14px;margin:8px 0 0}
 #rk_del.armed,#rr_del.armed{background:#e5604d;color:#fff}
@@ -1271,11 +1290,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-27b';
+  var BUILD = '2026-12-27c';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-27c', 'Kids\u2019 routines now match each theme: plain cards in Dark and Light, sticky notes on the Whiteboard, old paper in Parchment.'],
     ['2026-12-27b', 'Kids\u2019 routines: search for icons by name in the kid and task icon boxes, and Duplicate a routine from its editor.'],
     ['2026-12-27a', 'Kids\u2019 routines: the tasks shrink to fit the screen, and a long list goes into two columns.'],
     ['2026-12-26d', 'Kids\u2019 routines: make a page a routines page (page settings, Page type) for checklists like bedtime, with a column per kid, a surprise at the end, and set times when each routine shows.'],

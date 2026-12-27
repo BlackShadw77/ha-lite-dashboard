@@ -646,6 +646,16 @@ with sync_playwright() as p:
     b, pg, errs = fitpage(14)
     check('a very long list goes into two columns and fits', pg.locator('.rtasks.two').count() == 2 and pg.evaluate(TASK_HEIGHT) >= 48 and not pg.evaluate(SCROLLS), pg.evaluate(TASK_HEIGHT))
     b.close()
+    # the board follows the theme (2026-12-27c): tinted column only in Backyard, sticky notes on the Whiteboard
+    looks = {}
+    for theme in ['dark', 'board', 'yard']:
+        kidpage = [{'name': 'Kids', 'icon': 'mdi:home', 'kind': 'routines', 'columns': [], 'kids': [{'id': 'k1', 'name': 'Mia', 'icon': '', 'colour': 0}],
+                    'routines': [{'id': 'r1', 'name': 'Bedtime', 'from': '00:00', 'to': '23:59', 'days': [0, 1, 2, 3, 4, 5, 6], 'skip': {}, 'jump': False, 'prizes': [], 'tasks': [{'id': 't1', 'label': 'Teeth', 'icon': ''}]}]}]
+        b, pg, errs = page(p, {'ha_pages2': kidpage, 'ha_layout': {'style': 'std', 'theme': theme, 'cal': False}}); open_dashboard(pg)
+        looks[theme] = pg.evaluate("[getComputedStyle(document.querySelector('.rkid')).borderTopWidth, getComputedStyle(document.querySelector('.rtask')).backgroundColor]")
+        check('no script errors on the routines page in ' + theme, not errs, errs)
+        b.close()
+    check('the routines page follows the theme', looks['dark'] == ['1px', 'rgb(30, 37, 43)'] and looks['board'][1] == 'rgb(255, 224, 236)' and looks['yard'][0] == '3px', looks)
     # settings in place while editing (2026-12-11k): pencils on the calendar, the corner buttons and a placeholder media bar
     ls = {'ha_defhid': '1', 'ha_hidden': {'light.kitchen': False}, 'ha_cards': {}, 'ha_layout': {'style': 'std', 'cal': True, 'mbPlayers': ['media_player.lounge']}}
     b, pg, errs = page(p, ls); open_dashboard(pg)
