@@ -694,6 +694,9 @@ body.hasbar{padding-bottom:104px}
 #pagebar{display:none;position:fixed;z-index:6;left:50%;bottom:calc(10px + constant(safe-area-inset-bottom));bottom:calc(10px + env(safe-area-inset-bottom));-webkit-transform:translateX(-50%);transform:translateX(-50%);padding:6px 8px;border-radius:28px;background:var(--panel);box-shadow:0 2px 12px rgba(0,0,0,.5);white-space:nowrap;max-width:calc(100% - 24px);overflow-x:auto;-webkit-overflow-scrolling:touch;-webkit-user-select:none;user-select:none}
 #pagebar .pb{display:inline-block;vertical-align:middle;width:48px;height:44px;line-height:44px;margin:0 2px;padding:0;border:0;border-radius:22px;background:none;color:var(--muted);font-size:24px;text-align:center;-webkit-appearance:none}
 #pagebar .pb.sel{background:var(--on);color:var(--ink)}
+#pagebar .pb.wide{width:auto;padding:0 0 0 12px;cursor:pointer}
+#pagebar .pbname{display:inline-block;vertical-align:top;max-width:150px;margin-left:8px;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pagebar .pbedit{display:inline-block;vertical-align:top;width:48px;height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font-size:20px;line-height:44px;text-align:center;-webkit-appearance:none}
 #pagebar .pb.add{font-size:28px;color:var(--text)}
 #pagebar .pb.dragging{opacity:.55}
 #pagebar.editing .pb.sel{box-shadow:0 0 0 2px var(--text)}
@@ -1379,11 +1382,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-28e';
+  var BUILD = '2026-12-31a';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-31a', 'In Edit, the page bar names the current page with its own \u270E for the page settings, so changing page no longer opens them.'],
     ['2026-12-28e', 'Media page: the pins scroll on their own while the clock, the controls and the filters stay still.'],
     ['2026-12-28d', 'Media page: simpler controls, with everything else behind the \u22EF button. The page settings can bring them all back (Media controls).'],
     ['2026-12-28c', 'Media page: press and hold a pin for Shuffle, Play next and Add to queue. In Edit, drag pins to reorder them, tap to rename, and \u00D7 removes one.'],
@@ -2255,14 +2259,19 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (show) { document.body.classList.add('haspagebar'); } else { document.body.classList.remove('haspagebar'); }
     if (!show) { return; }
     S.pages.forEach(function (page, index) {
-      var button = el('button', 'pb' + (index === S.pageIndex ? ' sel' : ''));
+      var wide = S.edit && index === S.pageIndex, button = el(wide ? 'div' : 'button', 'pb' + (index === S.pageIndex ? ' sel' : '') + (wide ? ' wide' : '')), pencil;
       button.setAttribute('data-page', index); button.setAttribute('aria-label', page.name); button.title = page.name;
       button.appendChild(pageIconNode(page.icon || 'mdi:file-outline'));
       button.addEventListener('click', function () {
         if (S.pageDragged) { S.pageDragged = false; return; }
         pageSwitch(index);
-        if (S.edit) { openPageEd(); }
       });
+      if (wide) {                                       // in Edit the current page shows its name and a pencil for its settings
+        button.appendChild(el('span', 'pbname', page.name));
+        pencil = el('button', 'pbedit', '\u270E'); pencil.setAttribute('aria-label', 'Page settings'); pencil.title = 'Page settings';
+        pencil.addEventListener('click', function (event) { event.stopPropagation(); if (S.pageDragged) { S.pageDragged = false; return; } openPageEd(); });
+        button.appendChild(pencil);
+      }
       bar.appendChild(button);
     });
     if (S.edit) {
