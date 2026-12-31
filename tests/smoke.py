@@ -740,7 +740,7 @@ with sync_playwright() as p:
     scrollpages = [{'name': 'Home', 'icon': 'mdi:home', 'columns': []}, {'name': 'Music', 'icon': 'mdi:music', 'kind': 'media', 'pins': manypins, 'columns': [{'w': 0, 'items': [{'group': 'Cards', 'nohead': True, 'w': 0, 'items': ['media_player.lounge']}]}]}]
     for theme in ['dark', 'yard']:
         b, pg, errs = page(p, {'ha_pages2': scrollpages, 'ha_page': '1', 'ha_layout': {'style': 'std', 'theme': theme, 'cal': True, 'calmode': 'head', 'mbPlayers': ['media_player.lounge']}}); open_dashboard(pg)
-        PINS = "document.querySelector('.mpins')"
+        PINS = "document.querySelector('.mlist')"
         for turn, w, h in [('landscape', 1024, 768), ('portrait', 768, 1024)]:
             pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(500)
             fit = pg.evaluate("[document.documentElement.scrollHeight - innerHeight, %s.scrollHeight - %s.clientHeight, %s.scrollWidth - %s.clientWidth]" % (PINS, PINS, PINS, PINS))
@@ -751,33 +751,58 @@ with sync_playwright() as p:
         pg.locator('.mfilters .tab', has_text='Albums').click(); pg.wait_for_timeout(200)
         check('%s: a filter starts at the top' % theme, pg.evaluate(PINS + ".scrollTop") == 0 and pg.locator('.mpin').count() == 20)
         pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(400)
-        check('%s: in Edit the whole page scrolls' % theme, pg.locator('.mpins.scrolls').count() == 0 and pg.evaluate("document.documentElement.scrollHeight - innerHeight") > 200)
+        check('%s: in Edit the whole page scrolls' % theme, pg.locator('.mlist.scrolls').count() == 0 and pg.evaluate("document.documentElement.scrollHeight - innerHeight") > 200)
         check('no script errors with many pins in ' + theme, not errs, errs)
         b.close()
+    # wherever the list is cut, a heading or part of a row shows that there is more (2026-12-31b)
+    mixpins = [{'uri': 'x://%s/%d' % (kind, i), 'type': kind, 'name': 'Pin %d' % i, 'artist': '', 'image': ''} for kind in ['playlist', 'album', 'track'] for i in range(5)]
+    b, pg, errs = page(p, {'ha_pages2': [{'name': 'Music', 'icon': 'mdi:music', 'kind': 'media', 'pins': mixpins, 'columns': []}, {'name': 'Home', 'icon': 'mdi:home', 'columns': [{'w': 0, 'items': [{'group': 'Cards', 'nohead': True, 'w': 0, 'items': ['media_player.lounge']}]}]}], 'ha_page': '0', 'ha_layout': {'style': 'std', 'theme': 'yard', 'cal': True, 'calmode': 'head', 'mbPlayers': ['media_player.lounge']}}); open_dashboard(pg)
+    plain = []
+    for height in range(640, 1000, 12):
+        pg.set_viewport_size({'width': 1024, 'height': height}); pg.wait_for_timeout(330)
+        hint = pg.evaluate("""(function () {
+          var list = document.querySelector('.mlist'), end = list.getBoundingClientRect().bottom, lastTile = 0, heading = 0, cut = false;
+          if (list.className.indexOf('scrolls') < 0) { return 'all'; }
+          [].forEach.call(list.querySelectorAll('.mpin'), function (tile) { var box = tile.getBoundingClientRect(); if (box.top < end) { lastTile = Math.max(lastTile, box.top); if (box.bottom > end + 5) { cut = true; } } });
+          [].forEach.call(list.querySelectorAll('.mphead'), function (head) { var box = head.getBoundingClientRect(); if (box.bottom <= end + 1) { heading = box.top; } });
+          return cut || heading > lastTile;
+        })()""")
+        if not hint: plain.append(height)
+    check('the end of the list always shows that there is more', not plain, plain)
+    check('no script errors while resizing the media page', not errs, errs)
+    b.close()
     # pins: hold for options, and Edit (2026-12-28c)
-    editpins = [{'uri': 'spotify://%s/%d' % (kind, i), 'type': kind, 'name': title, 'artist': '', 'image': ''} for i, (kind, title) in enumerate([('album', 'Rumours'), ('playlist', 'Bedtime mix'), ('track', 'Slow Burn')])]
+    editpins = [{'uri': 'spotify://%s/%d' % (kind, i), 'type': kind, 'name': title, 'artist': '', 'image': ''} for i, (kind, title) in enumerate([('album', 'Rumours'), ('playlist', 'Bedtime mix'), ('album', 'Blue'), ('track', 'Slow Burn'), ('album', 'Jagged')])]
     b, pg, errs = page(p, {'ha_pages2': [{'name': 'Music', 'icon': 'mdi:music', 'kind': 'media', 'columns': [], 'pins': editpins}], 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge']}}); open_dashboard(pg)
     def hold(selector):
         spot = pg.locator(selector).bounding_box(); pg.mouse.move(spot['x'] + 40, spot['y'] + 40); pg.mouse.down(); pg.wait_for_timeout(800); pg.mouse.up(); pg.wait_for_timeout(200)
+    check('pins sit under a heading with an icon per type, in order', pg.locator('.mphead b').all_inner_texts() == ['Playlists', 'Albums', 'Songs'] and pg.locator('.mphead .mdi-album').count() == 1
+          and pg.locator('.mpins[data-type="album"] .mpname').all_inner_texts() == ['Rumours', 'Blue', 'Jagged'] and pg.locator('.mfilters .tab').all_inner_texts() == ['All', 'Playlists', 'Albums', 'Songs'])
+    pg.locator('.mfilters .tab', has_text='Albums').click(); check('one filter shows no headings', pg.locator('.mphead').count() == 0 and pg.locator('.mpin').count() == 3); pg.locator('.mfilters .tab', has_text='All').click()
     harness.calls.clear(); hold('.mpin >> nth=0')
-    check('holding a pin shows its options and plays nothing', pg.locator('#pinopt').is_visible() and pg.locator('#pinopt_l .btn').all_inner_texts() == ['Play now', 'Shuffle', 'Play next', 'Add to queue'] and not any('play_media' in c[0] for c in harness.calls))
+    check('holding a pin shows its options and plays nothing', pg.locator('#pinopt').is_visible() and pg.locator('#pinopt_l .btn').all_inner_texts() == ['Play now', 'Shuffle', 'Play next', 'Add to queue', 'Unpin'] and not any('play_media' in c[0] for c in harness.calls))
     pg.locator('#pinopt_l .btn', has_text='Shuffle').click(); pg.wait_for_timeout(400)
     sent = [c[0] + ' ' + json.loads(c[1]).get('enqueue', '') for c in harness.calls if 'shuffle' in c[0] or 'play_media' in c[0]]
     check('Shuffle turns shuffle on, then plays', sent == ['media_player/shuffle_set ', 'music_assistant/play_media replace'], sent)
-    harness.calls.clear(); hold('.mpin >> nth=2')
+    harness.calls.clear(); hold('.mpins[data-type="track"] .mpin')
     check('a song has no Shuffle', pg.locator('#pinopt_l .btn', has_text='Shuffle').count() == 0)
     pg.locator('#pinopt_l .btn', has_text='Play next').click(); pg.wait_for_timeout(300)
     check('Play next keeps the queue', [json.loads(c[1])['enqueue'] for c in harness.calls if 'play_media' in c[0]] == ['next'])
+    hold('.mpins[data-type="playlist"] .mpin'); pg.locator('#pinopt_l .munpin').click()
+    check('Unpin asks first', pg.locator('#pinopt').is_visible() and 'again' in pg.locator('#pinopt_l .munpin').inner_text() and pg.locator('.mpin').count() == 5)
+    kept = pg.evaluate("localStorage.getItem('ha_pages2')"); pg.locator('#pinopt_l .munpin').click(); pg.wait_for_timeout(200)
+    check('the second tap unpins it and its heading goes', not pg.locator('#pinopt').is_visible() and pg.locator('.mpin').count() == 4 and pg.locator('.mphead b').all_inner_texts() == ['Albums', 'Songs'])
+    pg.evaluate("function (saved) { localStorage.setItem('ha_pages2', saved); }", kept); pg.reload(); open_dashboard(pg)
     pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(300)
     def pinnames(): return [x['name'] for x in json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))[0]['pins']]
-    first, third = pg.locator('.mpin').nth(0).bounding_box(), pg.locator('.mpin').nth(2).bounding_box()
+    first, third = pg.locator('.mpins[data-type="album"] .mpin').nth(0).bounding_box(), pg.locator('.mpins[data-type="album"] .mpin').nth(2).bounding_box()
     pg.mouse.move(first['x'] + 40, first['y'] + 60); pg.mouse.down(); pg.mouse.move(first['x'] + 80, first['y'] + 60, steps=3); pg.mouse.move(third['x'] + third['width'] - 15, third['y'] + 60, steps=8); pg.mouse.up(); pg.wait_for_timeout(500)
-    check('dragging a pin in Edit moves it', pinnames() == ['Bedtime mix', 'Slow Burn', 'Rumours'] and not pg.locator('#pined').is_visible(), pinnames())
+    check('dragging a pin in Edit moves it within its group', pinnames() == ['Blue', 'Bedtime mix', 'Jagged', 'Slow Burn', 'Rumours'] and not pg.locator('#pined').is_visible(), pinnames())
     pg.locator('.mpin').first.click(); pg.locator('#pined_name').fill('Sleepy songs'); pg.locator('#pined_save').click(); pg.wait_for_timeout(200)
-    check('tapping a pin in Edit renames it', pinnames()[0] == 'Sleepy songs')
+    check('tapping a pin in Edit renames it', pinnames()[1] == 'Sleepy songs')
     pg.locator('[aria-label="Remove Slow Burn"]').click(); still = pinnames()
     pg.locator('[aria-label="Remove Slow Burn"]').click(); pg.wait_for_timeout(200)
-    check('removing a pin takes two taps', len(still) == 3 and pinnames() == ['Sleepy songs', 'Rumours'])
+    check('removing a pin takes two taps', len(still) == 5 and pinnames() == ['Blue', 'Sleepy songs', 'Jagged', 'Rumours'])
     pg.locator('.madd').click(); pg.wait_for_timeout(200)
     check('+ Pin opens the search', pg.locator('#ms').is_visible())
     check('no script errors with pins', not errs, errs)
