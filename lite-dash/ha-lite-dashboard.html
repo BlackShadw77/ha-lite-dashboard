@@ -445,7 +445,6 @@ html.yard .rtask{border-radius:18px}
 .mpname{margin-top:8px;font-size:15px;font-weight:600;line-height:1.2;max-height:2.4em;overflow:hidden}
 .mpsub{margin-top:2px;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mlist.editing .mpin{cursor:move}
-.mpin.dragging{opacity:.55;box-shadow:0 0 0 3px var(--on)}
 .mpx-x{position:absolute;z-index:1;top:0;right:0;min-width:40px;height:40px;padding:0 8px;border:0;border-radius:20px;background:var(--panel2);color:var(--text);font-size:22px;line-height:40px;text-align:center;-webkit-appearance:none}
 .mpx-x.armed{background:#e5604d;color:#fff;font-size:15px}
 .mppen{position:absolute;right:10px;bottom:8px;color:var(--muted);font-size:15px}
@@ -603,7 +602,7 @@ html .gcol.ed .gbox.loose{border:1px dashed var(--panel2);border-radius:12px;pad
 .tile:not(.on) input[type=range]::-webkit-slider-thumb{background:var(--text)}
 .tile .ml+input{margin-top:2px}
 .tile,.gh{-webkit-touch-callout:none}
-.tile.dragsrc,.gbox.dragsrc,.stk.dragsrc{opacity:.25}
+.tile.dragsrc,.mpin.dragsrc,.gbox.dragsrc,.stk.dragsrc{opacity:.25}
 .gh.dragc{background:var(--panel2);padding:8px 12px;border-radius:12px}
 .dragc{position:fixed;left:0;top:0;margin:0;z-index:50;pointer-events:none;opacity:.92;box-shadow:0 8px 20px rgba(0,0,0,.45);-webkit-transform:translate3d(0,0,0)}
 .dmark{position:absolute;z-index:40;display:none;background:var(--on);border-radius:3px;pointer-events:none}
@@ -1390,11 +1389,12 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
 (function () {
   'use strict';
   // Bump this whenever the file is edited. Open copies of the page compare it with the server's copy and offer to update.
-  var BUILD = '2026-12-31b';
+  var BUILD = '2026-12-31c';
   /* What's new: one short line per build for the people using the panel (newest first; keep about 30).
      After an update the pop-up lists every line newer than the build this device last showed (ha_seen_build).
      Not on a device that was just set up, and never in the Backyard (kids) theme. */
   var WHATS_NEW = [
+    ['2026-12-31c', 'Media page: pins now drag the same way as cards, with a floating copy and a line showing where it will land.'],
     ['2026-12-31b', 'Media page: pins are grouped under headings (playlists, albums, songs, artists, radio), and holding a pin offers Unpin.'],
     ['2026-12-31a', 'In Edit, the page bar names the current page with its own \u270E for the page settings, so changing page no longer opens them.'],
     ['2026-12-28e', 'Media page: the pins scroll on their own while the clock, the controls and the filters stay still.'],
@@ -4036,7 +4036,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
       }
       grid = el('div', 'mpins'); grid.setAttribute('data-type', type);
       pins.forEach(function (pin) { if (pin.type === type) { grid.appendChild(pinTile(pin)); } });
-      if (S.edit) { pinDragWire(grid); }
       list.appendChild(grid);
     });
     if (S.edit) {
@@ -4064,7 +4063,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (S.edit) { pinTileEdit(tile, pin); } else { pressWire(tile, function () { pinPlay(pin, 'replace', tile); }, function () { openPinOptions(pin); }); }
     return tile;
   }
-  // Edit: a tap renames, the x removes (two taps), and pinDragWire moves
+  // Edit: a tap renames, the x removes (two taps); moving is the same as for cards (dragItem)
   function pinTileEdit(tile, pin) {
     var remove = el('button', 'mpx-x', '\u00D7'), pencil = el('span', 'mppen', '\u270E'), armed = false;
     remove.setAttribute('aria-label', 'Remove ' + pin.name);
@@ -4079,7 +4078,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     });
     tile.appendChild(remove); tile.appendChild(pencil);
     tile.addEventListener('click', function () {
-      if (new Date().getTime() - (S.pinDropped || 0) < 400) { return; }     // the click that ends a drag
+      if (S.noClick) { return; }     // the click that ends a drag
       S.pinEdit = pin; $('pined_name').value = pin.name; $('pined').style.display = 'block';
     });
   }
@@ -4087,53 +4086,6 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var name = $('pined_name').value.replace(/^\s+|\s+$/g, '');
     if (name && S.pinEdit) { S.pinEdit.name = name; saveAll(); mediaWallDraw(); }
     $('pined').style.display = 'none'; S.pinEdit = null;
-  }
-  // Move pins in Edit: press and hold with a finger (so the page can still scroll), or drag with the mouse. The pins move aside as you go.
-  function pinDragWire(grid) {
-    var drag = null;
-    function point(event) { return event.touches ? event.touches[0] : event; }
-    function begin() { drag.moving = true; S.drag = true; drag.tile.classList.add('dragging'); }
-    function start(event) {
-      var tile = event.target.closest('.mpin'), at = point(event);
-      if (drag) { end(); }
-      if (!tile || !tile.getAttribute('data-uri') || event.target.closest('.mpx-x') || (event.touches && event.touches.length > 1)) { return; }
-      drag = { tile: tile, x: at.clientX, y: at.clientY, moving: false, timer: 0 };
-      if (event.touches) { drag.timer = setTimeout(begin, 350); }
-      else { document.addEventListener('mousemove', move); document.addEventListener('mouseup', end); event.preventDefault(); }
-    }
-    function move(event) {
-      var at, tiles, i, box;
-      if (!drag) { return; }
-      at = point(event);
-      if (!drag.moving) {
-        if (Math.abs(at.clientX - drag.x) < 8 && Math.abs(at.clientY - drag.y) < 8) { return; }
-        if (event.touches) { clearTimeout(drag.timer); drag = null; return; }       // moved before the hold: a scroll
-        begin();
-      }
-      if (event.cancelable) { event.preventDefault(); }
-      tiles = grid.querySelectorAll('.mpin[data-uri]');
-      for (i = 0; i < tiles.length; i++) {
-        box = tiles[i].getBoundingClientRect();
-        if (tiles[i] !== drag.tile && at.clientX > box.left && at.clientX < box.right && at.clientY > box.top && at.clientY < box.bottom) {
-          grid.insertBefore(drag.tile, at.clientX < box.left + box.width / 2 ? tiles[i] : tiles[i].nextSibling);
-          break;
-        }
-      }
-    }
-    function end() {
-      var ended = drag, page = S.pages[S.pageIndex], order;
-      document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', end);
-      drag = null;
-      if (!ended) { return; }
-      clearTimeout(ended.timer);
-      if (!ended.moving) { return; }
-      S.drag = false; S.pinDropped = new Date().getTime(); ended.tile.classList.remove('dragging');
-      order = [].map.call(grid.querySelectorAll('.mpin[data-uri]'), function (tile) { return tile.getAttribute('data-uri'); });
-      pinsReorder(page, order);
-      saveAll();
-    }
-    grid.addEventListener('touchstart', start, { passive: true }); grid.addEventListener('touchmove', move, { passive: false });
-    grid.addEventListener('touchend', end); grid.addEventListener('touchcancel', end); grid.addEventListener('mousedown', start);
   }
   function pinsReorder(page, order) {             // order: the addresses of one group's pins; they swap places among themselves
     var next = 0, byUri = {};
@@ -5157,20 +5109,21 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
      Touch: press and hold, then drag. Mouse: just click and drag. */
   var DR = null;
   function hasCls(n, c) { return (' ' + n.className + ' ').indexOf(' ' + c + ' ') > -1; }
-  // the card, group heading or group tile pressed, inside one of the drag areas (data-droot: the grid,
+  function isPin(n) { return hasCls(n, 'mpin') && !!n.getAttribute('data-uri'); }      // a pin on the media page
+  // the card, pin, group heading or group tile pressed, inside one of the drag areas (data-droot: the grid,
   // the badge strip, and the group pop-up's cards and badges)
   function dragItem(n) {
     while (n && n !== document.body) {
       if (n.getAttribute && n.getAttribute('data-droot')) { return null; }
-      if (n.className && (hasCls(n, 'tile') || hasCls(n, 'gh'))) { return n; }
+      if (n.className && (hasCls(n, 'tile') || hasCls(n, 'gh') || isPin(n))) { return n; }
       n = n.parentNode;
     }
     return null;
   }
-  // badges and the cards in a group pop-up only move among their neighbours: their row or the pop-up is the drag area
+  // badges, pins and the cards in a group pop-up only move among their neighbours: their row, group or pop-up is the drag area
   function localDragArea(it) {
     var parent = it.parentNode;
-    if (hasCls(it, 'bpill') || (parent && parent.id === 'grp_b')) { return parent; }
+    if (hasCls(it, 'bpill') || isPin(it) || (parent && parent.id === 'grp_b')) { return parent; }
     return null;
   }
   function localDragGroup(area) {               // the group whose cards are being reordered ('' for the badge strip)
@@ -5185,7 +5138,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     if (!it) { return; }
     while (n && n !== it) { if (n.tagName === 'BUTTON' || n.tagName === 'SELECT') { return; } n = n.parentNode; }
     var groupTile = hasCls(it, 'gtile');
-    DR = { it: it, kind: (hasCls(it, 'gh') || groupTile) ? 'group' : 'card', groupTile: groupTile, local: groupTile ? null : localDragArea(it),
+    DR = { it: it, kind: (hasCls(it, 'gh') || groupTile) ? 'group' : 'card', groupTile: groupTile, local: groupTile ? null : localDragArea(it), pin: isPin(it),
       mouse: !!mouse, x0: x, y0: y, x: x, y: y, on: false, dir: 0, raf: 0, tgt: null };
     if (!mouse) { DR.timer = setTimeout(dragBegin, 280); }   // finger: press and hold (so scrolling still works). Mouse: just drag.
   }
@@ -5226,12 +5179,14 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     d.on = true; S.drag = true;
     var kids = d.local ? [] : $('grid').children, sx = window.pageXOffset, sy = window.pageYOffset, i, j, r, k, u, col, parts;
     d.units = []; d.columns = [];
-    if (d.local) {                                 // one unit: the row or pop-up, measured in screen positions (it may sit in a fixed pop-up)
-      r = d.local.getBoundingClientRect();
-      u = { el: d.local, box: true, g: localDragGroup(d.local), hb: -1e9, l: r.left, t: r.top, r: r.right, b: r.bottom, tiles: [] };
+    d.still = d.local && !d.pin;                   // a row or pop-up: no page scrolling, and measured in screen positions (it may sit in a fixed pop-up)
+    if (d.still) { sx = 0; sy = 0; }
+    if (d.local) {                                 // one unit: the row, pop-up or group of pins
+      r = rectOf(d.local, sx, sy);
+      u = { el: d.local, box: true, g: localDragGroup(d.local), hb: -1e9, l: r.l, t: r.t, r: r.r, b: r.b, tiles: [] };
       for (j = 0; j < d.local.children.length; j++) {
         k = d.local.children[j];
-        if (hasCls(k, 'tile')) { r = k.getBoundingClientRect(); u.tiles.push({ el: k, id: k.getAttribute('data-id'), l: r.left, t: r.top, r: r.right, b: r.bottom }); }
+        if (hasCls(k, 'tile') || isPin(k)) { r = rectOf(k, sx, sy); r.id = k.getAttribute(d.pin ? 'data-uri' : 'data-id'); u.tiles.push(r); }
       }
       d.units.push(u);
     }
@@ -5250,8 +5205,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     r = d.it.getBoundingClientRect(); d.offX = d.x0 - r.left; d.offY = d.y0 - r.top;
     var c = d.it.cloneNode(true);
     c.className += ' dragc'; c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+    if (d.pin) { c.style.backgroundColor = window.getComputedStyle(d.it).backgroundColor; }     // Whiteboard colours pins by their place
     document.body.appendChild(c); d.clone = c;
-    var m = document.createElement('div'); m.className = 'dmark'; if (d.local) { m.style.position = 'fixed'; } document.body.appendChild(m); d.mark = m;
+    var m = document.createElement('div'); m.className = 'dmark'; if (d.still) { m.style.position = 'fixed'; } document.body.appendChild(m); d.mark = m;
     d.src.className += ' dragsrc';
     dragUpdate();
   }
@@ -5325,9 +5281,9 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     var d = DR; if (!d || !d.on) { return; }
     var tr = 'translate3d(' + (d.x - d.offX) + 'px,' + (d.y - d.offY) + 'px,0)';
     d.clone.style.webkitTransform = tr; d.clone.style.transform = tr;
-    d.dir = d.local ? 0 : (d.y < 70 ? -1 : (d.y > window.innerHeight - 70 ? 1 : 0));     // no scrolling while moving within a row or pop-up
+    d.dir = d.still ? 0 : (d.y < 70 ? -1 : (d.y > window.innerHeight - 70 ? 1 : 0));     // no scrolling while moving within a row or pop-up
     if (d.dir && !d.raf) { d.raf = requestAnimationFrame(dragScroll); }
-    var px = d.x + (d.local ? 0 : window.pageXOffset), py = d.y + (d.local ? 0 : window.pageYOffset);
+    var px = d.x + (d.still ? 0 : window.pageXOffset), py = d.y + (d.still ? 0 : window.pageYOffset);
     d.tgt = d.kind === 'card' ? cardTarget(px, py) : groupDragTarget(px, py);
     var m = d.mark.style, t = d.tgt;
     if (!t) { m.display = 'none'; return; }
@@ -5367,9 +5323,10 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
   }
   // a badge or a card in a group pop-up moved among its neighbours: they swap order places, so other cards keep theirs
   function dropLocal(d) {
-    var t = d.tgt, id = d.it.getAttribute('data-id'), ids = [], places = [], allKnown = true;
+    var t = d.tgt, id = d.it.getAttribute(d.pin ? 'data-uri' : 'data-id'), ids = [], places = [], allKnown = true;
     d.units[0].tiles.forEach(function (x) { if (x.id !== id) { ids.push(x.id); } });
     ids.splice(t.start ? 0 : ids.indexOf(t.key) + (t.after ? 1 : 0), 0, id);
+    if (d.pin) { pinsReorder(S.pages[S.pageIndex], ids); saveAll(); return; }
     ids.forEach(function (x) { if (S.order[x] === undefined) { allKnown = false; } places.push(S.order[x]); });
     places.sort(function (a, b) { return a - b; });
     ids.forEach(function (x, index) { S.order[x] = allKnown ? places[index] : index * 10; });
@@ -5401,7 +5358,7 @@ header.hd .clock{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
     document.body.removeChild(d.clone); document.body.removeChild(d.mark);
     S.drag = false; S.noClick = true; setTimeout(function () { S.noClick = false; }, 450);
     if (apply && d.tgt) { if (d.local) { dropLocal(d); } else if (d.kind === 'card') { dropCard(d); } else { dropGroup(d); } }
-    render();
+    if (d.pin) { mediaWallDraw(); } else { render(); }
   }
   function wireDrag() { ['grid', 'bpstrip', 'grp_b', 'grp_bp'].forEach(function (areaId) { wireDragArea($(areaId)); }); wireDragDocument(); }
   function wireDragArea(g) {

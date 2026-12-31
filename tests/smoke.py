@@ -771,6 +771,20 @@ with sync_playwright() as p:
     check('the end of the list always shows that there is more', not plain, plain)
     check('no script errors while resizing the media page', not errs, errs)
     b.close()
+    # badges and the cards in a group pop-up share the pins' dragging (2026-12-31c)
+    b, pg, errs = page(p, {'ha_defhid': '1', 'ha_hidden': {x: False for x in ['light.kitchen', 'light.lounge_lamp', 'light.bedroom', 'switch.coffee', 'lock.front', 'cover.blinds']},
+          'ha_groups': ['Tile'], 'ha_gcfg': {'Tile': {'mode': 'tile'}}, 'ha_layout': {'style': 'std', 'cal': False},
+          'ha_cards': dict([(x, {'size': 'badge'}) for x in ['light.kitchen', 'light.lounge_lamp', 'light.bedroom']] + [(x, {'group': 'Tile'}) for x in ['switch.coffee', 'lock.front', 'cover.blinds']])}); open_dashboard(pg)
+    pg.locator('#menu').click(); pg.locator('#edit').click(); pg.wait_for_timeout(400)
+    for area, card, where in [('#bpstrip', '.bpill', 'a badge in the strip'), ('#grp_b', '.tile', 'a card in a group pop-up')]:
+        if area == '#grp_b': pg.locator('.gtile[data-g="Tile"]').click(); pg.wait_for_timeout(500)
+        def ids(): return pg.evaluate("function (selector) { return [].map.call(document.querySelectorAll(selector), function (tile) { return tile.getAttribute('data-id'); }); }", area + ' ' + card)
+        before = ids(); first, last = pg.locator(area + ' ' + card).first.bounding_box(), pg.locator(area + ' ' + card).last.bounding_box()
+        pg.mouse.move(first['x'] + first['width'] / 2, first['y'] + first['height'] / 2); pg.mouse.down(); pg.mouse.move(first['x'] + first['width'] / 2 + 20, first['y'] + first['height'] / 2 + 4, steps=3); pg.mouse.move(last['x'] + last['width'] - 6, last['y'] + last['height'] / 2, steps=8)
+        marker = pg.locator('.dmark').bounding_box(); pg.mouse.up(); pg.wait_for_timeout(600)
+        check(where + ' drags to the end, with the line beside the last one', len(before) == 3 and ids() == before[1:] + before[:1] and marker and abs(marker['y'] - last['y']) < 3, [before, ids(), marker, last])
+    check('no script errors dragging badges and pop-up cards', not errs, errs)
+    b.close()
     # pins: hold for options, and Edit (2026-12-28c)
     editpins = [{'uri': 'spotify://%s/%d' % (kind, i), 'type': kind, 'name': title, 'artist': '', 'image': ''} for i, (kind, title) in enumerate([('album', 'Rumours'), ('playlist', 'Bedtime mix'), ('album', 'Blue'), ('track', 'Slow Burn'), ('album', 'Jagged')])]
     b, pg, errs = page(p, {'ha_pages2': [{'name': 'Music', 'icon': 'mdi:music', 'kind': 'media', 'columns': [], 'pins': editpins}], 'ha_layout': {'style': 'std', 'cal': False, 'mbPlayers': ['media_player.lounge']}}); open_dashboard(pg)
@@ -797,7 +811,18 @@ with sync_playwright() as p:
     def pinnames(): return [x['name'] for x in json.loads(pg.evaluate("localStorage.getItem('ha_pages2')"))[0]['pins']]
     first, third = pg.locator('.mpins[data-type="album"] .mpin').nth(0).bounding_box(), pg.locator('.mpins[data-type="album"] .mpin').nth(2).bounding_box()
     pg.mouse.move(first['x'] + 40, first['y'] + 60); pg.mouse.down(); pg.mouse.move(first['x'] + 80, first['y'] + 60, steps=3); pg.mouse.move(third['x'] + third['width'] - 15, third['y'] + 60, steps=8); pg.mouse.up(); pg.wait_for_timeout(500)
+    pg.wait_for_timeout(100); check('the floating copy and the marker go after the drop', pg.locator('.dragc').count() == 0 and pg.locator('.dmark').count() == 0)
     check('dragging a pin in Edit moves it within its group', pinnames() == ['Blue', 'Bedtime mix', 'Jagged', 'Slow Burn', 'Rumours'] and not pg.locator('#pined').is_visible(), pinnames())
+    def drag_pin(from_box, x, y):          # returns what shows half way: the copy, the marker and the order on screen
+        pg.wait_for_timeout(500); before = pinnames(); shown = pg.locator('.mpname').all_inner_texts()
+        pg.mouse.move(from_box['x'] + 40, from_box['y'] + 60); pg.mouse.down(); pg.mouse.move(from_box['x'] + 60, from_box['y'] + 60, steps=3); pg.mouse.move(x, y, steps=8)
+        half = (pg.locator('.dragc').count(), pg.locator('.dmark').is_visible(), pg.locator('.mlist .mpname').all_inner_texts() == shown)
+        pg.mouse.up(); pg.wait_for_timeout(500); return half, pinnames() == before
+    third = pg.locator('.mpins[data-type="album"] .mpin').nth(2).bounding_box(); song = pg.locator('.mpins[data-type="track"] .mpin').bounding_box()
+    check('a pin floats, a line marks its place and the others stay still; back where it was changes nothing',
+          drag_pin(third, third['x'] + 90, third['y'] + 70) == ((1, True, True), True))
+    check('a pin let go over another group goes back', drag_pin(third, song['x'] + 40, song['y'] + 60) == ((1, False, True), True))
+    pg.wait_for_timeout(500)
     pg.locator('.mpin').first.click(); pg.locator('#pined_name').fill('Sleepy songs'); pg.locator('#pined_save').click(); pg.wait_for_timeout(200)
     check('tapping a pin in Edit renames it', pinnames()[1] == 'Sleepy songs')
     pg.locator('[aria-label="Remove Slow Burn"]').click(); still = pinnames()
